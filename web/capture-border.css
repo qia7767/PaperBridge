@@ -1,0 +1,24 @@
+.capture-outline{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.capture-outline rect{fill:none;stroke:#3985ff;vector-effect:non-scaling-stroke}
+.capture-line-settings{display:grid;gap:12px;margin:14px 0 16px}
+.capture-line-row{display:flex;align-items:center;gap:16px;min-height:34px;flex-wrap:wrap}
+.capture-line-label{width:95px;flex:none;color:#475569;font-size:14px}
+.capture-line-options{display:flex;align-items:center;gap:5px}
+.line-style-option{display:grid;place-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);width:50px;height:34px;padding:3px;border:1px solid transparent;border-radius:7px;background:#f8fafc;color:#64748b;cursor:pointer}
+.line-style-option svg{display:block;width:44px;height:20px;overflow:visible;fill:none;stroke:currentColor}
+.line-style-option:hover{background:#eff6ff;color:#2563eb}
+.line-style-option[aria-checked=true]{border-color:#b9cfff;background:#eff6ff;color:#2563eb;box-shadow:inset 0 1px 0 #fff}
+.line-style-option:focus-visible,.capture-width-control:focus-within{outline:2px solid #93c5fd;outline-offset:2px}
+.capture-width-control{display:flex;align-items:center;height:34px;border:1px solid #d7e0eb;border-radius:7px;color:#64748b;background:white;overflow:hidden}
+.capture-width-control button{width:27px;height:32px;border:0;background:transparent;color:#64748b;font:16px/1 sans-serif;cursor:pointer;padding:0}
+.capture-width-control button:hover{background:#eff6ff;color:#2563eb}
+.capture-width-control input{width:27px;height:32px;border:0;border-radius:0;outline:0;text-align:center;padding:0;background:transparent;color:#334155;font:inherit;appearance:textfield}
+.capture-width-control input::-webkit-inner-spin-button,.capture-width-control input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.capture-width-control>span{font-size:13px;padding-right:5px}
+.capture-line-preview{position:relative;display:inline-block;width:58px;height:24px;margin:0 3px;flex:none}
+.capture-line-preview .capture-outline rect{stroke:#476c9e}
+html[data-theme=dark] .line-style-option{background:#243244;color:#cbd5e1}
+html[data-theme=dark] .line-style-option[aria-checked=true]{background:#243c62;border-color:#4c83cc;color:#8ebaff;box-shadow:none}
+html[data-theme=dark] .capture-width-control{background:#243244;border-color:#475569;color:#cbd5e1}
+html[data-theme=dark] .capture-line-label{color:#cbd5e1}
+@media(max-width:620px){.capture-line-label{width:76px}.capture-line-row{gap:10px}.line-style-option{width:44px}.line-style-option svg{width:38px}.capture-line-options{gap:4px}}
+.capture-line-label{width:56px}@media(max-width:620px){.capture-line-label{width:56px}}

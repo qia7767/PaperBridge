@@ -1,0 +1,21 @@
+.refresh-icon,.reset-icon{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+button[data-leading-icon]{display:inline-flex;align-items:center;gap:6px}button[data-leading-icon]>:is(.refresh-icon,.reset-icon){flex:none;width:17px;height:17px}
+.manager-refresh.refresh-button svg{width:19px;height:19px;stroke-width:1.6}
+.refresh-button,.manager-refresh.refresh-button{display:grid;place-items:center;width:30px;height:30px;min-width:30px;flex:none;padding:4px;border:1px solid #e0e7ef;border-radius:7px;background:linear-gradient(150deg,#fff,#f5f8fc);color:#8295ad;box-shadow:inset 0 1px 0 #fff,0 1px 1px #0f172a0b;cursor:pointer}
+.refresh-button:hover{border-color:#b9cfff;background:#eff6ff;color:#2563eb;text-decoration:none}.refresh-button:active{transform:translateY(1px);box-shadow:inset 0 1px 3px #64748b20}.refresh-button:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}.refresh-button[aria-busy=true] .refresh-icon{animation:button-wait-spin .8s linear infinite}
+
+button[data-icon],.icon-button{display:grid;place-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);line-height:0}
+button[hidden]{display:none!important}
+.swap[data-icon]{padding:0}
+svg.ui-icon{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.font-controls button[data-icon]{height:26px;padding:0 1px}.font-controls svg.ui-icon{width:14px;height:14px}
+#capture-width-minus svg.ui-icon,#capture-width-plus svg.ui-icon{width:14px;height:14px}
+.toast-close{display:grid;place-items:center}.toast-close svg.ui-icon{width:17px;height:17px}
+html[data-theme=dark] .refresh-button{background:linear-gradient(150deg,#29384d,#202d40);border-color:#475569;color:#bfccdf;box-shadow:inset 0 1px 0 #ffffff0b}
+
+@keyframes button-wait-spin{to{transform:rotate(360deg)}}
+.refresh-button[aria-busy=true] svg{animation:button-wait-spin .8s linear infinite;transform-origin:center}
+#settings-save[aria-busy=true]::after,.plain-action[aria-busy=true]::after,.manager-api button[aria-busy=true]::after{content:"";display:inline-block;width:12px;height:12px;margin-left:7px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:button-wait-spin .8s linear infinite}
+@media(prefers-reduced-motion:reduce){.refresh-button[aria-busy=true] svg,#settings-save[aria-busy=true]::after,.plain-action[aria-busy=true]::after,.manager-api button[aria-busy=true]::after{animation:none;opacity:.65}}
+
+#term-save[aria-busy=true]::after{content:"";display:inline-block;width:12px;height:12px;margin-left:7px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:button-wait-spin .8s linear infinite}

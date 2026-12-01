@@ -1,0 +1,12 @@
+.number-control{position:relative;display:inline-flex;flex:none;width:80px;height:34px;vertical-align:middle}
+.number-control input[type=number]{box-sizing:border-box;width:100%!important;min-width:0;height:100%!important;padding:0 23px 0 8px!important;font:inherit;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+.number-control input::-webkit-inner-spin-button,.number-control input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.number-control .number-step{position:absolute;right:1px;width:19px;height:calc(50% - 1px);min-width:0;margin:0;padding:0;display:grid;place-items:center;border:0;border-left:1px solid #d7e0eb;border-radius:0;background:#f1f5f9;color:#476080;cursor:pointer;line-height:1}
+.number-control .number-step[data-step="1"]{top:1px;border-top-right-radius:5px;border-bottom:1px solid #e2e8f0}
+.number-control .number-step[data-step="-1"]{bottom:1px;border-bottom-right-radius:5px}
+.number-control .number-step svg{display:block;width:12px;height:10px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.number-control .number-step:hover:not(:disabled){background:#dbeafe;color:#1d4ed8}.number-control .number-step:disabled{color:#8293a9;cursor:default;opacity:1}
+.number-control .number-step:focus-visible{outline:2px solid #60a5fa;outline-offset:1px}
+html[data-theme=dark] .number-control .number-step{background:#29384d;border-color:var(--pb-border);color:#c0cfe2}
+html[data-theme=dark] .number-control .number-step:disabled{color:#8193ac}
+html[data-theme=dark] .number-control .number-step:hover:not(:disabled){background:#314f76;color:#e0edff}

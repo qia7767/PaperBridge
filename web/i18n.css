@@ -1,0 +1,16 @@
+html[lang=en] .heading h1>span,html[lang=ja] .heading h1>span{display:none}
+#settings-dialog .interface-language-setting{width:200px;max-width:100%;height:36px;padding:0 10px;border:1px solid #d7e0eb;border-radius:7px;background:#fff;color:#243650;font:inherit}
+html[lang=en] #settings-dialog .settings-tab,html[lang=ja] #settings-dialog .settings-tab{padding-left:9px;padding-right:9px;white-space:nowrap}
+html[lang=en] #settings-dialog .setting-pair,html[lang=en] #settings-dialog #settings-dynamic .setting-pair{width:610px;grid-template-columns:140px minmax(0,210px) 24px minmax(0,210px)}
+html[lang=en] #settings-dialog .dynamic-shortcut-row>span,html[lang=en] #settings-dialog .interval-setting-row>label{width:154px}
+html[lang=en] #settings-dialog .shortcut-editor label{grid-template-columns:minmax(0,1fr) 170px}
+html[lang=en] .capture-line-label{width:90px}
+html[lang=en] .quick-card,html[lang=ja] .quick-card{gap:6px;padding-left:8px;padding-right:8px}
+html[lang=en] .quick-card strong{font-size:11px}
+html[lang=en] .result-toolbar .text-button{font-size:11px}
+html[lang=en] #settings-dialog .settings-nav,html[lang=ja] #settings-dialog .settings-nav{overflow-x:auto}
+html[data-theme=dark] #settings-dialog .interface-language-setting{background:#243244;border-color:#475569;color:#dbeafe}
+@media(max-width:740px){html[lang=en] #settings-dialog .setting-pair,html[lang=en] #settings-dialog #settings-dynamic .setting-pair{width:100%;grid-template-columns:116px minmax(0,1fr) 24px minmax(0,1fr)}html[lang=en] .quick-card strong{font-size:12px}}
+
+#settings-dialog .interface-language-picker{width:200px;max-width:100%}#settings-dialog .interface-language-picker .language-trigger{height:36px}
+@media(max-width:800px){html[lang=en] .result-toolbar,html[lang=ja] .result-toolbar{flex-wrap:wrap;row-gap:6px}html[lang=en] .result-toolbar .drag-space,html[lang=ja] .result-toolbar .drag-space{display:none}html[lang=en] .result-toolbar .view-tools,html[lang=ja] .result-toolbar .view-tools{margin-left:auto}}

@@ -1,0 +1,6 @@
+.manager-window-controls{display:flex;align-items:center;gap:2px;margin-left:5px;flex:none}
+.manager-window-controls button{display:grid;place-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);width:32px;height:32px;padding:0;margin:0;border:0;border-radius:6px;background:transparent;color:#64748b;cursor:pointer;flex:none}
+.manager-window-controls svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.manager-window-controls button:hover{background:#f1f5f9;color:#1e293b}.manager-window-controls button[data-window=close]:hover{background:#fee2e2;color:#dc2626}
+.manager-window-controls button:focus-visible{outline:2px solid #60a5fa;outline-offset:1px}
+html[data-theme=dark] .manager-window-controls button{color:var(--pb-text-secondary)}html[data-theme=dark] .manager-window-controls button:hover{background:#334155;color:#e2e8f0}html[data-theme=dark] .manager-window-controls button[data-window=close]:hover{background:#7f1d1d;color:#fecaca}

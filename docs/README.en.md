@@ -1,0 +1,37 @@
+# PaperBridge
+
+[简体中文](../README.md) · English · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md)
+
+Research beyond language barriers. PaperBridge is a Windows desktop translation tool for reading, screenshots and specialist terminology.
+
+## Features
+
+- Translate text, screenshots, selected text and pasted images; extract text with OCR.
+- Live translation of a selected screen region, on demand or at a configurable interval.
+- Local HY-MT GGUF and Argos engines, online services and custom API presets.
+- Termbases, saved translation memory and optional recent context isolated to each translation popup.
+- Three independently configurable popup types, with draggable toolbar controls, immersive mode, named style presets and dark mode.
+- Font, text, background and border styling; an application color picker and screen eyedropper; undo and redo for settings edits.
+- Paged terminology and history, resumable downloads and model checksums.
+
+## Getting started
+
+Only Windows x64 has been validated. Extract the portable ZIP into a writable folder and run `PaperBridge.exe`. Microsoft Edge WebView2 Runtime is required.
+
+The **Core archive** contains the desktop app. Online/API text translation does not require the separate Python runtime. RapidOCR and document processing require the matching runtime in `runtime/` beside the executable. Core is not a complete offline bundle.
+
+The optional **Standard archive** includes the OCR/document runtime, but its public distribution still requires completion of the PyMuPDF/MuPDF license and corresponding-source materials. Do not upload a `Standard-DRAFT` archive as a reviewed release.
+
+Large model weights are separate downloads. In Settings → Model management, install the desired model and backend, then choose a device in Translation & OCR and load the model explicitly. Browsing model or device lists does not load a model. GPU loading requires a matching backend and sufficient free VRAM.
+
+Choose the interface language in Settings → General. It is independent of the translation direction. Use the direction lock to keep a popup's language pair when reusing it. “Translate now” uses the current settings, context and eligible saved translations; “Retranslate” bypasses cached translations and translation memory and clears this popup’s recent context, while retaining the selected termbase.
+
+## Privacy and development
+
+Local engines work offline after installation. Online services receive the text or images you send for translation; prompt-capable APIs can also receive matched terms and enabled recent context. Personal settings, history and terminology belong in the portable data directory and must not be published. API keys use the operating system credential store.
+
+See [Build and checks](../BUILD.md), [Termbases and translation memory](../TERMINOLOGY.md), [Privacy](PRIVACY.md) and [Release preparation](RELEASING.md).
+
+Maintainer: [qia7767](https://github.com/qia7767/). PaperBridge references and adapts [ClicknTranslate](https://github.com/jabrailkhalil/clickntranslate). Source code is provided under [GPL-3.0](../LICENSE). Dependencies and model weights retain their own licenses; see [notices](THIRD_PARTY_NOTICES.md).
+
+Ctrl+Enter runs the current task in the focused popup. The separate global live-capture shortcut defaults to Ctrl+Alt+Enter and can target the last-used live popup or all live popups. Live translation can reuse a popup for a newly selected region or keep multiple independent regions. Each popup type restores the position and options of its last closed window when the corresponding settings are enabled. Preview width affects only the settings preview.

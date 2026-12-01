@@ -1,0 +1,1 @@
+(()=>{try{const theme=localStorage.getItem('paperbridge-theme')||'light';document.documentElement.dataset.theme=theme==='dark'||theme==='system'&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}catch{}})();

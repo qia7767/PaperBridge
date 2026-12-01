@@ -1,0 +1,502 @@
+[
+  [
+    "nuclear physics",
+    "核物理"
+  ],
+  [
+    "nuclear structure",
+    "核结构"
+  ],
+  [
+    "nuclear reaction",
+    "核反应"
+  ],
+  [
+    "nuclear reactions",
+    "核反应"
+  ],
+  [
+    "atomic nucleus",
+    "原子核"
+  ],
+  [
+    "atomic nuclei",
+    "原子核"
+  ],
+  [
+    "nuclide",
+    "核素"
+  ],
+  [
+    "isotope",
+    "同位素"
+  ],
+  [
+    "isotopes",
+    "同位素"
+  ],
+  [
+    "isotone",
+    "同中子异位素"
+  ],
+  [
+    "isobar",
+    "同量异位素"
+  ],
+  [
+    "nucleon",
+    "核子"
+  ],
+  [
+    "nucleons",
+    "核子"
+  ],
+  [
+    "proton",
+    "质子"
+  ],
+  [
+    "protons",
+    "质子"
+  ],
+  [
+    "neutron",
+    "中子"
+  ],
+  [
+    "neutrons",
+    "中子"
+  ],
+  [
+    "mass number",
+    "质量数"
+  ],
+  [
+    "atomic number",
+    "原子序数"
+  ],
+  [
+    "neutron number",
+    "中子数"
+  ],
+  [
+    "nuclear mass",
+    "核质量"
+  ],
+  [
+    "mass excess",
+    "质量过剩"
+  ],
+  [
+    "mass defect",
+    "质量亏损"
+  ],
+  [
+    "binding energy",
+    "结合能"
+  ],
+  [
+    "separation energy",
+    "分离能"
+  ],
+  [
+    "neutron separation energy",
+    "中子分离能"
+  ],
+  [
+    "proton separation energy",
+    "质子分离能"
+  ],
+  [
+    "nuclear fission",
+    "核裂变"
+  ],
+  [
+    "fission",
+    "裂变"
+  ],
+  [
+    "spontaneous fission",
+    "自发裂变"
+  ],
+  [
+    "induced fission",
+    "诱发裂变"
+  ],
+  [
+    "neutron-induced fission",
+    "中子诱发裂变"
+  ],
+  [
+    "fission fragment",
+    "裂变碎片"
+  ],
+  [
+    "fission fragments",
+    "裂变碎片"
+  ],
+  [
+    "fission product",
+    "裂变产物"
+  ],
+  [
+    "fission products",
+    "裂变产物"
+  ],
+  [
+    "fission yield",
+    "裂变产额"
+  ],
+  [
+    "fission yields",
+    "裂变产额"
+  ],
+  [
+    "fission barrier",
+    "裂变位垒"
+  ],
+  [
+    "fission probability",
+    "裂变概率"
+  ],
+  [
+    "fission pathway",
+    "裂变路径"
+  ],
+  [
+    "symmetric fission",
+    "对称裂变"
+  ],
+  [
+    "asymmetric fission",
+    "不对称裂变"
+  ],
+  [
+    "binary fission",
+    "二元裂变"
+  ],
+  [
+    "ternary fission",
+    "三元裂变"
+  ],
+  [
+    "saddle point",
+    "鞍点"
+  ],
+  [
+    "scission point",
+    "断裂点"
+  ],
+  [
+    "scission configuration",
+    "断裂构型"
+  ],
+  [
+    "neck radius",
+    "颈部半径"
+  ],
+  [
+    "fragment mass distribution",
+    "碎片质量分布"
+  ],
+  [
+    "fragment charge distribution",
+    "碎片电荷分布"
+  ],
+  [
+    "mass asymmetry",
+    "质量不对称性"
+  ],
+  [
+    "charge polarization",
+    "电荷极化"
+  ],
+  [
+    "total kinetic energy",
+    "总动能"
+  ],
+  [
+    "excitation energy",
+    "激发能"
+  ],
+  [
+    "deformation energy",
+    "形变能"
+  ],
+  [
+    "potential energy surface",
+    "势能面"
+  ],
+  [
+    "collective coordinate",
+    "集体坐标"
+  ],
+  [
+    "collective motion",
+    "集体运动"
+  ],
+  [
+    "collective inertia",
+    "集体惯性"
+  ],
+  [
+    "nuclear deformation",
+    "核形变"
+  ],
+  [
+    "quadrupole deformation",
+    "四极形变"
+  ],
+  [
+    "octupole deformation",
+    "八极形变"
+  ],
+  [
+    "multipole moment",
+    "多极矩"
+  ],
+  [
+    "shell effect",
+    "壳效应"
+  ],
+  [
+    "shell effects",
+    "壳效应"
+  ],
+  [
+    "shell correction",
+    "壳修正"
+  ],
+  [
+    "shell closure",
+    "壳闭合"
+  ],
+  [
+    "magic number",
+    "幻数"
+  ],
+  [
+    "doubly magic nucleus",
+    "双幻核"
+  ],
+  [
+    "pairing correlation",
+    "对关联"
+  ],
+  [
+    "pairing correlations",
+    "对关联"
+  ],
+  [
+    "pairing gap",
+    "对能隙"
+  ],
+  [
+    "single-particle level",
+    "单粒子能级"
+  ],
+  [
+    "single-particle energy",
+    "单粒子能量"
+  ],
+  [
+    "level density",
+    "能级密度"
+  ],
+  [
+    "level density parameter",
+    "能级密度参数"
+  ],
+  [
+    "compound nucleus",
+    "复合核"
+  ],
+  [
+    "compound nuclei",
+    "复合核"
+  ],
+  [
+    "neutron capture",
+    "中子俘获"
+  ],
+  [
+    "radiative capture",
+    "辐射俘获"
+  ],
+  [
+    "neutron emission",
+    "中子发射"
+  ],
+  [
+    "prompt neutron",
+    "瞬发中子"
+  ],
+  [
+    "prompt neutrons",
+    "瞬发中子"
+  ],
+  [
+    "delayed neutron",
+    "缓发中子"
+  ],
+  [
+    "delayed neutrons",
+    "缓发中子"
+  ],
+  [
+    "neutron multiplicity",
+    "中子多重性"
+  ],
+  [
+    "neutron spectrum",
+    "中子能谱"
+  ],
+  [
+    "neutron flux",
+    "中子通量"
+  ],
+  [
+    "neutron fluence",
+    "中子注量"
+  ],
+  [
+    "cross section",
+    "截面"
+  ],
+  [
+    "differential cross section",
+    "微分截面"
+  ],
+  [
+    "fission cross section",
+    "裂变截面"
+  ],
+  [
+    "capture cross section",
+    "俘获截面"
+  ],
+  [
+    "elastic scattering",
+    "弹性散射"
+  ],
+  [
+    "inelastic scattering",
+    "非弹性散射"
+  ],
+  [
+    "angular distribution",
+    "角分布"
+  ],
+  [
+    "nuclear fusion",
+    "核聚变"
+  ],
+  [
+    "Coulomb barrier",
+    "库仑位垒"
+  ],
+  [
+    "quantum tunneling",
+    "量子隧穿"
+  ],
+  [
+    "half-life",
+    "半衰期"
+  ],
+  [
+    "decay constant",
+    "衰变常数"
+  ],
+  [
+    "alpha decay",
+    "阿尔法衰变"
+  ],
+  [
+    "beta decay",
+    "贝塔衰变"
+  ],
+  [
+    "gamma decay",
+    "伽马衰变"
+  ],
+  [
+    "branching ratio",
+    "分支比"
+  ],
+  [
+    "transition probability",
+    "跃迁概率"
+  ],
+  [
+    "nuclear spin",
+    "核自旋"
+  ],
+  [
+    "parity",
+    "宇称"
+  ],
+  [
+    "angular momentum",
+    "角动量"
+  ],
+  [
+    "isospin",
+    "同位旋"
+  ],
+  [
+    "mean field",
+    "平均场"
+  ],
+  [
+    "mean-field approximation",
+    "平均场近似"
+  ],
+  [
+    "density functional theory",
+    "密度泛函理论"
+  ],
+  [
+    "energy density functional",
+    "能量密度泛函"
+  ],
+  [
+    "Hartree-Fock",
+    "哈特里-福克"
+  ],
+  [
+    "Hartree-Fock-Bogoliubov",
+    "哈特里-福克-博戈柳博夫"
+  ],
+  [
+    "relativistic mean field",
+    "相对论平均场"
+  ],
+  [
+    "time-dependent Hartree-Fock",
+    "含时哈特里-福克"
+  ],
+  [
+    "Langevin equation",
+    "朗之万方程"
+  ],
+  [
+    "Brownian motion",
+    "布朗运动"
+  ],
+  [
+    "symmetry energy",
+    "对称能"
+  ],
+  [
+    "nuclear matter",
+    "核物质"
+  ],
+  [
+    "neutron skin",
+    "中子皮"
+  ],
+  [
+    "root-mean-square radius",
+    "均方根半径"
+  ]
+]

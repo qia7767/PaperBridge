@@ -1,0 +1,11 @@
+.settings-edit-history{display:inline-flex;align-items:center;gap:3px;margin-left:3px;flex:none}
+#settings-dialog .settings-history-button{display:grid;place-items:center;grid-template-columns:minmax(0,1fr);width:28px;height:30px;padding:3px;border:0;border-radius:6px;background:transparent;color:#64748b;cursor:pointer}
+.settings-history-button svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#settings-dialog .settings-history-button:hover:not(:disabled){background:#eff6ff;color:#2563eb}
+#settings-dialog .settings-history-button:disabled{opacity:.4;cursor:default}
+.settings-history-button:focus-visible{outline:2px solid #60a5fa;outline-offset:1px}
+.settings-history-flash{animation:settings-history-pulse .65s ease-out 2}
+@keyframes settings-history-pulse{0%,100%{box-shadow:inset 0 0 0 0 transparent}40%{box-shadow:inset 0 0 0 2px #60a5fa}}
+html[data-theme=dark] #settings-dialog .settings-history-button{color:var(--pb-text-secondary)}
+html[data-theme=dark] #settings-dialog .settings-history-button:hover:not(:disabled){background:var(--pb-hover);color:var(--pb-accent)}
+@media(prefers-reduced-motion:reduce){.settings-history-flash{animation:none;outline:2px solid #60a5fa}}

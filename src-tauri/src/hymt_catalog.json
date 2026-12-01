@@ -1,0 +1,56 @@
+[
+  {
+    "id": "1.8b-q4_k_m",
+    "name": "HY-MT1.5-1.8B · Q4_K_M",
+    "file": "HY-MT1.5-1.8B-Q4_K_M.gguf",
+    "size": 1133080512,
+    "sha256": "4383ac0c3c8e476de98ff979c2a3f069f8c4fb385e7860cf2d28da896cc477c7",
+    "repo": "tencent/HY-MT1.5-1.8B-GGUF",
+    "revision": "265b2e615a7dc9b06c435dc878829ad99a512ba2"
+  },
+  {
+    "id": "1.8b-q6_k",
+    "name": "HY-MT1.5-1.8B · Q6_K",
+    "file": "HY-MT1.5-1.8B-Q6_K.gguf",
+    "size": 1474785216,
+    "sha256": "c3819200ab9a79cb29b9a05ce8920e2eb01ae7ce520094fc5b57356494f3c641",
+    "repo": "tencent/HY-MT1.5-1.8B-GGUF",
+    "revision": "265b2e615a7dc9b06c435dc878829ad99a512ba2"
+  },
+  {
+    "id": "1.8b-q8_0",
+    "name": "HY-MT1.5-1.8B · Q8_0",
+    "file": "HY-MT1.5-1.8B-Q8_0.gguf",
+    "size": 1908528288,
+    "sha256": "6789b06d0902f2f5312c0e1703d56ccbddfcfb6c653d22519b7c720f7db9a98e",
+    "repo": "tencent/HY-MT1.5-1.8B-GGUF",
+    "revision": "265b2e615a7dc9b06c435dc878829ad99a512ba2"
+  },
+  {
+    "id": "7b-q4_k_m",
+    "name": "HY-MT1.5-7B · Q4_K_M",
+    "file": "HY-MT1.5-7B-Q4_K_M.gguf",
+    "size": 4624649312,
+    "sha256": "fc87637e4dd29547811a28170770c2ac17725fb7690b7c4aafa4f463c3e77568",
+    "repo": "tencent/HY-MT1.5-7B-GGUF",
+    "revision": "126325496bc8e3575f1d8615b8ca951d8483f206"
+  },
+  {
+    "id": "7b-q6_k",
+    "name": "HY-MT1.5-7B · Q6_K",
+    "file": "HY-MT1.5-7B-Q6_K.gguf",
+    "size": 6164483168,
+    "sha256": "e3b28c577f1761602bb0705f670ec9189b02c2064d820f6131fb46f6371a3072",
+    "repo": "tencent/HY-MT1.5-7B-GGUF",
+    "revision": "126325496bc8e3575f1d8615b8ca951d8483f206"
+  },
+  {
+    "id": "7b-q8_0",
+    "name": "HY-MT1.5-7B · Q8_0",
+    "file": "HY-MT1.5-7B-Q8_0.gguf",
+    "size": 7981929344,
+    "sha256": "d79ab0f3479abe17a716aef8b08edde2208feb3bf363ba3b4ec8e3e8d25bbd68",
+    "repo": "tencent/HY-MT1.5-7B-GGUF",
+    "revision": "126325496bc8e3575f1d8615b8ca951d8483f206"
+  }
+]

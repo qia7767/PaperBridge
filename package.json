@@ -1,0 +1,16 @@
+{
+  "name": "paperbridge-checks",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "test:ui": "node tests/performance.cjs && node tests/localization.cjs",
+    "test:toolbar": "node tests/toolbar-details.cjs",
+    "test:presets": "node tests/presets-and-result-controls.cjs",
+    "test:history": "node tests/settings-history.cjs",
+    "test:colors": "node tests/color-picker.cjs",
+    "test:live": "node tests/live-translation-controls.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.1"
+  }
+}

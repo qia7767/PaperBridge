@@ -1,0 +1,11 @@
+.interval-control{display:inline-flex;flex:none;align-items:center;gap:0;height:28px;padding:1px 2px;border:1px solid #dce5ef;border-radius:8px;background:linear-gradient(150deg,#fff,#f8fafc);color:#475569;box-shadow:inset 0 1px 0 #fff;font:inherit;user-select:none}
+.interval-clock{display:none;width:15px;height:15px;margin:0 3px 0 2px;fill:none;stroke:#8291a4;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.interval-control .interval-step{display:grid;place-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);flex:none;width:18px;height:24px;padding:3px;border:0;border-radius:5px;background:transparent;color:#64748b;cursor:pointer;box-shadow:none}
+.interval-step svg{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.interval-control .interval-step:hover{background:#e8f0fd;color:#2563eb}.interval-control .interval-step:disabled{opacity:.3;cursor:default;background:transparent}.interval-reading{display:flex;align-items:center;gap:2px;min-width:0}
+.interval-control .interval-value,#settings-dialog .interval-control .interval-value{display:block;box-sizing:border-box;flex:none;width:calc(var(--interval-value-width,2.5ch) + 4px);min-width:0;height:24px;margin:0;padding:0 2px;border:0;border-radius:4px;background:transparent;color:#334155;text-align:center;font:inherit;font-variant-numeric:tabular-nums;box-shadow:none;outline:none}
+.interval-value:focus{background:#eff6ff!important;box-shadow:0 0 0 1px #93b4ef!important}.interval-unit{margin-right:1px;color:#74839a;font-size:inherit}.interval-control:focus-within{border-color:#a9c3ed}.interval-step:focus-visible{outline:2px solid #93b4ef;outline-offset:0}
+html[data-theme=dark] .interval-control{background:#202c40;border-color:#3e4d64;box-shadow:none;color:#c4d0e1}html[data-theme=dark] .interval-control .interval-value{color:#e2e8f0}html[data-theme=dark] .interval-control .interval-step:hover{background:#2d4160}
+
+#settings-dialog .interval-control{height:34px;font:inherit}#settings-dialog .interval-control .interval-step,#settings-dialog .interval-control .interval-value{height:30px}
+.interval-reading{flex:1;justify-content:center}.interval-control .interval-step:last-child{margin-left:0}

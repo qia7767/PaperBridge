@@ -1,0 +1,46 @@
+[package]
+name = "paperbridge-ui"
+version = "0.1.0"
+edition = "2021"
+authors = ["qia7767"]
+description = "PaperBridge desktop translation, OCR and live screen reading"
+license = "GPL-3.0-only"
+
+[features]
+default = []
+test-harness = []
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+serde_json = "1"
+
+serde = { version = "1", features = ["derive"] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls", "system-proxy"] }
+sha2 = "0.10"
+html-escape = "0.2"
+base64 = "0.22"
+png = "0.17"
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "webp", "bmp"] }
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+rfd = "0.15"
+
+
+xcap = "=0.9.10"
+arboard = { version = "3.7", features = ["wayland-data-control"] }
+enigo = "0.6.1"
+getrandom = "0.3"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-autostart = "2"
+zhconv = { version = "0.4.2", default-features = false, features = ["compress", "opencc-hans", "opencc-hant"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = ["Media_Ocr", "Globalization", "Graphics_Imaging", "Storage_Streams", "Foundation", "Win32_System_WinRT", "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Dwm", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_Security_Credentials", "Win32_System_Registry", "Win32_System_LibraryLoader", "Win32_Globalization", "Win32_System_JobObjects", "Win32_UI_HiDpi", "Win32_UI_Shell"] }
+keyring = { version = "=3.6.3", features = ["windows-native"] }
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "=3.6.3", features = ["apple-native"] }
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "=3.6.3", features = ["sync-secret-service", "crypto-rust"] }
