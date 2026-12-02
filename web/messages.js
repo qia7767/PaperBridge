@@ -6969,5 +6969,80 @@ window.PAPERBRIDGE_MESSAGES={
     "en": "Toggle the system shadow outside the window. Borders and backgrounds stay unchanged. Saved separately for each popup type.",
     "zht": "控制視窗外側的系統陰影，關閉後邊框與背景保持不變。三類小窗分別儲存。",
     "ja": "ウィンドウの外側に表示するシステムの影を切り替えます。枠線と背景は変わりません。小窓の種類ごとに保存します。"
+  },
+  "当前自定义预设": {
+    "en": "Current custom preset",
+    "zht": "目前自訂預設",
+    "ja": "現在のカスタムプリセット"
+  },
+  "保存样式修改": {
+    "en": "Save style changes",
+    "zht": "儲存樣式變更",
+    "ja": "スタイルの変更を保存"
+  },
+  "当前命名预设有尚未更新的样式修改，请选择保存方式。": {
+    "en": "The named presets below have style changes that have not been saved to them. Choose how to save.",
+    "zht": "目前命名預設有尚未更新的樣式變更，請選擇儲存方式。",
+    "ja": "以下の名前付きプリセットには未保存のスタイル変更があります。保存方法を選択してください。"
+  },
+  "仅更新预设": {
+    "en": "Update preset only",
+    "zht": "僅更新預設",
+    "ja": "プリセットのみ更新"
+  },
+  "更新预设并应用": {
+    "en": "Update preset and apply",
+    "zht": "更新預設並套用",
+    "ja": "プリセットを更新して適用"
+  },
+  "仅应用当前样式": {
+    "en": "Apply current style only",
+    "zht": "僅套用目前樣式",
+    "ja": "現在のスタイルのみ適用"
+  },
+  "只更新所列命名预设，不保存其他设置，也不应用到当前小窗。": {
+    "en": "Update only the named presets listed above. Other settings are not saved, and popup styles are not applied.",
+    "zht": "僅更新所列命名預設，不儲存其他設定，也不套用至目前小窗。",
+    "ja": "表示された名前付きプリセットのみ更新します。他の設定は保存せず、現在の小窓にも適用しません。"
+  },
+  "更新所列命名预设，同时保存设置并应用到对应类型的小窗。": {
+    "en": "Update the named presets listed above, save settings, and apply the styles to the matching popup types.",
+    "zht": "更新所列命名預設，同時儲存設定並套用至對應類型的小窗。",
+    "ja": "表示された名前付きプリセットを更新し、設定を保存して対応する種類の小窓に適用します。"
+  },
+  "将当前样式保存并应用至“当前自定义预设”，命名预设保持不变。": {
+    "en": "Save and apply the current style as “Current custom preset”. Named presets remain unchanged.",
+    "zht": "將目前樣式儲存並套用至「目前自訂預設」，命名預設保持不變。",
+    "ja": "現在のスタイルを「現在のカスタムプリセット」として保存して適用します。名前付きプリセットは変更しません。"
+  },
+  "预设已更新，尚未应用到小窗": {
+    "en": "Presets updated; popup styles have not been applied",
+    "zht": "預設已更新，尚未套用至小窗",
+    "ja": "プリセットを更新しました。小窓への適用はまだ行っていません"
+  },
+  "样式预设操作正在进行，请稍后保存设置": {
+    "en": "A style preset operation is in progress. Save settings after it finishes.",
+    "zht": "樣式預設操作正在進行，請稍後儲存設定",
+    "ja": "スタイルプリセットを処理中です。完了してから設定を保存してください"
+  },
+  "部分预设已更新，尚未保存设置：{0}": {
+    "en": "Some presets were updated, but settings have not been saved: {0}",
+    "zht": "部分預設已更新，尚未儲存設定：{0}",
+    "ja": "一部のプリセットは更新されましたが、設定は保存されていません：{0}"
+  },
+  "预设已更新，但设置未保存：{0}": {
+    "en": "Presets were updated, but settings were not saved: {0}",
+    "zht": "預設已更新，但設定未儲存：{0}",
+    "ja": "プリセットは更新されましたが、設定は保存されていません：{0}"
+  },
+  "返回编辑": {
+    "en": "Return to editing",
+    "zht": "返回編輯",
+    "ja": "編集に戻る"
+  },
+  "文字缩放：Ctrl+滚轮（10%–200%）": {
+    "en": "Text zoom: Ctrl+mouse wheel (10%–200%)",
+    "zht": "文字縮放：Ctrl+滾輪（10%–200%）",
+    "ja": "文字の拡大率：Ctrl＋マウスホイール（10%～200%）"
   }
 };

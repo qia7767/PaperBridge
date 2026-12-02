@@ -20,7 +20,14 @@ function syncDirection(){const active=directionLocked&&payload?.mode!=='ocr_only
 $('direction-lock').onclick=async()=>{const locked=!directionLocked;if(locked&&(source.value==='auto'||source.value===target.value)){status('请先选择明确且不同的原文和译文语言，再锁定方向',true);return;}const toggle=$('direction-lock'),options=directionOptions(locked);toggle.disabled=true;try{if(locked&&payload?.mode==='dynamic')await invoke('dynamic_control',{action:'languages',value:{source:options.direction_source,target:options.direction_target}});await invoke('result_save_options',{options});directionLocked=locked;lockedSource=options.direction_source||null;lockedTarget=options.direction_target||null;syncDirection();}catch(e){status(String(e),true)}finally{toggle.disabled=false;}};
 function store(){window.PaperBridgeResultOptions.patch({collapsed,scale,pinned,...directionOptions()});}
 function setCollapsed(value){collapsed=value;document.querySelector('.result-editors').classList.toggle('collapsed',value);const toggle=$('toggle-source');toggle.innerHTML=value?window.PaperBridgeIcons.showSource:window.PaperBridgeIcons.hideSource;toggle.title=value?'显示原文':'隐藏原文';toggle.setAttribute('aria-label',toggle.title);toggle.setAttribute('aria-expanded',String(!value));toggle.dataset.collapsed=String(value);store()}
-function setScale(value){scale=Math.max(.1,Math.min(2,Math.round(value*10)/10));document.documentElement.style.setProperty('--result-text-scale',scale);$('font-scale').textContent=Math.round(scale*100)+'%';store()}
+function setScale(value){const next=Math.max(.1,Math.min(2,Math.round(value*10)/10));if(next===scale)return;scale=next;document.documentElement.style.setProperty('--result-text-scale',scale);$('font-scale').textContent=Math.round(scale*100)+'%';store()}
+let wheelZoomTimer,lastWheelZoom=-Infinity;
+document.addEventListener('wheel',event=>{
+ if(!document.hasFocus()||!event.ctrlKey||event.altKey||event.metaKey||!Number.isFinite(event.deltaY)||event.deltaY===0)return;
+ event.preventDefault();clearTimeout(wheelZoomTimer);const step=event.deltaY<0?.1:-.1,wait=Math.max(0,70-(performance.now()-lastWheelZoom));
+ const zoom=()=>{if(!document.hasFocus())return;lastWheelZoom=performance.now();setScale(scale+step)};if(wait)wheelZoomTimer=setTimeout(zoom,wait);else zoom();
+},{passive:false});
+for(const name of ['pagehide','blur'])window.addEventListener(name,()=>clearTimeout(wheelZoomTimer));
 function fitEngine(){engine.title=payload?.mode==='ocr_only'?'切换 OCR 引擎，重新识别当前截图；仅用于此小窗':engine.selectedOptions[0]?.textContent||'翻译引擎';}
 window.addEventListener('engine-presets-updated',fitEngine);
 function refreshAuto(){source.querySelector('[value="auto"]').disabled=directionLocked||!(engine.value.startsWith('preset:')||['google','lingva','libretranslate','openai','openai-compatible','gemini','anthropic','deepl'].includes(engine.value));if(source.selectedOptions[0]?.disabled)source.value='en'}

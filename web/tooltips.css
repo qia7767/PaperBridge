@@ -1,0 +1,5 @@
+.app-tooltip{position:fixed;z-index:2147483647;pointer-events:none;box-sizing:border-box;width:max-content;max-width:min(320px,calc(100vw - 16px));padding:8px 11px;border:1px solid #cbd9eb;border-radius:8px;background:#f8fbff;color:#33455f;box-shadow:0 5px 18px #20305024;font:12px/1.55 "Microsoft YaHei UI",system-ui,sans-serif;white-space:pre-wrap;overflow:hidden;overflow-wrap:anywhere;animation:app-tooltip-in 100ms ease-out}
+.app-tooltip[hidden]{display:none!important}
+html[data-theme=dark] .app-tooltip{background:#253348;color:#e3ecf7;border-color:#4a5e79;box-shadow:0 5px 18px #0005}
+@keyframes app-tooltip-in{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.app-tooltip{animation:none}}

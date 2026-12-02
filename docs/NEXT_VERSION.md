@@ -57,3 +57,29 @@ Verification: 82 native tests; responsive popup regression checks; toolbar,
 preset, live-control, performance and four-language UI suites. System shadow
 rendering and native resizing were not exercised on the user's desktop in this
 iteration. The test binary uses mocked desktop IPC.
+
+
+## Style-save choices and popup shortcuts
+
+Modified named presets now prompt before settings are saved. The three actions
+are **Update preset only**, **Update preset and apply**, and **Apply current style
+only**. Hover descriptions spell out what each saves. The first action leaves
+active styles and other settings unchanged; the last leaves named presets
+unchanged and selects the current custom preset. X/Esc returns to editing.
+Custom-preset edits save without this confirmation. Saving a preset followed by
+a settings failure reports the partial result and keeps the draft available.
+
+Ctrl+wheel changes text zoom by ten percentage points, within 10–200%, while the
+popup has focus. It also works in immersive mode. Background popups do not
+intercept the wheel, and other application pages retain their default behavior.
+Rapid wheel events are coalesced and pending zoom stops on focus loss.
+
+All entry pages share rounded, theme-aware hover hints. They suppress native
+browser title bubbles while hovered, retain accessible descriptions, clamp to
+the viewport, and render inside modal dialogs when needed. Text is localized
+without translating user-owned preset names. Pointer/keyboard focus and Escape
+are supported; there is no continuous tooltip polling.
+
+Headless checks cover all three save actions, cancellation, failure recovery,
+detached settings, four-language labels, themed modal tooltips and focus-only
+Ctrl+wheel. This iteration does not operate or restart the user's desktop app.

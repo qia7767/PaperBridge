@@ -10,7 +10,8 @@
     "test:colors": "node tests/color-picker.cjs",
     "test:live": "node tests/live-translation-controls.cjs",
     "test:hymt": "node tests/hymt-families.cjs",
-    "test:popup": "node tests/popup-responsive.cjs"
+    "test:popup": "node tests/popup-responsive.cjs",
+    "test:style-save": "node tests/style-save-decisions.cjs"
   },
   "devDependencies": {
     "playwright-core": "1.65.1"

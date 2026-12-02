@@ -11,19 +11,58 @@
  function signature(v){return JSON.stringify({style:S.clean({translation:v.style}).translation,controls:[...(v.controls||[])].map(({id,background,opacity,border,border_opacity})=>({id,background:background??null,opacity:opacity??100,border:border??null,border_opacity:border_opacity??100})).sort((a,b)=>a.id.localeCompare(b.id))})}
  function accept(value){if(value?.presets&&(value.revision??0)>=(library.revision??-1))library=value;loaded=true;renderPresets()}
  async function load(force=false){if(loaded&&!force)return; if(loading)return loading;loading=invoke('list').then(accept).catch(e=>window.notifyUser?.('无法读取样式预设',{level:'error',detail:String(e)})).finally(()=>loading=null);return loading}
+ async function beforeSave(values){
+  if(!values?.result_styles)return{apply:true};
+  if(working)throw new Error(tr('样式预设操作正在进行，请稍后保存设置'));
+  const stylesToSave=S.clean(values.result_styles),defaults=PaperBridgeToolbar.defaults(),pending=[];
+  for(const kind of Object.keys(selected)){
+   const id=selected[kind],preset=presetFor(kind,id),value={style:stylesToSave[kind],controls:values.result_toolbar?.[kind]||defaults[kind]};
+   if(preset&&id!==defaultId&&signature(preset)!==signature(value))pending.push({kind,id,name:preset.name,value});
+  }
+  if(!pending.length)return{apply:true};
+  working=true;renderPresets();
+  try{
+   const labels={translation:'翻译小窗',ocr_only:'截图识字小窗',dynamic:'实时翻译小窗'};
+   const action=await PaperBridgeConfirm.actions('当前命名预设有尚未更新的样式修改，请选择保存方式。',{
+    title:'保存样式修改',preview:pending.map(p=>tr(labels[p.kind])+' · '+p.name).join('\n'),
+    actions:[
+     {value:'update',label:'仅更新预设',description:'只更新所列命名预设，不保存其他设置，也不应用到当前小窗。'},
+     {value:'update_apply',label:'更新预设并应用',description:'更新所列命名预设，同时保存设置并应用到对应类型的小窗。',primary:true},
+     {value:'custom',label:'仅应用当前样式',description:'将当前样式保存并应用至“当前自定义预设”，命名预设保持不变。'}
+    ]
+   });
+   if(!action)return{apply:false};
+   if(action==='custom')return{apply:true,detach:pending};
+   let count=0;
+   try{for(const p of pending){const result=await invoke('update',p.kind,{id:p.id,...p.value});count++;selected[p.kind]=p.id;known[p.kind]=true;accept(result)}}
+   catch(error){if(count)throw new Error(tr('部分预设已更新，尚未保存设置：{0}').replace('{0}',()=>String(error)));throw error;}
+   if(action==='update')window.notifyUser?.('预设已更新，尚未应用到小窗',{level:'success'});
+   return{apply:action==='update_apply',updated:true};
+  }finally{working=false;renderPresets()}
+ }
+ function saved(plan){if(!plan?.detach)return;for(const p of plan.detach)if(selected[p.kind]===p.id){selected[p.kind]='';known[p.kind]=true}renderPresets();}
+ function read(c){
+  const next=S.clean(c?.result_styles),defaults=PaperBridgeToolbar.defaults();
+  for(const kind of Object.keys(known)){
+   // A save echo must keep the named preset selected, so Update remains available.
+   const same=known[kind]&&signature(snapshot(kind))===signature({style:next[kind],controls:c?.result_toolbar?.[kind]||defaults[kind]});
+   if(!same){known[kind]=false;selected[kind]=''}
+  }
+  styles=next;
+ }
  function hint(){const label=root?.querySelector('#popup-preset-hint');if(!label)return;const preset=presetFor(mode,selected[mode]);if(selected[mode]===defaultId&&signature(preset)!==signature(snapshot())){selected[mode]='';renderPresets();return}const text=preset&&signature(preset)!==signature(snapshot())?'当前样式已修改，点击“更新预设”保存修改':'';label.hidden=!text;if(label.textContent!==tr(text))label.textContent=tr(text)}
  function renderPresets(){const host=root?.querySelector('.popup-style-presets');if(!host)return;
   if(!known[mode]&&loaded){selected[mode]=[S.defaultPreset(mode),...rows(mode)].find(x=>signature(x)===signature(snapshot()))?.id||'';known[mode]=true}
   if(selected[mode]!==defaultId&&!rows(mode).some(x=>x.id===selected[mode]))selected[mode]='';
   host.innerHTML='<div class="popup-preset-row"><label>样式预设<select id="popup-preset-select" aria-label="样式预设" data-i18n-ignore></select></label><div class="popup-preset-actions"><button type="button" class="plain-action" id="popup-preset-new">新建预设</button><button type="button" class="plain-action" id="popup-preset-copy">复制样式</button><button type="button" class="plain-action" id="popup-preset-update">更新预设</button><button type="button" class="plain-action" id="popup-preset-rename">重命名</button><button class="plain-action" id="popup-style-import" type="button" title="导入一个样式文件到当前编辑区；点击“新建预设”可保存到列表">导入预设</button><button class="plain-action" id="popup-style-export" type="button" title="导出当前编辑的单个样式，包含未保存的修改；不导出整个预设库">导出预设</button><button type="button" class="plain-action danger-text" id="popup-preset-delete">删除预设</button></div></div><p id="popup-preset-hint" class="settings-note" hidden></p>';
-  const select=host.querySelector('select');select.append(new Option(tr('默认样式'),defaultId),new Option(tr('当前自定义样式'),''));for(const item of rows(mode))select.append(new Option(item.name,item.id));select.value=selected[mode];select.disabled=working||!loaded;select.setAttribute('aria-label',tr('样式预设'));languagePicker(select,{flags:false});select.closest('.language-picker').setAttribute('data-i18n-ignore','');
+  const select=host.querySelector('select');select.append(new Option(tr('默认样式'),defaultId),new Option(tr('当前自定义预设'),''));for(const item of rows(mode))select.append(new Option(item.name,item.id));select.value=selected[mode];select.disabled=working||!loaded;select.setAttribute('aria-label',tr('样式预设'));languagePicker(select,{flags:false});select.closest('.language-picker').setAttribute('data-i18n-ignore','');
   select.onchange=()=>{const kind=mode,preset=presetFor(kind,select.value);selected[kind]=select.value;known[kind]=true;if(preset){styles[kind]=S.clean({[kind]:preset.style})[kind];PaperBridgeToolbarSettings.importColors(preset.controls,kind)}else hint()};
   for(const action of ['new','copy','update','rename','delete']){const b=host.querySelector('#popup-preset-'+action);b.disabled=working||!loaded||(!['new','copy'].includes(action)&&(!selected[mode]||selected[mode]===defaultId));b.onclick=()=>manage(action,b)}for(const action of ['import','export']){const b=host.querySelector('#popup-style-'+action);b.disabled=working;b.onclick=()=>transfer(action)}hint();
  }
  async function manage(action,button){if(working)return;const kind=mode,id=selected[kind],preset=presetFor(kind,id),data=snapshot(kind);working=true;button.disabled=true;button.setAttribute('aria-busy','true');
   try{let value={id,...data},operation=action;
    if(action==='new'){const name=await PaperBridgeConfirm.prompt('新建样式预设','',{inputLabel:'预设名称'});if(!name)return;value={...data,name};operation='create'}
-   if(action==='copy'){const base=preset?.name||tr('当前自定义样式'),suggested=[...tr(base)].slice(0,55).join('')+'_copy';const name=await PaperBridgeConfirm.prompt('复制样式',suggested,{inputLabel:'预设名称'});if(!name)return;value={...data,name};operation='create'}
+   if(action==='copy'){const base=preset?.name||tr('当前自定义预设'),suggested=[...tr(base)].slice(0,55).join('')+'_copy';const name=await PaperBridgeConfirm.prompt('复制样式',suggested,{inputLabel:'预设名称'});if(!name)return;value={...data,name};operation='create'}
    if(action==='rename'){const name=await PaperBridgeConfirm.prompt('重命名样式预设',preset.name,{inputLabel:'预设名称'});if(!name||name===preset.name)return;value={id,name}}
    if(action==='delete'){if(!await PaperBridgeConfirm.ask('删除这个样式预设？当前小窗样式和其他预设不会改变。',{title:'删除样式预设',confirmLabel:'删除预设',preview:preset.name}))return;value={id}}
    const result=await invoke(operation,kind,value);selected[kind]=result.selected_id||'';known[kind]=true;accept(result);window.notifyUser?.(action==='delete'?'样式预设已删除':action==='rename'?'样式预设已重命名':'样式预设已保存',{level:'success'});
@@ -46,5 +85,5 @@
  const shadow=root.querySelector('#popup-style-shadow');shadow.checked=s.window_shadow;shadow.onchange=()=>{s.window_shadow=shadow.checked;preview()};renderPresets();load();loadFonts();
  }
  function preview(){if(canvas){canvas.dataset.immersive=String(styles[mode].immersive_default);canvas.dataset.previewMode=mode;S.apply(canvas,S.clean(styles)[mode]);window.PaperBridgeToolbarSettings?.refreshPreviewSize();hint();window.PaperBridgeSettingsHistory?.capture('windows')}}
- window.PaperBridgePopupStyleSettings={read:c=>{styles=S.clean(c?.result_styles);for(const kind of Object.keys(known)){known[kind]=false;selected[kind]=''}},values:()=>structuredClone(S.clean(styles)),setMode:(next,el)=>{mode=next;canvas=el;draw();preview()},resetCurrent:c=>{styles[mode]=S.clean(c?.result_styles)[mode];selected[mode]='';known[mode]=true},updatePresetHint:hint,applyPreview:preview};new MutationObserver(preview).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ window.PaperBridgePopupStyleSettings={read,beforeSave,saved,values:()=>structuredClone(S.clean(styles)),setMode:(next,el)=>{mode=next;canvas=el;draw();preview()},resetCurrent:c=>{styles[mode]=S.clean(c?.result_styles)[mode];selected[mode]='';known[mode]=true},updatePresetHint:hint,applyPreview:preview};new MutationObserver(preview).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 })();
