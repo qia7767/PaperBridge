@@ -4,6 +4,7 @@
 <h1 align="center">研译 · PaperBridge</h1>
 <p align="center"><strong>让研究跨越语言。</strong><br>Research beyond language barriers.</p>
 <p align="center">面向阅读、截图与专业术语的桌面翻译工具。<br>A desktop translation workspace for reading, screen capture and specialist terminology.</p>
+<p align="center">主要本地翻译模型基于 <strong>HY-MT1.5</strong>。<br>Local translation powered primarily by <strong>HY-MT1.5</strong>.</p>
 <p align="center">
   <a href="README.md"><strong>简体中文</strong></a> ·
   <a href="docs/README.en.md">English</a> ·
@@ -40,6 +41,12 @@
 词库与历史记录按页显示；模型下载可暂停、续传和校验。查看模型下拉框不会自动加载大型模型。
 
 ![阅读工作流：选择内容、选择引擎、使用词库、修订并记住译文](docs/images/workflow.svg)
+
+## 主要翻译模型 / Translation model
+
+主要本地翻译模型基于 **HY-MT1.5**，接入腾讯官方 **1.8B／7B GGUF** 量化版本；同时保留 Argos、在线服务和自定义 API 的选择。
+
+模型权重按需单独下载，不随默认便携包分发，并适用官方独立许可证。参见[模型与设备说明](HYMT-MODELS.md)、[官方 1.8B GGUF](https://huggingface.co/tencent/HY-MT1.5-1.8B-GGUF) 与[官方 7B GGUF](https://huggingface.co/tencent/HY-MT1.5-7B-GGUF)。
 
 ## 获取与使用
 
