@@ -28,3 +28,5 @@ language flags, normal versus forced translation and the optional OCR selector.
 `npm run test:history` covers settings undo/redo, grouping, redo branches and page restoration.
 `npm run test:colors` covers the app color chooser, screen-pick IPC, scaled pixel overlays and transparent icons.
 `npm run test:live` clicks automatic translation on/off after toolbar reparenting and checks that play/pause and region icons paint correctly in all four languages and both themes.
+
+`npm run test:hymt` covers independent HY-MT1.5/HY-MT3 profiles, delayed response isolation, explicit load routing, model compatibility gates, separate installation actions and long GPU-name layout in the four interface languages. It uses mocked IPC and does not download or load model weights.

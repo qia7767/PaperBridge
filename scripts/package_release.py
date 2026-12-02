@@ -153,7 +153,7 @@ def main():
     catalog = json.loads((ROOT / 'src-tauri/src/hymt_catalog.json').read_text(encoding='utf8'))
     for model in catalog:
         model['url'] = f"https://huggingface.co/{model['repo']}/resolve/{model['revision']}/{model['file']}"
-        model['license_url'] = f"https://huggingface.co/{model['repo']}/blob/{model['revision']}/License.txt"
+        model['license_url'] = f"https://huggingface.co/{model['repo']}/blob/{model['revision']}/{model.get('license_file', 'License.txt')}"
     (out / 'models.json').write_text(json.dumps(catalog, ensure_ascii=False, indent=2), encoding='utf8')
     shutil.copy2(ROOT / 'docs/RELEASE_NOTES.md', out / 'RELEASE_NOTES.md')
     if args.dependency_sources:

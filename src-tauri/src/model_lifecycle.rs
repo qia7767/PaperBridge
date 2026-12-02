@@ -102,7 +102,7 @@ pub fn cancel_all() {
 }
 pub fn snapshot() -> Value {
     let mut result = json!({});
-    for key in ["hymt", "argos", "ocr", "easyocr"] {
+    for key in ["hymt", "hymt3", "argos", "ocr", "easyocr"] {
         let phase = STATES
             .lock()
             .ok()
@@ -127,6 +127,7 @@ pub fn snapshot() -> Value {
         });
     }
     result["hymt_active"] = active_selection("hymt").unwrap_or(Value::Null);
+    result["hymt3_active"] = active_selection("hymt3").unwrap_or(Value::Null);
     result
 }
 pub fn set_selection(key: &str, ticket: u64, config: &Value) -> Result<(), String> {
@@ -160,8 +161,8 @@ pub fn active_selection(key: &str) -> Option<Value> {
 }
 pub fn warm(key: &str, source: &str, target: &str, ticket: u64) -> Result<(), String> {
     loading(key, ticket)?;
-    let result = if key == "hymt" {
-        crate::inference::warm_hymt(ticket)
+    let result = if crate::hymt_models::is_local(key) {
+        crate::inference::warm_hymt_for(key, ticket)
     } else {
         crate::inference::runtime(key, json!({"action":"warmup","engine":key,"source":source,"target":target,"load_epoch":ticket})).map(|_| ())
     };
@@ -193,7 +194,7 @@ fn model_control_blocking(
     source: String,
     target: String,
 ) -> Result<Value, String> {
-    if !["hymt", "argos", "ocr", "easyocr"].contains(&engine.as_str()) {
+    if !["hymt", "hymt3", "argos", "ocr", "easyocr"].contains(&engine.as_str()) {
         return Err("此引擎无需常驻模型".into());
     }
     if action == "unload" || action == "cancel" {
@@ -207,9 +208,9 @@ fn model_control_blocking(
         return Err("模型操作或语言无效".into());
     }
     let ticket = epoch(&engine);
-    let selection = if engine == "hymt" {
-        let selected = crate::config::read()?;
-        if active_selection("hymt").is_some_and(|active| {
+    let selection = if crate::hymt_models::is_local(&engine) {
+        let selected = crate::hymt_models::profile(&crate::config::read()?, &engine);
+        if active_selection(&engine).is_some_and(|active| {
             crate::hymt_models::fingerprint(&active) != crate::hymt_models::fingerprint(&selected)
         }) {
             return Err("请先释放当前模型，再加载所选模型".into());
@@ -265,6 +266,30 @@ mod tests {
         super::finish(key, ticket, true);
         assert!(!super::resident(key));
         assert!(super::loading(key, ticket).is_err());
+    }
+    #[test]
+    fn canceling_one_generation_preserves_the_other_pending_selection() {
+        let old_key = "test-hymt15-isolation";
+        let new_key = "test-hymt3-isolation";
+        let old_ticket = super::epoch(old_key);
+        let new_ticket = super::epoch(new_key);
+        let c = crate::config::defaults();
+        for (key, ticket, engine) in [
+            (old_key, old_ticket, "hymt"),
+            (new_key, new_ticket, "hymt3"),
+        ] {
+            super::loading(key, ticket).unwrap();
+            super::set_selection(key, ticket, &crate::hymt_models::profile(&c, engine)).unwrap();
+        }
+        super::cancel(new_key);
+        assert!(super::valid(old_key, old_ticket));
+        assert_eq!(
+            super::active_selection(old_key).unwrap()["hymt_model_id"],
+            "1.8b-q4_k_m"
+        );
+        assert!(!super::valid(new_key, new_ticket));
+        assert!(super::active_selection(new_key).is_none());
+        super::cancel(old_key);
     }
     #[test]
     fn selection_metadata_is_separate_and_excludes_private_settings() {

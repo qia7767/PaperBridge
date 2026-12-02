@@ -4,6 +4,7 @@ use sha2::{Digest, Sha256};
 static CREDENTIAL_CHANGE: std::sync::Mutex<()> = std::sync::Mutex::new(());
 pub const ENGINES: &[&str] = &[
     "hymt",
+    "hymt3",
     "argos",
     "google",
     "mymemory",
@@ -591,7 +592,7 @@ fn provider_code<'a>(code: &'a str, provider: &str, target: bool) -> &'a str {
     }
 }
 pub fn audit(id: &str) -> Value {
-    if !ENGINES.contains(&id) || ["hymt", "argos"].contains(&id) {
+    if !ENGINES.contains(&id) || ["hymt", "hymt3", "argos"].contains(&id) {
         return json!({"provider":id,"status":"unsupported"});
     }
     let c = match crate::config::read() {

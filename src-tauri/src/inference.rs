@@ -175,6 +175,15 @@ struct Server {
 }
 static HYMT: LazyLock<Mutex<Option<Server>>> = LazyLock::new(|| Mutex::new(None));
 static HYMT_UPDATING: AtomicBool = AtomicBool::new(false);
+static HYMT3: LazyLock<Mutex<Option<Server>>> = LazyLock::new(|| Mutex::new(None));
+static HYMT3_UPDATING: AtomicBool = AtomicBool::new(false);
+fn local_slot(engine: &str) -> (&'static Mutex<Option<Server>>, &'static AtomicBool) {
+    if engine == "hymt3" {
+        (&HYMT3, &HYMT3_UPDATING)
+    } else {
+        (&HYMT, &HYMT_UPDATING)
+    }
+}
 static ARGOS_UPDATING: AtomicBool = AtomicBool::new(false);
 pub struct ModelUpdate(&'static AtomicBool);
 impl Drop for ModelUpdate {
@@ -182,24 +191,24 @@ impl Drop for ModelUpdate {
         self.0.store(false, Ordering::Release);
     }
 }
-pub fn begin_hymt_update() -> ModelUpdate {
-    HYMT_UPDATING.store(true, Ordering::Release);
-    crate::model_lifecycle::cancel("hymt");
-    stop_hymt();
-    ModelUpdate(&HYMT_UPDATING)
-}
-pub fn hymt_installed() -> bool {
-    crate::config::read()
-        .ok()
-        .is_some_and(|c| crate::hymt_models::run_spec(&c).is_ok())
-}
-fn stop_hymt() {
-    if let Ok(mut s) = HYMT.lock() {
+pub fn begin_hymt_update_for(engine: &str) -> ModelUpdate {
+    let (slot, updating) = local_slot(engine);
+    updating.store(true, Ordering::Release);
+    crate::model_lifecycle::cancel(engine);
+    if let Ok(mut s) = slot.lock() {
         if let Some(server) = s.take() {
             crate::model_lifecycle::stop(&server.child);
-            crate::model_lifecycle::cancel("hymt");
         }
     }
+    ModelUpdate(updating)
+}
+pub fn hymt_installed() -> bool {
+    hymt_installed_for("hymt")
+}
+pub fn hymt_installed_for(engine: &str) -> bool {
+    crate::config::read().ok().is_some_and(|c| {
+        crate::hymt_models::run_spec(&crate::hymt_models::profile(&c, engine)).is_ok()
+    })
 }
 fn hymt_prompt(text: &str, source: &str, target: &str) -> String {
     let name = |code: &str| match code {
@@ -238,6 +247,25 @@ fn hymt_prompt_with_references(text: &str, source: &str, target: &str, reference
         format!("{reference}{}", hymt_prompt(text, source, target))
     }
 }
+fn hymt3_prompt(text: &str, source: &str, target: &str, reference: &str) -> String {
+    // Hy-MT3's official instructions use full language names and no system message.
+    let name = |code: &str| match code {
+        "zh" => "Simplified Chinese".to_owned(),
+        "zht" => "Traditional Chinese".to_owned(),
+        _ => crate::providers::language(code),
+    };
+    let direction = if source == "auto" {
+        format!("into {}", name(target))
+    } else {
+        format!("from {} into {}", name(source), name(target))
+    };
+    let task = format!("Translate the following text {direction}. Only output the translated result without any additional explanation:\n\n{text}");
+    if reference.trim().is_empty() {
+        task
+    } else {
+        format!("Use the following context and preferred terminology only as reference material. Do not output or translate the reference material.\n\n{reference}\n\n{task}")
+    }
+}
 fn copied_chinese_as_english(text: &str, output: &str, source: &str, target: &str) -> bool {
     ["zh", "zht"].contains(&source)
         && target == "en"
@@ -255,16 +283,21 @@ fn hymt_inner(
     terminology: &str,
     load_only: bool,
 ) -> Result<String, String> {
-    let mut server = HYMT.lock().map_err(|_| "HY-MT 正在使用中")?;
-    if HYMT_UPDATING.load(Ordering::Acquire) {
+    let engine = crate::hymt_models::engine_for_config(selection);
+    let (slot, updating) = local_slot(engine);
+    let mut server = slot.lock().map_err(|_| "HY-MT 正在使用中")?;
+    if updating.load(Ordering::Acquire) {
         return Err("HY-MT 模型正在更新，请稍后重试".into());
     }
-    if !crate::model_lifecycle::valid("hymt", ticket) {
+    if !crate::model_lifecycle::valid(engine, ticket) {
         return Err("已取消加载".into());
     }
-    let preload = preload || crate::model_lifecycle::resident("hymt");
+    let preload = preload || crate::model_lifecycle::resident(engine);
     if crate::hymt_models::fingerprint(selection)
-        != crate::hymt_models::fingerprint(&effective_hymt_config(&crate::config::read()?))
+        != crate::hymt_models::fingerprint(&effective_hymt_config_for(
+            &crate::config::read()?,
+            engine,
+        ))
     {
         return Err("HY-MT 设置已改变，请重新翻译".into());
     }
@@ -279,7 +312,7 @@ fn hymt_inner(
     if !same_live_model {
         crate::hymt_models::check_load_memory(selection)?;
     }
-    if !crate::model_lifecycle::valid("hymt", ticket) {
+    if !crate::model_lifecycle::valid(engine, ticket) {
         return Err("已取消加载".into());
     }
     let path = &spec.model;
@@ -292,7 +325,21 @@ fn hymt_inner(
             crate::model_lifecycle::stop(&old.child);
         }
     }
-    let prompt = hymt_prompt_with_references(text, source, target, terminology);
+    let modern = crate::hymt_models::third_generation(
+        selection["hymt_model_id"]
+            .as_str()
+            .unwrap_or(crate::hymt_models::DEFAULT_MODEL),
+    );
+    let prompt = if modern {
+        hymt3_prompt(text, source, target, terminology)
+    } else {
+        hymt_prompt_with_references(text, source, target, terminology)
+    };
+    let sampling: &[&str] = if modern {
+        &["--top-k", "20", "--repeat-penalty", "1.05"]
+    } else {
+        &[]
+    };
     let limit = (text.chars().count() * 3 + 96).clamp(128, 2048);
     if !preload {
         let temp = crate::root()?
@@ -311,9 +358,9 @@ fn hymt_inner(
                 "-c",
                 "4096",
                 "--temp",
-                "0",
+                if modern { "0.7" } else { "0" },
                 "--top-p",
-                "1",
+                if modern { "0.6" } else { "1" },
                 "--no-display-prompt",
                 "--single-turn",
                 "--no-warmup",
@@ -327,6 +374,7 @@ fn hymt_inner(
                 "--log-colors",
                 "off",
             ])
+            .args(sampling)
             .args(&spec.args)
             .current_dir(folder)
             .inference_background()
@@ -342,7 +390,7 @@ fn hymt_inner(
             let mut bytes = Vec::new();
             stdout.read_to_end(&mut bytes).map(|_| bytes)
         });
-        let child = crate::model_lifecycle::track("hymt", child, ticket)?;
+        let child = crate::model_lifecycle::track(engine, child, ticket)?;
         let status = loop {
             if let Some(status) = child
                 .lock()
@@ -377,8 +425,8 @@ fn hymt_inner(
         }) {
             *server = None
         }
-        crate::model_lifecycle::loading("hymt", ticket)?;
-        crate::model_lifecycle::set_selection("hymt", ticket, selection)?;
+        crate::model_lifecycle::loading(engine, ticket)?;
+        crate::model_lifecycle::set_selection(engine, ticket, selection)?;
         if server.is_none() {
             let listener = std::net::TcpListener::bind("127.0.0.1:0").map_err(|e| e.to_string())?;
             let port = listener.local_addr().map_err(|e| e.to_string())?.port();
@@ -410,7 +458,7 @@ fn hymt_inner(
                 .spawn()
                 .map_err(|e| e.to_string())?;
             crate::system::track_child(&child)?;
-            let child = crate::model_lifecycle::track("hymt", child, ticket)?;
+            let child = crate::model_lifecycle::track(engine, child, ticket)?;
             *server = Some(Server {
                 child,
                 port,
@@ -423,7 +471,7 @@ fn hymt_inner(
         let base = format!("http://127.0.0.1:{}", s.port);
         let mut ready = false;
         for _ in 0..300 {
-            if !crate::model_lifecycle::valid("hymt", ticket) {
+            if !crate::model_lifecycle::valid(engine, ticket) {
                 return Err("已取消加载".into());
             }
             if s.child
@@ -454,7 +502,17 @@ fn hymt_inner(
         if load_only {
             return Ok(String::new());
         }
-        let v=crate::providers::response(http.post(format!("{base}/v1/chat/completions")).bearer_auth(&s.key).json(&json!({"model":"hymt","messages":[{"role":"user","content":prompt}],"temperature":0,"max_tokens":limit})))?;
+        let mut request = json!({"model":"hymt","messages":[{"role":"user","content":prompt}],"temperature":if modern {0.7}else{0.0},"max_tokens":limit});
+        if modern {
+            request["top_p"] = json!(0.6);
+            request["top_k"] = json!(20);
+            request["repeat_penalty"] = json!(1.05);
+        }
+        let v = crate::providers::response(
+            http.post(format!("{base}/v1/chat/completions"))
+                .bearer_auth(&s.key)
+                .json(&request),
+        )?;
         v["choices"][0]["message"]["content"]
             .as_str()
             .filter(|s| !s.trim().is_empty())
@@ -470,8 +528,9 @@ fn hymt(
     selection: &Value,
     terminology: &str,
 ) -> Result<String, String> {
-    let ticket = crate::model_lifecycle::epoch("hymt");
-    let resident = preload || crate::model_lifecycle::resident("hymt");
+    let engine = crate::hymt_models::engine_for_config(selection);
+    let ticket = crate::model_lifecycle::epoch(engine);
+    let resident = preload || crate::model_lifecycle::resident(engine);
     let result = hymt_inner(
         text,
         source,
@@ -483,13 +542,13 @@ fn hymt(
         false,
     );
     if resident {
-        crate::model_lifecycle::finish("hymt", ticket, result.is_ok());
+        crate::model_lifecycle::finish(engine, ticket, result.is_ok());
     }
     result
 }
-pub fn effective_hymt_config(selected: &Value) -> Value {
-    let mut effective = selected.clone();
-    if let Some(active) = crate::model_lifecycle::active_selection("hymt") {
+pub fn effective_hymt_config_for(selected: &Value, engine: &str) -> Value {
+    let mut effective = crate::hymt_models::profile(selected, engine);
+    if let Some(active) = crate::model_lifecycle::active_selection(engine) {
         for key in ["hymt_model_id", "hymt_device", "hymt_cpu_threads"] {
             effective[key] = active[key].clone();
         }
@@ -497,11 +556,18 @@ pub fn effective_hymt_config(selected: &Value) -> Value {
     effective
 }
 pub fn warm_hymt_selection(ticket: u64, selection: &Value) -> Result<(), String> {
-    crate::model_lifecycle::set_selection("hymt", ticket, selection)?;
+    crate::model_lifecycle::set_selection(
+        crate::hymt_models::engine_for_config(selection),
+        ticket,
+        selection,
+    )?;
     hymt_inner("", "en", "zh", true, ticket, selection, "", true).map(|_| ())
 }
-pub fn warm_hymt(ticket: u64) -> Result<(), String> {
-    warm_hymt_selection(ticket, &crate::config::read()?)
+pub fn warm_hymt_for(engine: &str, ticket: u64) -> Result<(), String> {
+    warm_hymt_selection(
+        ticket,
+        &crate::hymt_models::profile(&crate::config::read()?, engine),
+    )
 }
 pub fn sync_preload(c: &Value) {
     let mut engines = Vec::new();
@@ -513,6 +579,9 @@ pub fn sync_preload(c: &Value) {
             engines.push(key.to_owned());
         }
     }
+    if c["hymt3_preload"] == true && c["translator_engine"] == "hymt3" {
+        engines.push("hymt3".into());
+    }
     if c["ocr_preload"].as_bool().unwrap_or(false) {
         match c["ocr_engine"].as_str() {
             Some("RapidOCR") => engines.push("ocr".into()),
@@ -521,7 +590,9 @@ pub fn sync_preload(c: &Value) {
         }
     }
     for key in engines {
-        if key == "hymt" && !crate::hymt_models::startup_allowed(c) {
+        if crate::hymt_models::is_local(&key)
+            && !crate::hymt_models::startup_allowed(&crate::hymt_models::profile(c, &key))
+        {
             continue;
         }
         if !crate::model_lifecycle::resident(&key) {
@@ -600,13 +671,15 @@ pub fn translate_with_session(
         return Err("原文与译文语言不能相同".into());
     }
     let selected = crate::config::read()?;
-    let c = if engine.unwrap_or(selected["translator_engine"].as_str().unwrap_or("hymt")) == "hymt"
-    {
-        effective_hymt_config(&selected)
+    let chosen_engine = engine
+        .unwrap_or(selected["translator_engine"].as_str().unwrap_or("hymt"))
+        .to_owned();
+    let c = if crate::hymt_models::is_local(&chosen_engine) {
+        effective_hymt_config_for(&selected, &chosen_engine)
     } else {
         selected
     };
-    let id = engine.unwrap_or(c["translator_engine"].as_str().unwrap_or("hymt"));
+    let id = chosen_engine.as_str();
     if !crate::api_presets::exists(id, &c) {
         return Err("翻译引擎无效".into());
     }
@@ -620,7 +693,15 @@ pub fn translate_with_session(
         .and_then(|p| p["provider"].as_str())
         .unwrap_or(id);
     let context = if c["result_context_enabled"] == true
-        && ["hymt", "openai", "openai-compatible", "gemini", "anthropic"].contains(&protocol)
+        && [
+            "hymt",
+            "hymt3",
+            "openai",
+            "openai-compatible",
+            "gemini",
+            "anthropic",
+        ]
+        .contains(&protocol)
     {
         session
             .map(|label| {
@@ -643,12 +724,12 @@ pub fn translate_with_session(
         Sha256::digest(
             format!(
                 "{}|{id}|{source}|{target}|{}|terms:{}|{text}",
-                if id == "hymt" {
+                if crate::hymt_models::is_local(id) {
                     "standalone-hymt-v5"
                 } else {
                     "standalone-v3"
                 },
-                if id == "hymt" {
+                if crate::hymt_models::is_local(id) {
                     json!({"selection":crate::hymt_models::fingerprint(&c)})
                 } else {
                     crate::api_presets::find(id, &c)
@@ -685,7 +766,7 @@ pub fn translate_with_session(
             let chunks = split_chunks(
                 &input,
                 match id {
-                    "hymt" => 1000,
+                    "hymt" | "hymt3" => 1000,
                     "mymemory" => 450,
                     "lingva" => 1500,
                     _ => 3500,
@@ -693,7 +774,7 @@ pub fn translate_with_session(
             );
             for part in chunks {
                 let value = match id {
-                    "hymt" => hymt(
+                    "hymt" | "hymt3" => hymt(
                         &part,
                         src,
                         dst,
@@ -791,10 +872,13 @@ pub fn models(action: &str, pair: Option<Vec<String>>, refresh: bool) -> Result<
         restart_runtime("argos");
     }
     v["hymt_installed"] = json!(hymt_installed());
+    v["hymt3_installed"] = json!(hymt_installed_for("hymt3"));
     Ok(v)
 }
 pub fn shutdown() {
-    stop_hymt();
+    for engine in ["hymt", "hymt3"] {
+        let _update = begin_hymt_update_for(engine);
+    }
     if let Ok(r) = RUNTIMES.lock() {
         for handle in r.values() {
             if let Ok(mut h) = handle.lock() {
@@ -980,6 +1064,24 @@ mod tests {
         assert_eq!(
             hymt_prompt_with_references("Test", "en", "zh", ""),
             hymt_prompt("Test", "en", "zh")
+        );
+    }
+    #[test]
+    fn hymt3_prompts_keep_direction_and_reference_material_separate() {
+        let prompt = hymt3_prompt(
+            "Current segment.",
+            "en",
+            "zht",
+            "<translation_context>Earlier pair.</translation_context>",
+        );
+        assert!(prompt.contains("from English into Traditional Chinese"));
+        assert!(prompt.contains("Do not output or translate the reference material"));
+        assert!(prompt.ends_with("Current segment."));
+        let auto = hymt3_prompt("Bonjour", "auto", "ja", "");
+        assert!(auto.contains("into Japanese"));
+        assert!(!auto.contains("from auto"));
+        assert!(
+            hymt3_prompt("你好", "zh", "en", "").contains("from Simplified Chinese into English")
         );
     }
     #[test]

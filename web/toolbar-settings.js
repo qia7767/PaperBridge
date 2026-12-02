@@ -19,7 +19,7 @@
   for(const row of profiles[mode]){
    const e=document.createElement(['engine','ocr_engine'].includes(row.id)?'select':'button');if(e.tagName==='BUTTON')e.type='button';e.tabIndex=-1;e.setAttribute('aria-label',tr(T.map[row.id][0]));e.title=tr(T.map[row.id][0]);
    const vector={drag:window.PaperBridgeDragSort.grip,immersive:PaperBridgePopupStyle.icons.immersive,settings:PaperBridgePopupStyle.icons.settings,swap:icons.swap,lock:icons.lock,refresh:icons.refresh,translate:mode==='ocr_only'?icons.refresh:'<svg viewBox="0 0 24 24"><path d="M3 4l19 8-19 8 4-8zM7 12h12"/></svg>',auto:icons.play,region:icons.region,source:icons.hideSource,clipboard:'<svg viewBox="0 0 24 24"><rect x="6" y="5" width="14" height="17" rx="2"/><path d="M9 5V2h8v3M9 13l3 3 5-6"/></svg>',pin:'<svg viewBox="0 0 24 24"><path d="m16 3 5 5-3 1-3 6-3-3-6 6m3-9 6-3z"/></svg>',minimize:icons.minus,maximize:'<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/></svg>',close:icons.close};
-   if(['engine','ocr_engine'].includes(row.id))e.append(new Option(row.id==='ocr_engine'||mode==='ocr_only'?'RapidOCR':'HY-MT',''));
+   if(['engine','ocr_engine'].includes(row.id))e.append(new Option(row.id==='ocr_engine'||mode==='ocr_only'?'RapidOCR':'HY-MT1.5',''));
    else if(row.id==='library'){e.classList.add('toolbar-preview-library');e.innerHTML='<span></span><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg>';e.querySelector('span').textContent=tr('词库')}
    else if(row.id==='font')e.textContent='− 100% +';else if(row.id==='interval')e.textContent='− 2.0 '+tr('秒')+' +';else e.innerHTML=vector[row.id]||'';
    if(['engine','ocr_engine','library'].includes(row.id))e.style.fontSize='12px';

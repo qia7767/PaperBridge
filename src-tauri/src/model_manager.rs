@@ -33,7 +33,7 @@ impl ManagerView {
             self.category = "ocr".into();
         }
         let engines: &[&str] = if self.category == "translation" {
-            &["hymt", "argos"]
+            &["hymt", "hymt3", "argos"]
         } else {
             &["rapidocr", "tesseract", "easyocr", "windows"]
         };
@@ -182,6 +182,7 @@ pub async fn model_inventory() -> Result<Value, String> {
     tauri::async_runtime::spawn_blocking(||{
   let mut v=crate::model_tools::status()?;let root=crate::root()?;let folder=root.join("translators/hymt");
   v["hymt_info"]=crate::hymt_models::inventory()?;
+  v["hymt3_info"]=crate::hymt_models::inventory_for("hymt3")?;
   v["hymt_model"]=json!(folder.join("HY-MT1.5-1.8B-Q4_K_M.gguf").metadata().is_ok_and(|m|m.len()>1024*1024));
   v["hymt_runtime"]=json!(["llama-cli","llama-server"].iter().all(|n|folder.join(crate::system::executable(n)).is_file()));
   let manifest=root.join("models/easyocr/languages.json");
@@ -215,14 +216,15 @@ pub async fn remove_model(engine: String, component: String) -> Result<(), Strin
             .map_err(|_| "另一个模型任务正在运行")?;
         let root = crate::root()?;
         match engine.as_str() {
-            "hymt" => {
-                let _update = crate::inference::begin_hymt_update();
+            "hymt" | "hymt3" => {
+                let _update = crate::inference::begin_hymt_update_for(&engine);
                 if component == "model" {
                     remove_file(&crate::hymt_models::model_path(
-                        crate::hymt_models::DEFAULT_MODEL,
+                        crate::hymt_models::default_model(&engine),
                     )?)?;
                 } else if ["runtime", "cpu_runtime", "gpu_runtime"].contains(&component.as_str()) {
-                    let folder = crate::hymt_models::engine_folder(component == "gpu_runtime")?;
+                    let folder =
+                        crate::hymt_models::engine_folder_for(&engine, component == "gpu_runtime")?;
                     if folder.is_dir() {
                         for f in std::fs::read_dir(folder)
                             .map_err(|e| e.to_string())?
@@ -237,6 +239,9 @@ pub async fn remove_model(engine: String, component: String) -> Result<(), Strin
                         }
                     }
                 } else {
+                    if crate::hymt_models::engine_for_model(&component) != engine {
+                        return Err("模型与翻译引擎不匹配".into());
+                    }
                     remove_file(&crate::hymt_models::model_path(&component)?)?;
                 }
             }

@@ -1,0 +1,34 @@
+# Local next-version preview
+
+This work stays on `local/hymt3`; it is not part of GitHub v0.1.0-rc.1.
+
+## Included
+
+- Separate HY-MT1.5 / HY-MT3 engine tabs, popup and document selectors.
+- Independent pending model/device/thread/preload settings, process state,
+  active selection, CPU/Vulkan installation folders and cancellation.
+- Official pinned HY-MT3 1.8B / 7B GGUF installation entries. Unsupported
+  30B-A3B and FP8 entries are labelled and disabled before installation/load.
+- Compact device names with full hover descriptions in embedded and detached
+  settings. Browsing models and saving settings never loads/unloads models.
+- Local immersive changes: header action icons, independently controlled
+  scrollbars, narrower immersive windows and 10–200% text zoom.
+
+## Verification and release gate
+
+81 native tests pass. Headless checks cover the independent generation profiles,
+late response isolation, explicit load routing, installation dispatch, four UI
+languages, existing performance/localization checks, and live play/pause and
+region feedback in both themes. IPC tests do not access the user's desktop or
+perform downloads/inference. The production binary disables the test harness.
+
+HY-MT3 metadata, license paths, SHA256 values and GGUF architecture headers have
+been checked against official repositories. Full-weight HY-MT3 CPU/GPU inference
+has not been validated. Verify a small model on the chosen GPU before declaring
+the next version stable. No 7B CPU loading is used for testing on this machine.
+The 30B-A3B `hy_v3` architecture requires a newer backend adaptation; it remains
+unavailable in this preview.
+
+The preview executable is staged separately. The running application, installed
+models and GitHub release are unchanged. Do not publish this local preview as
+v0.1.0-rc.1 or include personal data / model weights in a public release package.

@@ -225,7 +225,7 @@ async fn diagnostics() -> Result<Value, String> {
 fn diagnostics_snapshot() -> Result<Value, String> {
     let c = config::public()?;
     Ok(
-        json!({"version":env!("CARGO_PKG_VERSION"),"architecture":"Tauri + portable Rust desktop + independent inference runtime","screenshot":"xcap","global_hotkeys":"tauri-plugin-global-shortcut","clipboard":"arboard","credentials":"keyring","chinese_conversion":"zhconv OpenCC","data_directory":root()?,"runtime_installed":system::runtime_path()?.exists(),"hymt_installed":inference::hymt_installed(),"translator_engine":c["translator_engine"],"ocr_engine":c["ocr_engine"],"os":std::env::consts::OS,"arch":std::env::consts::ARCH,"model_states":model_lifecycle::snapshot(),"hotkeys":system::hotkey_status()}),
+        json!({"version":env!("CARGO_PKG_VERSION"),"architecture":"Tauri + portable Rust desktop + independent inference runtime","screenshot":"xcap","global_hotkeys":"tauri-plugin-global-shortcut","clipboard":"arboard","credentials":"keyring","chinese_conversion":"zhconv OpenCC","data_directory":root()?,"runtime_installed":system::runtime_path()?.exists(),"hymt_installed":inference::hymt_installed(),"hymt3_installed":inference::hymt_installed_for("hymt3"),"translator_engine":c["translator_engine"],"ocr_engine":c["ocr_engine"],"os":std::env::consts::OS,"arch":std::env::consts::ARCH,"model_states":model_lifecycle::snapshot(),"hotkeys":system::hotkey_status()}),
     )
 }
 #[tauri::command]

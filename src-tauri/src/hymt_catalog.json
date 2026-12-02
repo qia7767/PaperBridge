@@ -6,7 +6,11 @@
     "size": 1133080512,
     "sha256": "4383ac0c3c8e476de98ff979c2a3f069f8c4fb385e7860cf2d28da896cc477c7",
     "repo": "tencent/HY-MT1.5-1.8B-GGUF",
-    "revision": "265b2e615a7dc9b06c435dc878829ad99a512ba2"
+    "revision": "265b2e615a7dc9b06c435dc878829ad99a512ba2",
+    "family": "1.5",
+    "architecture": "hunyuan-dense",
+    "license": "Tencent HY Community License",
+    "license_file": "License.txt"
   },
   {
     "id": "1.8b-q6_k",
@@ -15,7 +19,11 @@
     "size": 1474785216,
     "sha256": "c3819200ab9a79cb29b9a05ce8920e2eb01ae7ce520094fc5b57356494f3c641",
     "repo": "tencent/HY-MT1.5-1.8B-GGUF",
-    "revision": "265b2e615a7dc9b06c435dc878829ad99a512ba2"
+    "revision": "265b2e615a7dc9b06c435dc878829ad99a512ba2",
+    "family": "1.5",
+    "architecture": "hunyuan-dense",
+    "license": "Tencent HY Community License",
+    "license_file": "License.txt"
   },
   {
     "id": "1.8b-q8_0",
@@ -24,7 +32,11 @@
     "size": 1908528288,
     "sha256": "6789b06d0902f2f5312c0e1703d56ccbddfcfb6c653d22519b7c720f7db9a98e",
     "repo": "tencent/HY-MT1.5-1.8B-GGUF",
-    "revision": "265b2e615a7dc9b06c435dc878829ad99a512ba2"
+    "revision": "265b2e615a7dc9b06c435dc878829ad99a512ba2",
+    "family": "1.5",
+    "architecture": "hunyuan-dense",
+    "license": "Tencent HY Community License",
+    "license_file": "License.txt"
   },
   {
     "id": "7b-q4_k_m",
@@ -33,7 +45,11 @@
     "size": 4624649312,
     "sha256": "fc87637e4dd29547811a28170770c2ac17725fb7690b7c4aafa4f463c3e77568",
     "repo": "tencent/HY-MT1.5-7B-GGUF",
-    "revision": "126325496bc8e3575f1d8615b8ca951d8483f206"
+    "revision": "126325496bc8e3575f1d8615b8ca951d8483f206",
+    "family": "1.5",
+    "architecture": "hunyuan-dense",
+    "license": "Tencent HY Community License",
+    "license_file": "License.txt"
   },
   {
     "id": "7b-q6_k",
@@ -42,7 +58,11 @@
     "size": 6164483168,
     "sha256": "e3b28c577f1761602bb0705f670ec9189b02c2064d820f6131fb46f6371a3072",
     "repo": "tencent/HY-MT1.5-7B-GGUF",
-    "revision": "126325496bc8e3575f1d8615b8ca951d8483f206"
+    "revision": "126325496bc8e3575f1d8615b8ca951d8483f206",
+    "family": "1.5",
+    "architecture": "hunyuan-dense",
+    "license": "Tencent HY Community License",
+    "license_file": "License.txt"
   },
   {
     "id": "7b-q8_0",
@@ -51,6 +71,122 @@
     "size": 7981929344,
     "sha256": "d79ab0f3479abe17a716aef8b08edde2208feb3bf363ba3b4ec8e3e8d25bbd68",
     "repo": "tencent/HY-MT1.5-7B-GGUF",
-    "revision": "126325496bc8e3575f1d8615b8ca951d8483f206"
+    "revision": "126325496bc8e3575f1d8615b8ca951d8483f206",
+    "family": "1.5",
+    "architecture": "hunyuan-dense",
+    "license": "Tencent HY Community License",
+    "license_file": "License.txt"
+  },
+  {
+    "id": "mt3-1.8b-q4_k_m",
+    "name": "Hy-MT3-1.8B · Q4_K_M",
+    "file": "Hy-MT3-1.8B-Q4_K_M.gguf",
+    "size": 1348432160,
+    "sha256": "bae6e591103654ff43ef0de7d1492f6e6df1f955505f6bb2cc52e86fc399a942",
+    "repo": "tencent/Hy-MT3-1.8B-GGUF",
+    "revision": "02969629feae5b30a9c084179517a5de188f8862",
+    "family": "3",
+    "architecture": "hunyuan-dense",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE.txt",
+    "available": true
+  },
+  {
+    "id": "mt3-1.8b-q8_0",
+    "name": "Hy-MT3-1.8B · Q8_0",
+    "file": "Hy-MT3-1.8B-Q8_0.gguf",
+    "size": 1908528448,
+    "sha256": "03e246991a57d31fe01ac203331e032eabd327ffd0098e570411b811f6119af8",
+    "repo": "tencent/Hy-MT3-1.8B-GGUF",
+    "revision": "02969629feae5b30a9c084179517a5de188f8862",
+    "family": "3",
+    "architecture": "hunyuan-dense",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE.txt",
+    "available": true
+  },
+  {
+    "id": "mt3-7b-iq2",
+    "name": "Hy-MT3-7B · IQ2",
+    "file": "Hy-MT3-7B-IQ2.gguf",
+    "size": 3868365664,
+    "sha256": "78a1aea29301d7aab917ce9fe29ed22f37713ea4c2a61bd0459d307930977e50",
+    "repo": "tencent/Hy-MT3-7B-GGUF",
+    "revision": "4447cb3fa166b0a9b7219fe942a7fa979ac46423",
+    "family": "3",
+    "architecture": "hunyuan-dense",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE.txt",
+    "available": true
+  },
+  {
+    "id": "mt3-7b-q4_k_m",
+    "name": "Hy-MT3-7B · Q4_K_M",
+    "file": "Hy-MT3-7B-Q4_K_M.gguf",
+    "size": 5145531232,
+    "sha256": "e08a5098918c6615e1a84fbe714637237bfdc832e17761bdde4bb65878eb17c9",
+    "repo": "tencent/Hy-MT3-7B-GGUF",
+    "revision": "4447cb3fa166b0a9b7219fe942a7fa979ac46423",
+    "family": "3",
+    "architecture": "hunyuan-dense",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE.txt",
+    "available": true
+  },
+  {
+    "id": "mt3-7b-q8_0",
+    "name": "Hy-MT3-7B · Q8_0",
+    "file": "Hy-MT3-7B-Q8_0.gguf",
+    "size": 8725748608,
+    "sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849",
+    "repo": "tencent/Hy-MT3-7B-GGUF",
+    "revision": "4447cb3fa166b0a9b7219fe942a7fa979ac46423",
+    "family": "3",
+    "architecture": "hunyuan-dense",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE.txt",
+    "available": true
+  },
+  {
+    "id": "mt3-30b-a3b-iq2",
+    "name": "Hy-MT3-30B-A3B · IQ2",
+    "file": "Hy-MT3-30B-A3B-IQ2.gguf",
+    "size": 13083836064,
+    "sha256": "a45671c85a31bfd42bed1c020e5468ab4f5137451a32fc0654d66ed356a92817",
+    "repo": "tencent/Hy-MT3-30B-A3B-GGUF",
+    "revision": "f42e8581c94e4d1b2259d6171fa199a7fae56edd",
+    "family": "3",
+    "architecture": "hy_v3",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE.txt",
+    "available": false
+  },
+  {
+    "id": "mt3-30b-a3b-q4_k_m",
+    "name": "Hy-MT3-30B-A3B · Q4_K_M",
+    "file": "Hy-MT3-30B-A3B-Q4_K_M.gguf",
+    "size": 19502694048,
+    "sha256": "6e301af0e6d374ff16953dd61665c53e2993ef0b439e2d5ee28f1b6f6570bfea",
+    "repo": "tencent/Hy-MT3-30B-A3B-GGUF",
+    "revision": "f42e8581c94e4d1b2259d6171fa199a7fae56edd",
+    "family": "3",
+    "architecture": "hy_v3",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE.txt",
+    "available": false
+  },
+  {
+    "id": "mt3-30b-a3b-q8_0",
+    "name": "Hy-MT3-30B-A3B · Q8_0",
+    "file": "Hy-MT3-30B-A3B-Q8_0.gguf",
+    "size": 32791821792,
+    "sha256": "c4254b824fb707f2d253deda4f86d390c3cc9247f0e98ac3ed01f10298c28d25",
+    "repo": "tencent/Hy-MT3-30B-A3B-GGUF",
+    "revision": "f42e8581c94e4d1b2259d6171fa199a7fae56edd",
+    "family": "3",
+    "architecture": "hy_v3",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE.txt",
+    "available": false
   }
 ]

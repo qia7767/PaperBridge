@@ -42,7 +42,7 @@ The Core archive avoids redistributing these Python components.
 
 ## Model packaging
 
-HY-MT weights are not covered by PaperBridge's GPL license. Their community
+HY-MT1.5 weights are not covered by PaperBridge's GPL license. Their community
 license includes territorial and use restrictions; in particular, the linked
 license excludes the European Union, United Kingdom and South Korea. Keep links
 to the official terms at the model download entry point. Do not put weights into
@@ -53,3 +53,7 @@ backend and are labelled accordingly in the UI.
 Optional Tesseract, EasyOCR, Windows components, GPU driver libraries, Argos
 packages and other installed models have additional notices. Personal engines,
 drivers and downloaded packages must not be copied into a default public ZIP.
+
+The local Hy-MT3 catalogue (not in v0.1.0-rc.1) uses the official Apache-2.0
+model repositories and preserves their `LICENSE.txt` filenames. These weights
+remain separate downloads. Do not apply the HY-MT1.5 community terms to Hy-MT3.

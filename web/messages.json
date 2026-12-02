@@ -6923,5 +6923,40 @@
     "en": "Immersive mode: hide language rows and extra controls; move text actions to the toolbar",
     "zht": "沉浸模式：隱藏語言列與多餘控制項，文字操作移至標題列",
     "ja": "集中モード：言語行と余分な操作を隠し、本文の操作をタイトルバーに移動"
+  },
+  "CPU 线程数": {
+    "en": "CPU thread count",
+    "zht": "CPU 執行緒數",
+    "ja": "CPU スレッド数"
+  },
+  "HY-MT1.5 模型": {
+    "en": "HY-MT1.5 model",
+    "zht": "HY-MT1.5 模型",
+    "ja": "HY-MT1.5 モデル"
+  },
+  "HY-MT3 模型": {
+    "en": "HY-MT3 model",
+    "zht": "HY-MT3 模型",
+    "ja": "HY-MT3 モデル"
+  },
+  "当前推理引擎暂不支持此模型架构，请等待后续引擎适配": {
+    "en": "This model architecture is not supported by the current backend. It requires a future backend update.",
+    "zht": "目前的推論引擎尚不支援此模型架構，須等待後續引擎適配。",
+    "ja": "現在の推論エンジンはこのモデル構成に対応していません。今後のエンジン更新が必要です。"
+  },
+  "模型与翻译引擎不匹配": {
+    "en": "The model does not match the translation engine",
+    "zht": "模型與翻譯引擎不相符",
+    "ja": "モデルが翻訳エンジンと一致しません"
+  },
+  "请选择 HY-MT1.5 模型": {
+    "en": "Select a HY-MT1.5 model",
+    "zht": "請選擇 HY-MT1.5 模型",
+    "ja": "HY-MT1.5 モデルを選択してください"
+  },
+  "请选择 HY-MT3 模型": {
+    "en": "Select a HY-MT3 model",
+    "zht": "請選擇 HY-MT3 模型",
+    "ja": "HY-MT3 モデルを選択してください"
   }
 }

@@ -8,7 +8,8 @@
     "test:presets": "node tests/presets-and-result-controls.cjs",
     "test:history": "node tests/settings-history.cjs",
     "test:colors": "node tests/color-picker.cjs",
-    "test:live": "node tests/live-translation-controls.cjs"
+    "test:live": "node tests/live-translation-controls.cjs",
+    "test:hymt": "node tests/hymt-families.cjs"
   },
   "devDependencies": {
     "playwright-core": "1.65.1"

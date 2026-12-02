@@ -393,6 +393,7 @@ mod tests {
         }
         for engine in [
             "hymt",
+            "hymt3",
             "google",
             "preset:text",
             "preset:deepl",

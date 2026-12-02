@@ -55,7 +55,7 @@ pub fn status() -> Result<Value, String> {
         })
         .collect::<Vec<_>>();
     Ok(
-        json!({"hymt":crate::inference::hymt_installed(),"rapidocr":crate::system::runtime_path()?.is_file(),"easyocr":easy_ready,"easyocr_program":if easy_ready {Some(easy_python)}else{None},"tesseract":tesseract_path(),"tesseract_languages":tess,"windows_languages":windows,"windows_pending":crate::windows_packages::pending_languages()}),
+        json!({"hymt":crate::inference::hymt_installed(),"hymt3":crate::inference::hymt_installed_for("hymt3"),"rapidocr":crate::system::runtime_path()?.is_file(),"easyocr":easy_ready,"easyocr_program":if easy_ready {Some(easy_python)}else{None},"tesseract":tesseract_path(),"tesseract_languages":tess,"windows_languages":windows,"windows_pending":crate::windows_packages::pending_languages()}),
     )
 }
 fn download(
@@ -70,13 +70,13 @@ fn download(
     )?;
     Ok(())
 }
-fn install_hymt(app: &tauri::AppHandle, component: &str) -> Result<(), String> {
+fn install_hymt(app: &tauri::AppHandle, engine: &str, component: &str) -> Result<(), String> {
     if !cfg!(all(windows, target_arch = "x86_64")) {
         return Err("自动安装当前支持 Windows x64；其他平台可手动放入对应的 llama.cpp 引擎".into());
     }
     if ["cpu_runtime", "gpu_runtime"].contains(&component) {
         let gpu = component == "gpu_runtime";
-        if crate::hymt_models::engine_installed(gpu) {
+        if crate::hymt_models::engine_installed_for(engine, gpu) {
             return Ok(());
         }
         let (archive, sha) = crate::hymt_models::engine_release(gpu);
@@ -87,11 +87,12 @@ fn install_hymt(app: &tauri::AppHandle, component: &str) -> Result<(), String> {
             &path,
             Some(sha),
         )?;
-        let folder = crate::hymt_models::engine_folder(gpu)?;
+        let folder = crate::hymt_models::engine_folder_for(engine, gpu)?;
         fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
-        let active_gpu = crate::model_lifecycle::active_selection("hymt")
+        let active_gpu = crate::model_lifecycle::active_selection(engine)
             .map(|v| v["hymt_device"].as_str().unwrap_or("cpu") != "cpu");
-        let update = (active_gpu == Some(gpu)).then(crate::inference::begin_hymt_update);
+        let update =
+            (active_gpu == Some(gpu)).then(|| crate::inference::begin_hymt_update_for(engine));
         crate::inference::runtime(
             "installer",
             json!({"action":"extract_runtime","archive":path,"destination":folder}),
@@ -99,6 +100,10 @@ fn install_hymt(app: &tauri::AppHandle, component: &str) -> Result<(), String> {
         drop(update);
         // Installing a backend does not preload a pending model.
     } else {
+        if crate::hymt_models::engine_for_model(component) != engine {
+            return Err("模型与翻译引擎不匹配".into());
+        }
+        crate::hymt_models::ensure_compatible(component)?;
         let m = crate::hymt_models::model(component)?;
         if crate::hymt_models::installed(component) {
             return Ok(());
@@ -124,7 +129,7 @@ pub async fn model_tool(
     action: String,
     language: Option<String>,
 ) -> Result<Value, String> {
-    tauri::async_runtime::spawn_blocking(move||{if action=="status"{return status()}if action=="easyocr_catalog"{return Ok(json!({"languages":["af", "az", "bs", "cs", "cy", "da", "de", "en", "es", "et", "fr", "ga", "hr", "hu", "id", "is", "it", "ku", "la", "lt", "lv", "mi", "ms", "mt", "nl", "nb", "oc", "pi", "pl", "pt", "ro", "rs_latin", "sk", "sl", "sq", "sv", "sw", "tl", "tr", "uz", "vi", "ar", "fa", "ug", "ur", "ru", "rs_cyrillic", "be", "bg", "uk", "mn", "abq", "ady", "kbd", "ava", "dar", "inh", "che", "lbe", "lez", "tab", "tjk", "hi", "mr", "ne", "bh", "mai", "ang", "bho", "mah", "sck", "new", "gom", "sa", "bgc", "bn", "as", "mni", "th", "zh", "zht", "ja", "ko", "ta", "te", "kn"]}));}let _guard=INSTALL.try_lock().map_err(|_|"另一个模型任务正在运行")?;let root=crate::root()?;let managed=["tesseract_install","tesseract_language","easyocr_install","easyocr_language","hymt_install","hymt_cpu_install","hymt_gpu_install","hymt_model_install"].contains(&action.as_str());let work=||{match action.as_str(){
+    tauri::async_runtime::spawn_blocking(move||{if action=="status"{return status()}if action=="easyocr_catalog"{return Ok(json!({"languages":["af", "az", "bs", "cs", "cy", "da", "de", "en", "es", "et", "fr", "ga", "hr", "hu", "id", "is", "it", "ku", "la", "lt", "lv", "mi", "ms", "mt", "nl", "nb", "oc", "pi", "pl", "pt", "ro", "rs_latin", "sk", "sl", "sq", "sv", "sw", "tl", "tr", "uz", "vi", "ar", "fa", "ug", "ur", "ru", "rs_cyrillic", "be", "bg", "uk", "mn", "abq", "ady", "kbd", "ava", "dar", "inh", "che", "lbe", "lez", "tab", "tjk", "hi", "mr", "ne", "bh", "mai", "ang", "bho", "mah", "sck", "new", "gom", "sa", "bgc", "bn", "as", "mni", "th", "zh", "zht", "ja", "ko", "ta", "te", "kn"]}));}let _guard=INSTALL.try_lock().map_err(|_|"另一个模型任务正在运行")?;let root=crate::root()?;let managed=["tesseract_install","tesseract_language","easyocr_install","easyocr_language","hymt_install","hymt_cpu_install","hymt_gpu_install","hymt_model_install","hymt3_install","hymt3_cpu_install","hymt3_gpu_install","hymt3_model_install"].contains(&action.as_str());let work=||{match action.as_str(){
 "windows_install"|"windows_remove"=>{let codes=language.as_deref().ok_or("请选择 OCR 语言")?.split(',').map(str::to_owned).collect::<Vec<_>>();let operation=if action=="windows_install"{"install"}else{"remove"};let result=crate::windows_packages::manage(operation,&codes)?;let mut value=status()?;value["restart_required"]=result["restart_required"].clone();return Ok(value);},
 "windows_settings"=>{crate::system::open_language_settings()?;},
 "tesseract_path"=>{let path=rfd::FileDialog::new().set_title(crate::localization::text("选择电脑上已有的 Tesseract 程序")).pick_file().ok_or("已取消")?;if path.file_name().and_then(|s|s.to_str()).is_none_or(|s|!s.eq_ignore_ascii_case(&crate::system::executable("tesseract"))){return Err("请选择 Tesseract 可执行程序".into())}return select_existing("tesseract",&path);},
@@ -136,23 +141,30 @@ pub async fn model_tool(
 "easyocr_check"=>{return crate::inference::runtime("installer",json!({"action":"check_easyocr","executable":crate::system::easy_python()?}));},
 "easyocr_catalog"=>{return crate::inference::runtime("easyocr",json!({"action":"easyocr_catalog"}));},
 "easyocr_language"=>{let lang=language.as_deref().ok_or("请选择语言")?;if !crate::providers::language_exists(lang){return Err("语言无效".into())}crate::inference::runtime("easyocr",json!({"action":"easyocr_prepare","language":lang}))?;},
-"hymt_cpu_install"=>install_hymt(&app,"cpu_runtime")?,
-"hymt_gpu_install"=>install_hymt(&app,"gpu_runtime")?,
-"hymt_model_install"=>install_hymt(&app,language.as_deref().ok_or("请选择 HY-MT 模型")?)?,
-"hymt_install"=>{install_hymt(&app,"cpu_runtime")?;install_hymt(&app,crate::hymt_models::DEFAULT_MODEL)?;},
+"hymt3_cpu_install"=>install_hymt(&app,"hymt3","cpu_runtime")?,
+"hymt3_gpu_install"=>install_hymt(&app,"hymt3","gpu_runtime")?,
+"hymt3_model_install"=>install_hymt(&app,"hymt3",language.as_deref().ok_or("请选择 HY-MT3 模型")?)?,
+"hymt3_install"=>{install_hymt(&app,"hymt3","cpu_runtime")?;install_hymt(&app,"hymt3",crate::hymt_models::DEFAULT_MODEL3)?;},
+"hymt_cpu_install"=>install_hymt(&app,"hymt","cpu_runtime")?,
+"hymt_gpu_install"=>install_hymt(&app,"hymt","gpu_runtime")?,
+"hymt_model_install"=>install_hymt(&app,"hymt",language.as_deref().ok_or("请选择 HY-MT1.5 模型")?)?,
+"hymt_install"=>{install_hymt(&app,"hymt","cpu_runtime")?;install_hymt(&app,"hymt",crate::hymt_models::DEFAULT_MODEL)?;},
 _=>return Err("模型操作无效".into())}status()};if managed{let target=installation_target(&action,language.as_deref());crate::install_jobs::run_named(&action,&target,work)}else{work()}}).await.map_err(|e|e.to_string())?
 }
 
 fn installation_target(action: &str, language: Option<&str>) -> String {
     match action {
-        "hymt_model_install" => language
+        "hymt_model_install" | "hymt3_model_install" => language
             .and_then(|id| crate::hymt_models::model(id).ok())
             .and_then(|m| m["name"].as_str())
             .unwrap_or("HY-MT")
             .to_owned(),
-        "hymt_cpu_install" => "CPU 推理引擎".into(),
-        "hymt_gpu_install" => "GPU 推理引擎".into(),
-        "hymt_install" => "HY-MT".into(),
+        "hymt3_cpu_install" => "HY-MT3 · CPU 推理引擎".into(),
+        "hymt3_gpu_install" => "HY-MT3 · GPU 推理引擎".into(),
+        "hymt3_install" => "HY-MT3".into(),
+        "hymt_cpu_install" => "HY-MT1.5 · CPU 推理引擎".into(),
+        "hymt_gpu_install" => "HY-MT1.5 · GPU 推理引擎".into(),
+        "hymt_install" => "HY-MT1.5".into(),
         "tesseract_install" => "Tesseract 引擎".into(),
         "easyocr_install" => "EasyOCR CPU 引擎".into(),
         "tesseract_language" => format!("Tesseract · {}", language.unwrap_or("")),

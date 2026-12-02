@@ -8,6 +8,7 @@ use std::{
     time::{Duration, Instant},
 };
 pub const DEFAULT_MODEL: &str = "1.8b-q4_k_m";
+pub const DEFAULT_MODEL3: &str = "mt3-1.8b-q4_k_m";
 static MODELS: LazyLock<Vec<Value>> =
     LazyLock::new(|| serde_json::from_str(include_str!("hymt_catalog.json")).unwrap());
 static DEVICES: Mutex<Option<(Instant, bool, Vec<Value>)>> = Mutex::new(None);
@@ -20,21 +21,74 @@ pub fn model(id: &str) -> Result<&'static Value, String> {
         .find(|m| m["id"] == id)
         .ok_or("HY-MT 模型选项无效".into())
 }
+pub fn ensure_compatible(id: &str) -> Result<(), String> {
+    if model(id)?["available"] == false {
+        return Err("当前推理引擎暂不支持此模型架构，请等待后续引擎适配".into());
+    }
+    Ok(())
+}
+pub fn third_generation(id: &str) -> bool {
+    model(id).is_ok_and(|m| m["family"] == "3")
+}
+pub fn is_local(engine: &str) -> bool {
+    matches!(engine, "hymt" | "hymt3")
+}
+pub fn default_model(engine: &str) -> &'static str {
+    if engine == "hymt3" {
+        DEFAULT_MODEL3
+    } else {
+        DEFAULT_MODEL
+    }
+}
+pub fn engine_for_model(id: &str) -> &'static str {
+    if third_generation(id) {
+        "hymt3"
+    } else {
+        "hymt"
+    }
+}
+pub fn engine_for_config(c: &Value) -> &'static str {
+    if c["_hymt_engine"] == "hymt3" {
+        "hymt3"
+    } else if c["_hymt_engine"] == "hymt" {
+        "hymt"
+    } else {
+        engine_for_model(c["hymt_model_id"].as_str().unwrap_or(DEFAULT_MODEL))
+    }
+}
+pub fn profile(c: &Value, engine: &str) -> Value {
+    let mut value = c.clone();
+    if engine == "hymt3" {
+        value["hymt_model_id"] = json!(c["hymt3_model_id"].as_str().unwrap_or(DEFAULT_MODEL3));
+        value["hymt_device"] = json!(c["hymt3_device"].as_str().unwrap_or("cpu"));
+        value["hymt_cpu_threads"] = json!(c["hymt3_cpu_threads"].as_u64().unwrap_or(0));
+        value["hymt_preload"] = json!(c["hymt3_preload"] == true);
+    }
+    value["_hymt_engine"] = json!(engine);
+    value
+}
+pub fn relative_folder(engine: &str) -> &'static str {
+    if engine == "hymt3" {
+        "translators/hymt3"
+    } else {
+        "translators/hymt"
+    }
+}
 pub fn model_path(id: &str) -> Result<PathBuf, String> {
     Ok(crate::root()?
-        .join("translators/hymt")
+        .join(relative_folder(engine_for_model(id)))
         .join(model(id)?["file"].as_str().unwrap()))
 }
-pub fn engine_folder(gpu: bool) -> Result<PathBuf, String> {
-    let folder = crate::root()?.join("translators/hymt");
+pub fn engine_folder_for(engine: &str, gpu: bool) -> Result<PathBuf, String> {
+    let folder = crate::root()?.join(relative_folder(engine));
     Ok(if gpu {
         folder.join("engines/vulkan")
     } else {
         folder
     })
 }
-pub fn engine_installed(gpu: bool) -> bool {
-    engine_folder(gpu).ok().is_some_and(|p| {
+pub fn engine_installed_for(engine: &str, gpu: bool) -> bool {
+    engine_folder_for(engine, gpu).ok().is_some_and(|p| {
         ["llama-cli", "llama-server"]
             .iter()
             .all(|n| p.join(crate::system::executable(n)).is_file())
@@ -65,7 +119,11 @@ pub fn device_id(value: &str) -> bool {
             .is_some_and(|s| !s.is_empty() && s.len() < 4 && s.bytes().all(|b| b.is_ascii_digit()))
 }
 pub fn validate(c: &Value) -> Result<(), String> {
-    model(c["hymt_model_id"].as_str().unwrap_or(DEFAULT_MODEL))?;
+    let id = c["hymt_model_id"].as_str().unwrap_or(DEFAULT_MODEL);
+    ensure_compatible(id)?;
+    if c["_hymt_engine"].is_string() && engine_for_model(id) != engine_for_config(c) {
+        return Err("模型与翻译引擎不匹配".into());
+    }
     if !device_id(c["hymt_device"].as_str().unwrap_or("cpu")) {
         return Err("HY-MT 运行设备无效".into());
     }
@@ -125,11 +183,14 @@ pub fn check_load_memory(c: &Value) -> Result<(), String> {
     let bytes = model(c["hymt_model_id"].as_str().unwrap_or(DEFAULT_MODEL))?["size"]
         .as_u64()
         .unwrap();
-    if let Ok(mut cache) = DEVICES.lock() {
+    if let Ok(mut cache) = device_cache(engine_for_config(c)).lock() {
         *cache = None;
     }
     let device = c["hymt_device"].as_str().unwrap_or("");
-    if let Some(d) = devices().into_iter().find(|d| d["id"] == device) {
+    if let Some(d) = devices_for(engine_for_config(c))
+        .into_iter()
+        .find(|d| d["id"] == device)
+    {
         if let Some(free) = d["name"]
             .as_str()
             .and_then(|s| s.split(" MiB free").next())
@@ -172,7 +233,7 @@ pub fn run_spec(c: &Value) -> Result<RunSpec, String> {
     if !installed(id) {
         return Err("所选 HY-MT 模型未安装，请在模型管理中安装".into());
     }
-    if !engine_installed(gpu) {
+    if !engine_installed_for(engine_for_config(c), gpu) {
         return Err(if gpu {
             "请先安装 HY-MT GPU 引擎"
         } else {
@@ -180,13 +241,21 @@ pub fn run_spec(c: &Value) -> Result<RunSpec, String> {
         }
         .into());
     }
-    if gpu && !devices().iter().any(|d| d["id"] == device) {
+    if gpu
+        && !devices_for(engine_for_config(c))
+            .iter()
+            .any(|d| d["id"] == device)
+    {
         return Err("所选 GPU 未检测到，请重新选择运行设备".into());
+    }
+    let mut args = execution_args(device, c["hymt_cpu_threads"].as_u64().unwrap_or(0));
+    if third_generation(id) {
+        args.push("--jinja".into());
     }
     Ok(RunSpec {
         model: model_path(id)?,
-        folder: engine_folder(gpu)?,
-        args: execution_args(device, c["hymt_cpu_threads"].as_u64().unwrap_or(0)),
+        folder: engine_folder_for(engine_for_config(c), gpu)?,
+        args,
         fingerprint: fingerprint(c),
     })
 }
@@ -236,9 +305,17 @@ fn parse_devices(text: &str) -> Vec<Value> {
         })
         .collect()
 }
-pub fn devices() -> Vec<Value> {
-    let ready = engine_installed(true);
-    if let Ok(cache) = DEVICES.lock() {
+static DEVICES3: Mutex<Option<(Instant, bool, Vec<Value>)>> = Mutex::new(None);
+fn device_cache(engine: &str) -> &'static Mutex<Option<(Instant, bool, Vec<Value>)>> {
+    if engine == "hymt3" {
+        &DEVICES3
+    } else {
+        &DEVICES
+    }
+}
+pub fn devices_for(engine: &str) -> Vec<Value> {
+    let ready = engine_installed_for(engine, true);
+    if let Ok(cache) = device_cache(engine).lock() {
         if let Some((at, old, values)) = cache.as_ref() {
             if *old == ready && at.elapsed() < Duration::from_secs(300) {
                 return values.clone();
@@ -249,7 +326,7 @@ pub fn devices() -> Vec<Value> {
         json!({"id":"cpu","name":"CPU","logical_processors":std::thread::available_parallelism().map(|n|n.get()).unwrap_or(1)}),
     ];
     if ready {
-        if let Ok(folder) = engine_folder(true) {
+        if let Ok(folder) = engine_folder_for(engine, true) {
             if let Ok(mut child) = Command::new(folder.join(crate::system::executable("llama-cli")))
                 .arg("--list-devices")
                 .current_dir(&folder)
@@ -277,15 +354,22 @@ pub fn devices() -> Vec<Value> {
             }
         }
     }
-    if let Ok(mut c) = DEVICES.lock() {
+    if let Ok(mut c) = device_cache(engine).lock() {
         *c = Some((Instant::now(), ready, values.clone()));
     }
     values
 }
 pub fn inventory() -> Result<Value, String> {
-    let c = crate::config::read()?;
+    inventory_for("hymt")
+}
+pub fn inventory_for(engine: &str) -> Result<Value, String> {
+    if !is_local(engine) {
+        return Err("翻译引擎无效".into());
+    }
+    let c = profile(&crate::config::read()?, engine);
     let entries = models()
         .iter()
+        .filter(|m| engine_for_model(m["id"].as_str().unwrap()) == engine)
         .map(|m| {
             let mut v = m.clone();
             v["installed"] = json!(installed(m["id"].as_str().unwrap()));
@@ -293,12 +377,12 @@ pub fn inventory() -> Result<Value, String> {
         })
         .collect::<Vec<_>>();
     Ok(
-        json!({"models":entries,"cpu_installed":engine_installed(false),"gpu_installed":engine_installed(true),"devices":devices(),"selected_model":c["hymt_model_id"].as_str().unwrap_or(DEFAULT_MODEL),"selected_device":c["hymt_device"].as_str().unwrap_or("cpu"),"cpu_threads":c["hymt_cpu_threads"].as_u64().unwrap_or(0),"active":crate::model_lifecycle::active_selection("hymt")}),
+        json!({"engine":engine,"models":entries,"cpu_installed":engine_installed_for(engine,false),"gpu_installed":engine_installed_for(engine,true),"devices":devices_for(engine),"selected_model":c["hymt_model_id"].as_str().unwrap_or(DEFAULT_MODEL),"selected_device":c["hymt_device"].as_str().unwrap_or("cpu"),"cpu_threads":c["hymt_cpu_threads"].as_u64().unwrap_or(0),"active":crate::model_lifecycle::active_selection(engine)}),
     )
 }
 #[tauri::command]
-pub async fn hymt_options() -> Result<Value, String> {
-    tauri::async_runtime::spawn_blocking(inventory)
+pub async fn hymt_options(engine: Option<String>) -> Result<Value, String> {
+    tauri::async_runtime::spawn_blocking(move || inventory_for(engine.as_deref().unwrap_or("hymt")))
         .await
         .map_err(|e| e.to_string())?
 }
@@ -321,7 +405,7 @@ mod tests {
     #[test]
     fn official_quantizations_are_pinned_and_unique() {
         let mut seen = std::collections::HashSet::new();
-        assert_eq!(models().len(), 6);
+        assert_eq!(models().len(), 14);
         for m in models() {
             assert!(seen.insert(m["id"].as_str().unwrap()));
             assert_eq!(m["sha256"].as_str().unwrap().len(), 64);
@@ -329,6 +413,67 @@ mod tests {
             assert!(m["repo"].as_str().unwrap().starts_with("tencent/"));
         }
         assert!(model("../outside.gguf").is_err());
+    }
+    #[test]
+    fn mt3_dense_models_are_separate_and_moe_is_gated_before_install_or_load() {
+        assert_eq!(DEFAULT_MODEL, "1.8b-q4_k_m");
+        assert!(!third_generation(DEFAULT_MODEL));
+        let mut config = crate::config::defaults();
+        for id in [
+            "mt3-1.8b-q4_k_m",
+            "mt3-1.8b-q8_0",
+            "mt3-7b-iq2",
+            "mt3-7b-q4_k_m",
+            "mt3-7b-q8_0",
+        ] {
+            ensure_compatible(id).unwrap();
+            assert!(third_generation(id));
+            config["hymt_model_id"] = json!(id);
+            validate(&config).unwrap();
+            assert_eq!(model(id).unwrap()["license"], "Apache-2.0");
+            assert_eq!(model(id).unwrap()["license_file"], "LICENSE.txt");
+        }
+        for id in ["mt3-30b-a3b-iq2", "mt3-30b-a3b-q4_k_m", "mt3-30b-a3b-q8_0"] {
+            config["hymt_model_id"] = json!(id);
+            assert!(ensure_compatible(id).is_err());
+            assert!(validate(&config).is_err());
+        }
+    }
+    #[test]
+    fn generations_keep_configurations_and_install_directories_independent() {
+        let mut c = crate::config::defaults();
+        assert_eq!(c["translator_engine"], "hymt");
+        assert_eq!(c["hymt3_preload"], false);
+        c["hymt_model_id"] = json!("7b-q6_k");
+        c["hymt_device"] = json!("Vulkan0");
+        c["hymt_cpu_threads"] = json!(2);
+        c["hymt3_device"] = json!("Vulkan1");
+        c["hymt3_cpu_threads"] = json!(3);
+        let old = profile(&c, "hymt");
+        let new = profile(&c, "hymt3");
+        validate(&old).unwrap();
+        validate(&new).unwrap();
+        assert_eq!(old["hymt_model_id"], "7b-q6_k");
+        assert_eq!(new["hymt_model_id"], DEFAULT_MODEL3);
+        assert_eq!(old["hymt_device"], "Vulkan0");
+        assert_eq!(new["hymt_device"], "Vulkan1");
+        assert_eq!(old["hymt_cpu_threads"], 2);
+        assert_eq!(new["hymt_cpu_threads"], 3);
+        assert_eq!(c["hymt_model_id"], "7b-q6_k");
+        assert_eq!(engine_for_config(&new), "hymt3");
+        assert_ne!(relative_folder("hymt"), relative_folder("hymt3"));
+        for (engine, count) in [("hymt", 6), ("hymt3", 8)] {
+            assert_eq!(
+                models()
+                    .iter()
+                    .filter(|m| engine_for_model(m["id"].as_str().unwrap()) == engine)
+                    .count(),
+                count
+            );
+        }
+        let mut wrong = new;
+        wrong["hymt_model_id"] = json!(DEFAULT_MODEL);
+        assert_eq!(validate(&wrong).unwrap_err(), "模型与翻译引擎不匹配");
     }
     #[test]
     fn cpu_explicitly_disables_gpu_and_gpu_selects_one_device() {

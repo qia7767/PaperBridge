@@ -1383,3 +1383,10 @@ OCR 模型选择	OCR model selector	OCR 模型選擇	OCR モデルの選択
 开启滚动条	Show scrollbars	顯示捲軸	スクロールバーを表示
 仅影响沉浸模式。关闭后仍可使用滚轮、触控板或键盘滚动。三类小窗分别保存。	Applies only to immersive mode. When hidden, you can still scroll with the wheel, touchpad or keyboard. Saved separately for each popup type.	僅影響沉浸模式。隱藏後仍可使用滾輪、觸控板或鍵盤捲動。三類小視窗分別儲存。	集中モードにのみ適用します。非表示でもホイール、タッチパッド、キーボードでスクロールできます。小窓の種類ごとに保存します。
 沉浸模式：隐藏语言行与多余控件，正文操作移到标题栏	Immersive mode: hide language rows and extra controls; move text actions to the toolbar	沉浸模式：隱藏語言列與多餘控制項，文字操作移至標題列	集中モード：言語行と余分な操作を隠し、本文の操作をタイトルバーに移動
+CPU 线程数	CPU thread count	CPU 執行緒數	CPU スレッド数
+HY-MT1.5 模型	HY-MT1.5 model	HY-MT1.5 模型	HY-MT1.5 モデル
+HY-MT3 模型	HY-MT3 model	HY-MT3 模型	HY-MT3 モデル
+当前推理引擎暂不支持此模型架构，请等待后续引擎适配	This model architecture is not supported by the current backend. It requires a future backend update.	目前的推論引擎尚不支援此模型架構，須等待後續引擎適配。	現在の推論エンジンはこのモデル構成に対応していません。今後のエンジン更新が必要です。
+模型与翻译引擎不匹配	The model does not match the translation engine	模型與翻譯引擎不相符	モデルが翻訳エンジンと一致しません
+请选择 HY-MT1.5 模型	Select a HY-MT1.5 model	請選擇 HY-MT1.5 模型	HY-MT1.5 モデルを選択してください
+请选择 HY-MT3 模型	Select a HY-MT3 model	請選擇 HY-MT3 模型	HY-MT3 モデルを選択してください

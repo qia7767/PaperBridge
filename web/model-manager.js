@@ -16,7 +16,7 @@
   const pause=transfers.querySelector('[data-transfer=pause]'),cancel=transfers.querySelector('[data-transfer=cancel]'),paused=['paused','pausing'].includes(job.status);
   pause.textContent=paused?'继续':'暂停';pause.dataset.action=paused?'resume':'pause';pause.disabled=job.pausable===false||['pausing','cancelling','resuming'].includes(job.status);cancel.disabled=job.cancellable===false||job.status==='cancelling';for(const [b,waiting] of [[pause,['pausing','resuming'].includes(job.status)],[cancel,job.status==='cancelling']]){if(waiting)b.setAttribute('aria-busy','true');else b.removeAttribute('aria-busy');}
   qa('[data-tool]').forEach(b=>b.disabled=Boolean(job.active||busy));q('[data-act=install]').disabled=Boolean(job.active||busy)||!rows.some(r=>!r.readonly&&!r.pending&&r.available!==false);q('[data-act=remove]').disabled=Boolean(job.active||busy)||!rows.some(r=>r.installed&&!r.readonly&&!r.pending&&r.removable!==false);
-  if(job.active){const p=job.progress||{},bar=q('.manager-progress');bar.hidden=false;if(Number(p.total)>0){bar.max=p.total;bar.value=Math.min(p.downloaded||0,p.total)}else bar.removeAttribute('value');const progressMessage=job.label==='hymt_gpu_install'&&p.message==='正在启用 CPU 推理引擎'?'正在启用 GPU 推理引擎':p.message;message(job.status==='pausing'?'正在暂停…':job.status==='cancelling'?'正在取消安装…':job.status==='paused'?'已暂停，下载进度已保留':progressMessage||`正在下载 ${((p.downloaded||0)/1048576).toFixed(1)} MB${p.total?' / '+(p.total/1048576).toFixed(1)+' MB':''}`);}
+  if(job.active){const p=job.progress||{},bar=q('.manager-progress');bar.hidden=false;if(Number(p.total)>0){bar.max=p.total;bar.value=Math.min(p.downloaded||0,p.total)}else bar.removeAttribute('value');const progressMessage=['hymt_gpu_install','hymt3_gpu_install'].includes(job.label)&&p.message==='正在启用 CPU 推理引擎'?'正在启用 GPU 推理引擎':p.message;message(job.status==='pausing'?'正在暂停…':job.status==='cancelling'?'正在取消安装…':job.status==='paused'?'已暂停，下载进度已保留':progressMessage||`正在下载 ${((p.downloaded||0)/1048576).toFixed(1)} MB${p.total?' / '+(p.total/1048576).toFixed(1)+' MB':''}`);}
  }
  async function syncJob(){const revision=jobRevision;try{const state=await invoke('install_job_state');if(revision===jobRevision&&state&&typeof state.active==='boolean'){job=state;renderJob();}}catch{}}
  transfers.querySelectorAll('button').forEach(b=>b.onclick=async()=>{try{job=await invoke('install_job_control',{id:job.id,action:b.dataset.transfer==='cancel'?'cancel':b.dataset.action});renderJob()}catch(e){notify('无法控制安装任务',true,String(e))}});
@@ -33,15 +33,16 @@
  function message(text,error=false){q('.manager-message').textContent=text;q('.manager-message').classList.toggle('error',error)}
  function notify(text,error=false,detail=''){window.notifyUser?.(text,{level:error?'error':'success',detail})}
  function lang(code){const span=document.createElement('span');span.className='manager-language';flagContent(span,{value:code,textContent:names[code]||code});return span}
- function categoryEngines(){return category==='translation'?[['hymt','HY-MT'],['argos','Argos']]:[['rapidocr','RapidOCR'],['tesseract','Tesseract'],['easyocr','EasyOCR'],...(inventory.platform==='windows'?[['windows','Windows']]:[])]}
+ function categoryEngines(){return category==='translation'?[['hymt','HY-MT1.5'],['hymt3','HY-MT3'],['argos','Argos']]:[['rapidocr','RapidOCR'],['tesseract','Tesseract'],['easyocr','EasyOCR'],...(inventory.platform==='windows'?[['windows','Windows']]:[])]}
  function buildRows(){
   if(category==='translation'){
    if(engine==='argos')return [{id:'engine',kind:'engine',label:'Argos 翻译引擎',code:'CTranslate2 · CPU',installed:inventory.rapidocr,readonly:true},...argos.map(p=>({id:p.source_code+'-'+p.target_code,from:p.source_code,to:p.target_code,code:p.source_code+' → '+p.target_code,installed:p.installed,available:p.available,pair:[p.source_code,p.target_code]}))];
-   const info=inventory.hymt_info||{},models=info.models||[{id:'1.8b-q4_k_m',name:'HY-MT1.5-1.8B · Q4_K_M',installed:inventory.hymt_model}];
-   return [{id:'cpu_runtime',kind:'engine',label:'CPU 推理引擎',code:'llama.cpp · CPU',installed:info.cpu_installed??inventory.hymt_runtime,installAction:'hymt_cpu_install'},
-    {id:'gpu_runtime',kind:'engine',label:'GPU 推理引擎',code:'llama.cpp · Vulkan',installed:info.gpu_installed||false,installAction:'hymt_gpu_install'},
-    ...models.map(m=>({id:m.id,label:m.name,code:'GGUF · '+(m.size?(m.size/1073741824).toFixed(2)+' GiB':'Q4_K_M'),installed:m.installed,installAction:'hymt_model_install'})),
-    ...['1.8B','7B'].flatMap(size=>['FP8','GPTQ-Int4'].map(quant=>({id:'unsupported-'+size+'-'+quant,label:'HY-MT1.5-'+size+'-'+quant,code:'Transformers · Safetensors',installed:false,available:false,incompatible:true,title:'此格式需要其他运行后端，当前仅支持 GGUF；不会下载无法使用的模型'})))];
+   const info=inventory[engine+'_info']||{},models=info.models||(engine==='hymt'?[{id:'1.8b-q4_k_m',name:'HY-MT1.5-1.8B · Q4_K_M',installed:inventory.hymt_model}]:[]);
+   return [{id:'cpu_runtime',kind:'engine',label:'CPU 推理引擎',code:'llama.cpp · CPU',installed:info.cpu_installed??inventory.hymt_runtime,installAction:engine+'_cpu_install'},
+    {id:'gpu_runtime',kind:'engine',label:'GPU 推理引擎',code:'llama.cpp · Vulkan',installed:info.gpu_installed||false,installAction:engine+'_gpu_install'},
+    ...models.map(m=>({id:m.id,label:m.name,code:'GGUF · '+(m.size?(m.size/1073741824).toFixed(2)+' GiB':'Q4_K_M'),installed:m.installed,available:m.available,incompatible:m.available===false,title:m.available===false?'当前推理引擎暂不支持此模型架构，请等待后续引擎适配':(m.license||''),installAction:engine+'_model_install'})),
+    ...(engine==='hymt3'?['1.8B','7B','30B-A3B']:[]).map(size=>({id:'unsupported-mt3-'+size+'-FP8',label:'Hy-MT3-'+size+'-FP8',code:'Transformers · Safetensors',installed:false,available:false,incompatible:true,title:'此格式需要其他运行后端，当前仅支持 GGUF；不会下载无法使用的模型'})),
+    ...(engine==='hymt'?['1.8B','7B']:[]).flatMap(size=>['FP8','GPTQ-Int4'].map(quant=>({id:'unsupported-'+size+'-'+quant,label:'HY-MT1.5-'+size+'-'+quant,code:'Transformers · Safetensors',installed:false,available:false,incompatible:true,title:'此格式需要其他运行后端，当前仅支持 GGUF；不会下载无法使用的模型'})))];
   }
   if(engine==='rapidocr')return [{id:'engine',kind:'engine',label:'RapidOCR 引擎',code:'ONNX Runtime · CPU',installed:inventory.rapidocr,readonly:true},{id:'det',label:'文字检测',code:'RapidOCR · ONNX',installed:inventory.rapidocr,readonly:true},{id:'rec',label:'中文／英语识别',languages:['zh','en'],code:'RapidOCR · ONNX',installed:inventory.rapidocr,readonly:true},{id:'cls',label:'方向分类',code:'RapidOCR · ONNX',installed:inventory.rapidocr,readonly:true}];
   if(engine==='windows')return [{id:'engine',kind:'engine',label:'Windows OCR 引擎',code:'Windows Runtime',installed:true,readonly:true},...Object.keys(tess).map(code=>({id:code,from:code,pending:(inventory.windows_pending||[]).includes(code),code:{en:'en-US',zh:'zh-CN',zht:'zh-TW',ja:'ja-JP',ko:'ko-KR',de:'de-DE',fr:'fr-FR',ru:'ru-RU',es:'es-ES',it:'it-IT',pt:'pt-BR',ar:'ar-SA'}[code],installed:(inventory.windows_languages||[]).some(l=>code==='zht'?/zh-(Hant|TW|HK)/i.test(l):code==='zh'?/zh-(Hans|CN)/i.test(l):l.toLowerCase().startsWith(code+'-'))}))];
@@ -64,7 +65,7 @@
  function render(){
   root.dataset.category=category;
   qa('[data-category]').forEach(b=>{b.classList.toggle('active',b.dataset.category===category);});
-  const api=category==='api';if(q('.manager-hymt-options'))q('.manager-hymt-options').hidden=api||engine!=='hymt';q('.manager-api').hidden=!api;for(const selector of ['.manager-toolbar','.manager-table-wrap','[data-act=install]','[data-act=remove]'])q(selector).hidden=api;
+  const api=category==='api';if(q('.manager-hymt-options'))q('.manager-hymt-options').hidden=api||!['hymt','hymt3'].includes(engine);q('.manager-api').hidden=!api;for(const selector of ['.manager-toolbar','.manager-table-wrap','[data-act=install]','[data-act=remove]'])q(selector).hidden=api;
   q('.manager-engines').hidden=api;q('.manager-engine-actions').hidden=api;enginePanel.hidden=api||category!=='ocr'||!['tesseract','easyocr'].includes(engine);if(api){if(!inventoryTime){q('.manager-api').textContent='正在读取预设…';return;}renderApi();return}
   q('.manager-engines').replaceChildren(...categoryEngines().map(([id,label])=>{const b=document.createElement('button');b.textContent=label;b.className=engine===id?'active':'';b.onclick=()=>{engine=id;filter='all';q('.manager-search').value='';activate()};return b}));
   const actions=q('.manager-engine-actions');actions.replaceChildren();
@@ -76,8 +77,8 @@
    add(actions,'选择已有程序',engine==='tesseract'?'tesseract_path':'easyocr_path',engine==='tesseract'?'指定电脑上已安装的 tesseract.exe；此操作不会下载引擎或语言模型':'选择已安装 EasyOCR 的 Python 环境中的 python.exe；先校验环境，语言模型仍在本程序目录管理');
   }
   const options=q('.manager-hymt-options')||(()=>{const e=document.createElement('div');e.className='manager-hymt-options';q('.manager-toolbar').before(e);return e})();
-  options.hidden=category!=='translation'||engine!=='hymt';
-  if(!options.hidden&&inventory.hymt_info)window.PaperBridgeHymtOptions.mount(options,inventory.hymt_info);
+  options.hidden=category!=='translation'||!['hymt','hymt3'].includes(engine);
+  if(!options.hidden&&inventory[engine+'_info'])window.PaperBridgeHymtOptions.mount(options,inventory[engine+'_info'],engine);
   if(engine==='windows')add(actions,'Windows 语言设置','windows_settings');
   rows=buildRows();renderTable();
  }
@@ -145,7 +146,7 @@
  q('.manager-search').oninput=renderTable;q('[data-act=select-all]').onchange=e=>qa('tbody input:not(:disabled)').forEach(c=>c.checked=e.target.checked);
  q('[data-act=refresh]').onclick=async()=>{const button=q('[data-act=refresh]');if(button.getAttribute('aria-busy')==='true')return;button.setAttribute('aria-busy','true');const started=performance.now();try{const refreshed=await activate(true);if(refreshed!==false)notify('模型状态已刷新');}finally{await new Promise(resolve=>setTimeout(resolve,Math.max(0,250-(performance.now()-started))));button.removeAttribute('aria-busy')}};q('[data-act=install]').onclick=()=>selectedAction(false);q('[data-act=remove]').onclick=()=>selectedAction(true);
  function getView(){return{category,engine,filter,query:q('.manager-search').value,service,presetId,scrollTop:q('.manager-table-wrap').scrollTop}}
- function applyView(view={}){if(view.presetId!==undefined){presetId=String(view.presetId||'');presetDraft=null;}category=['ocr','translation','api'].includes(view.category)?view.category:'ocr';engine=view.engine;const choices=category==='translation'?['hymt','argos']:['rapidocr','tesseract','easyocr','windows'];if(!choices.includes(engine))engine=choices[0];filter=['all','installed','available'].includes(view.filter)?view.filter:'all';service=Object.hasOwn(services,view.service)?view.service:'openai';q('.manager-search').value=String(view.query||'').slice(0,200);pendingScroll=Math.max(0,Number(view.scrollTop)||0);}
+ function applyView(view={}){if(view.presetId!==undefined){presetId=String(view.presetId||'');presetDraft=null;}category=['ocr','translation','api'].includes(view.category)?view.category:'ocr';engine=view.engine;const choices=category==='translation'?['hymt','hymt3','argos']:['rapidocr','tesseract','easyocr','windows'];if(!choices.includes(engine))engine=choices[0];filter=['all','installed','available'].includes(view.filter)?view.filter:'all';service=Object.hasOwn(services,view.service)?view.service:'openai';q('.manager-search').value=String(view.query||'').slice(0,200);pendingScroll=Math.max(0,Number(view.scrollTop)||0);}
  q('[data-act=detach]').onclick=()=>invoke('open_model_manager',{view:getView()}).catch(e=>notify('无法打开模型管理',true,String(e)));
  if(standalone)q('[data-act=detach]').hidden=true;
  window.__TAURI__.event?.listen('model-progress',e=>{if(job.active){renderJob();return}if(busy){const p=e.payload,bar=q('.manager-progress');bar.hidden=false;if(Number(p.total)>0){bar.max=p.total;bar.value=Math.min(p.downloaded||0,p.total)}else bar.removeAttribute('value');message(p.message||`正在下载 ${(p.downloaded/1048576).toFixed(1)} MB${p.total?' / '+(p.total/1048576).toFixed(1)+' MB':''}`)}});

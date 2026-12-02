@@ -6,3 +6,10 @@ html[data-theme=dark] .hymt-options select,html[data-theme=dark] .hymt-options i
 html[data-theme=dark] .hymt-options [data-hymt=model][data-installed=true],html[data-theme=dark] .hymt-options [data-hymt=model] option[data-installed=true]{color:#93c5fd}
 
 .hymt-active-summary{flex-basis:100%;font-size:14px;color:#476c9e}.hymt-active-summary[hidden]{display:none}
+.model-controls label[hidden]{display:none!important}
+.hymt-options label:has([data-hymt=model]){width:230px;max-width:100%}
+.hymt-options label:has([data-hymt=device]){width:180px;max-width:100%}
+.hymt-options .language-picker{width:100%;max-width:100%;min-width:0}
+.hymt-options .language-trigger{width:100%;height:36px;min-width:0}
+.hymt-options .language-current{min-width:0;overflow:hidden}
+.hymt-options .language-current>span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
