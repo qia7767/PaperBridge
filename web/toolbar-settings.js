@@ -25,7 +25,7 @@
    if(['engine','ocr_engine','library'].includes(row.id))e.style.fontSize='12px';
    controls.set(row.id,e);bar.append(e);
   }
-  const space=document.createElement('div');space.className='drag-space';bar.append(space);T.layout(bar,profiles[mode],controls);syncSwatches();syncBorders();scale();window.PaperBridgeSettingsHistory?.capture('windows');window.PaperBridgePopupStyleSettings?.updatePresetHint?.();
+  const space=document.createElement('div');space.className='drag-space';bar.append(space);T.layout(bar,profiles[mode],controls);const actions=document.createElement('div');actions.className='immersive-actions';for(const side of ['source','target']){const group=document.createElement('div');group.className='immersive-action-group immersive-'+side+'-actions';for(const button of root.querySelector('[data-preview-actions="'+side+'"]')?.children||[])group.append(button.cloneNode(true));actions.append(group)}bar.append(actions);syncSwatches();syncBorders();scale();window.PaperBridgeSettingsHistory?.capture('windows');window.PaperBridgePopupStyleSettings?.updatePresetHint?.();
  }
  root.querySelector('#toolbar-preview-width').oninput=e=>{const n=Number(e.target.value);if(n>=460&&n<=1600){widths[mode]=Math.round(n);scale()}};root.querySelector("#toolbar-preview-width").onchange=e=>{widths[mode]=Math.max(460,Math.min(1600,Math.round(Number(e.target.value)||640)));render()};new ResizeObserver(scale).observe(host);
  function syncSwatches(){for(const row of profiles[mode]){

@@ -6908,5 +6908,20 @@
     "en": "Confirm a region to open the popup. Choose whether to translate once immediately. Automatic translation follows the popup opening options and is off by default. You can translate manually and adjust the interval or region at any time.",
     "zht": "確認選區後開啟小視窗，可選擇是否立即翻譯一次。自動間隔開關依小視窗開啟選項還原，預設關閉。也可隨時手動翻譯、調整間隔與選區。",
     "ja": "範囲を確定してポップアップを開き、直後に一度翻訳するかを選べます。自動翻訳はポップアップの起動設定に従い、初期状態ではオフです。手動翻訳や間隔・範囲の変更もできます。"
+  },
+  "开启滚动条": {
+    "en": "Show scrollbars",
+    "zht": "顯示捲軸",
+    "ja": "スクロールバーを表示"
+  },
+  "仅影响沉浸模式。关闭后仍可使用滚轮、触控板或键盘滚动。三类小窗分别保存。": {
+    "en": "Applies only to immersive mode. When hidden, you can still scroll with the wheel, touchpad or keyboard. Saved separately for each popup type.",
+    "zht": "僅影響沉浸模式。隱藏後仍可使用滾輪、觸控板或鍵盤捲動。三類小視窗分別儲存。",
+    "ja": "集中モードにのみ適用します。非表示でもホイール、タッチパッド、キーボードでスクロールできます。小窓の種類ごとに保存します。"
+  },
+  "沉浸模式：隐藏语言行与多余控件，正文操作移到标题栏": {
+    "en": "Immersive mode: hide language rows and extra controls; move text actions to the toolbar",
+    "zht": "沉浸模式：隱藏語言列與多餘控制項，文字操作移至標題列",
+    "ja": "集中モード：言語行と余分な操作を隠し、本文の操作をタイトルバーに移動"
   }
 }

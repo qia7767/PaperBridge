@@ -37,7 +37,7 @@ pub fn clean(value: &Value) -> Value {
     let mut out = json!({});
     for mode in ["translation", "ocr_only", "dynamic"] {
         let v = &value[mode];
-        let mut style = json!({"preset_priority":v["preset_priority"]==true,"immersive_default":v["immersive_default"]==true,"background":color(&v["background"],"#ffffff"),"background_opacity":opacity(&v["background_opacity"]),"border":color(&v["border"],"#dce5ef"),"border_opacity":opacity(&v["border_opacity"])});
+        let mut style = json!({"preset_priority":v["preset_priority"]==true,"immersive_default":v["immersive_default"]==true,"immersive_scrollbars":v["immersive_scrollbars"]==true,"background":color(&v["background"],"#ffffff"),"background_opacity":opacity(&v["background_opacity"]),"border":color(&v["border"],"#dce5ef"),"border_opacity":opacity(&v["border_opacity"])});
         for side in ["source", "target"] {
             let s = &v[side];
             let font = s["font"]
@@ -47,7 +47,7 @@ pub fn clean(value: &Value) -> Value {
                 .filter(|c| !c.is_control())
                 .take(80)
                 .collect::<String>();
-            style[side] = json!({"background":color(&s["background"],if side=="source"{"#ffffff"}else{"#f8fafc"}),"background_opacity":opacity(&s["background_opacity"]),"border":color(&s["border"],"#dce5ef"),"border_opacity":opacity(&s["border_opacity"]),"color":color(&s["color"],"#243650"),"opacity":opacity(&s["opacity"]),"font":font,"size":s["size"].as_u64().unwrap_or(14).clamp(10,40)});
+            style[side] = json!({"background":color(&s["background"],if side=="source"{"#ffffff"}else{"#f8fafc"}),"background_opacity":opacity(&s["background_opacity"]),"border":color(&s["border"],"#dce5ef"),"border_opacity":opacity(&s["border_opacity"]),"color":color(&s["color"],"#243650"),"opacity":opacity(&s["opacity"]),"font":font,"size":s["size"].as_u64().unwrap_or(14).clamp(10,200)});
         }
         out[mode] = style;
     }
@@ -152,7 +152,7 @@ mod tests {
         assert_eq!(v["translation"]["background"], "#123456");
         assert_eq!(v["ocr_only"]["background"], "#ffffff");
         assert_eq!(v["translation"]["source"]["opacity"], 100);
-        assert_eq!(v["translation"]["source"]["size"], 40);
+        assert_eq!(v["translation"]["source"]["size"], 100);
         assert_eq!(v["dynamic"]["preset_priority"], true);
         assert!(validate_preset(
             &json!({"format":"paperbridge-popup-style","version":1,"kind":"dynamic"}),

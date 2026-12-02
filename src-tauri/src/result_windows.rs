@@ -536,11 +536,12 @@ fn schedule_open(app: &tauri::AppHandle, id: &str) {
                 Some("text") => "研译 · 文本翻译",
                 _ => "研译 · 划词翻译",
             };
+            let minimum = minimum_size(crate::result_options::current(&label)["immersive"] == true);
             let result =
                 WebviewWindowBuilder::new(&handle, &label, WebviewUrl::App("result.html".into()))
                     .title(crate::localization::text(title))
                     .inner_size(640.0, 360.0)
-                    .min_inner_size(480.0, 220.0)
+                    .min_inner_size(minimum.0, minimum.1)
                     .decorations(false)
                     .transparent(true)
                     .shadow(true)
@@ -659,8 +660,15 @@ fn restore_geometry(window: &WebviewWindow) -> Result<bool, String> {
         .ok()
         .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok());
     let Some(v) = v else { return Ok(false) };
-    let w = v["width"].as_f64().unwrap_or(640.0).clamp(480.0, 1800.0);
-    let h = v["height"].as_f64().unwrap_or(360.0).clamp(220.0, 1200.0);
+    let minimum = minimum_size(crate::result_options::current(window.label())["immersive"] == true);
+    let w = v["width"]
+        .as_f64()
+        .unwrap_or(640.0)
+        .clamp(minimum.0, 1800.0);
+    let h = v["height"]
+        .as_f64()
+        .unwrap_or(360.0)
+        .clamp(minimum.1, 1200.0);
     window
         .set_size(tauri::LogicalSize::new(w, h))
         .map_err(|e| e.to_string())?;
@@ -792,4 +800,30 @@ mod tests {
         assert_eq!(payload(id).unwrap()["job_revision"], 8);
         forget(id);
     }
+}
+
+fn minimum_size(immersive: bool) -> (f64, f64) {
+    if immersive {
+        (200.0, 120.0)
+    } else {
+        (480.0, 220.0)
+    }
+}
+pub fn set_immersive_constraints(window: &WebviewWindow, immersive: bool) -> Result<(), String> {
+    let (width, height) = minimum_size(immersive);
+    window
+        .set_min_size(Some(tauri::LogicalSize::new(width, height)))
+        .map_err(|e| e.to_string())?;
+    let factor = window.scale_factor().map_err(|e| e.to_string())?;
+    let size = window.inner_size().map_err(|e| e.to_string())?;
+    let current = (size.width as f64 / factor, size.height as f64 / factor);
+    if current.0 < width || current.1 < height {
+        window
+            .set_size(tauri::LogicalSize::new(
+                current.0.max(width),
+                current.1.max(height),
+            ))
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
 }

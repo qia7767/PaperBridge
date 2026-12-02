@@ -1380,3 +1380,6 @@ OCR 模型选择	OCR model selector	OCR 模型選擇	OCR モデルの選択
 请选择最后操作的小窗或全部实时翻译小窗	Choose the last-used popup or all live translation popups	請選擇最後操作的小視窗或全部即時翻譯小視窗	最後に操作したポップアップ、またはすべてのリアルタイム翻訳ポップアップを選択してください
 重新翻译：清空本窗上下文，跳过缓存与翻译记忆，保留当前词库	Retranslate: clear this popup’s context and bypass cache and translation memory, keeping the current termbase	重新翻譯：清空本小視窗上下文，略過快取與翻譯記憶，保留目前詞庫	再翻訳：このポップアップの文脈を消去し、キャッシュと翻訳メモリを使わずに翻訳します。現在の用語集は保持します
 选区确认后打开小窗；可选择是否立即翻译第一次。自动间隔开关按小窗打开选项恢复，默认关闭。也可随时手动翻译，间隔和选区均可调整。	Confirm a region to open the popup. Choose whether to translate once immediately. Automatic translation follows the popup opening options and is off by default. You can translate manually and adjust the interval or region at any time.	確認選區後開啟小視窗，可選擇是否立即翻譯一次。自動間隔開關依小視窗開啟選項還原，預設關閉。也可隨時手動翻譯、調整間隔與選區。	範囲を確定してポップアップを開き、直後に一度翻訳するかを選べます。自動翻訳はポップアップの起動設定に従い、初期状態ではオフです。手動翻訳や間隔・範囲の変更もできます。
+开启滚动条	Show scrollbars	顯示捲軸	スクロールバーを表示
+仅影响沉浸模式。关闭后仍可使用滚轮、触控板或键盘滚动。三类小窗分别保存。	Applies only to immersive mode. When hidden, you can still scroll with the wheel, touchpad or keyboard. Saved separately for each popup type.	僅影響沉浸模式。隱藏後仍可使用滾輪、觸控板或鍵盤捲動。三類小視窗分別儲存。	集中モードにのみ適用します。非表示でもホイール、タッチパッド、キーボードでスクロールできます。小窓の種類ごとに保存します。
+沉浸模式：隐藏语言行与多余控件，正文操作移到标题栏	Immersive mode: hide language rows and extra controls; move text actions to the toolbar	沉浸模式：隱藏語言列與多餘控制項，文字操作移至標題列	集中モード：言語行と余分な操作を隠し、本文の操作をタイトルバーに移動

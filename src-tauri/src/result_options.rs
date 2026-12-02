@@ -77,7 +77,7 @@ fn clean(value: &Value) -> Value {
         }
     }
     if let Some(scale) = value["scale"].as_f64().filter(|value| value.is_finite()) {
-        out["scale"] = json!((scale.clamp(0.8, 1.6) * 10.0).round() / 10.0);
+        out["scale"] = json!((scale.clamp(0.1, 2.0) * 10.0).round() / 10.0);
     }
     if let Some((source, target)) = locked_direction(value) {
         out["direction_locked"] = json!(true);
@@ -176,6 +176,9 @@ pub fn result_save_options(window: WebviewWindow, options: Value) -> Result<(), 
     if options["direction_locked"] == true && locked_direction(&options).is_none() {
         return Err("请先选择明确且不同的原文和译文语言，再锁定方向".into());
     }
+    if let Some(immersive) = options["immersive"].as_bool() {
+        crate::result_windows::set_immersive_constraints(&window, immersive)?;
+    }
     patch(window.label(), &options);
     Ok(())
 }
@@ -227,7 +230,7 @@ mod tests {
         ]
         .contains(&k.as_str())));
         assert_eq!(v["library"], "__default__");
-        assert_eq!(v["scale"], 1.6);
+        assert_eq!(v["scale"], 2.0);
         assert_eq!(v["dynamic_auto"], true);
         assert_eq!(category("selection"), category("ocr"));
         assert_ne!(category("ocr_only"), category("ocr"));
