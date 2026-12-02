@@ -22,7 +22,8 @@
     "result_open_behavior": "result-open-behavior",
     "remember_main_geometry": "remember-main-geometry",
     "remember_result_geometry": "remember-geometry",
-    "close_on_outside_click": "outside-close"
+    "close_on_outside_click": "outside-close",
+    "reuse_dynamic_window": "reuse-dynamic-window-tools"
   },
   "shortcuts": {
     "translate_hotkey": "key-translate",

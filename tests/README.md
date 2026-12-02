@@ -30,3 +30,5 @@ language flags, normal versus forced translation and the optional OCR selector.
 `npm run test:live` clicks automatic translation on/off after toolbar reparenting and checks that play/pause and region icons paint correctly in all four languages and both themes.
 
 `npm run test:hymt` covers independent HY-MT1.5/HY-MT3 profiles, delayed response isolation, explicit load routing, model compatibility gates, separate installation actions and long GPU-name layout in the four interface languages. It uses mocked IPC and does not download or load model weights.
+
+`npm run test:popup` covers progressive right-tool wrapping, fixed window controls, measured minimum widths, per-type native shadow requests, dismissible timed notices with hover pause, OCR/translation placeholders and synchronized reuse controls. No desktop actions or actual capture/inference are performed.

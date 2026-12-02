@@ -32,3 +32,28 @@ unavailable in this preview.
 The preview executable is staged separately. The running application, installed
 models and GitHub release are unchanged. Do not publish this local preview as
 v0.1.0-rc.1 or include personal data / model weights in a public release package.
+
+
+## Popup interaction refinements
+
+Regular popup toolbars keep the visible left controls and window buttons on the
+first row. Right-side tools move individually to a second row as space shrinks;
+the native minimum width follows the actual left controls instead of a fixed
+480 px limit. Immersive mode retains its separate compact layout.
+
+Each popup style now has an independent **Show window shadow** switch. This
+controls the system shadow directly, including zero shadow when disabled, and
+is carried by named preset save/import/export. Regular notices last five seconds,
+errors eight seconds; both have a close button and pause expiry while hovered
+or keyboard-focused. Loading notices remain until completion or dismissal.
+
+An empty translator opened through popup settings participates in shortcut
+reuse when the corresponding reuse setting is enabled. Reuse never crosses into
+OCR-only/live popup types. Advanced and Live settings expose the same live-window
+reuse value, including detached settings page synchronization. Empty text panes
+show OCR/translation progress placeholders without overwriting existing text.
+
+Verification: 82 native tests; responsive popup regression checks; toolbar,
+preset, live-control, performance and four-language UI suites. System shadow
+rendering and native resizing were not exercised on the user's desktop in this
+iteration. The test binary uses mocked desktop IPC.

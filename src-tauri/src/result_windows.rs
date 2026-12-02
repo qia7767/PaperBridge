@@ -46,6 +46,35 @@ fn valid_payload(id: &str, v: &serde_json::Value) -> bool {
             Some("ocr" | "ocr_only" | "dynamic" | "selection" | "text")
         )
 }
+// An idle translator opened from Settings is a reusable target for either task.
+// Once used, its concrete task type still respects the independent reuse switches.
+fn reusable_mode(incoming: &str, existing: &str, shared: bool) -> bool {
+    if incoming == "ocr_only" {
+        return existing == "ocr_only";
+    }
+    if shared {
+        return ["text", "ocr", "selection"].contains(&existing);
+    }
+    match incoming {
+        "ocr" => ["text", "ocr"].contains(&existing),
+        "text" | "selection" => ["text", "selection"].contains(&existing),
+        _ => false,
+    }
+}
+#[cfg(test)]
+#[test]
+fn settings_opened_translator_is_a_reuse_candidate_without_crossing_popup_types() {
+    for shared in [false, true] {
+        assert!(reusable_mode("ocr", "text", shared));
+        assert!(reusable_mode("selection", "text", shared));
+        assert!(!reusable_mode("ocr", "dynamic", shared));
+        assert!(!reusable_mode("selection", "ocr_only", shared));
+        assert!(!reusable_mode("ocr_only", "text", shared));
+    }
+    assert!(reusable_mode("ocr_only", "ocr_only", false));
+    assert!(!reusable_mode("selection", "ocr", false));
+    assert!(reusable_mode("selection", "ocr", true));
+}
 pub fn enqueue(payload: serde_json::Value) -> Result<String, String> {
     enqueue_at(payload).map(|(id, _)| id)
 }
@@ -55,7 +84,7 @@ pub fn enqueue_at(mut payload: serde_json::Value) -> Result<(String, u64), Strin
     let is_ocr = payload["mode"] == "ocr" || payload["mode"] == "ocr_only";
     let config = crate::config::read()?;
     let shared = config["share_translation_window"].as_bool().unwrap_or(true)
-        && (payload["mode"] == "ocr" || payload["mode"] == "selection");
+        && ["text", "ocr", "selection"].contains(&payload["mode"].as_str().unwrap_or(""));
     let slot = if shared {
         &TRANSLATION_SLOT
     } else if payload["mode"] == "ocr_only" {
@@ -66,7 +95,7 @@ pub fn enqueue_at(mut payload: serde_json::Value) -> Result<(String, u64), Strin
         &SELECTION_SLOT
     };
     let reuse = shared
-        || ((is_ocr || payload["mode"] == "selection")
+        || ((is_ocr || payload["mode"] == "selection" || payload["mode"] == "text")
             && config[if is_ocr {
                 "reuse_ocr_window"
             } else {
@@ -78,18 +107,28 @@ pub fn enqueue_at(mut payload: serde_json::Value) -> Result<(String, u64), Strin
         slot.lock()
             .ok()
             .and_then(|s| s.clone())
-            .filter(|id| active(id))
+            .filter(|id| {
+                self::payload(id).is_ok_and(|v| {
+                    reusable_mode(
+                        payload["mode"].as_str().unwrap_or(""),
+                        v["mode"].as_str().unwrap_or(""),
+                        shared,
+                    )
+                })
+            })
             .or_else(|| {
-                if shared {
-                    RESULTS.lock().ok().and_then(|map| {
-                        map.iter()
-                            .filter(|(_, v)| v["mode"] == "ocr" || v["mode"] == "selection")
-                            .map(|(id, _)| id.clone())
-                            .min()
-                    })
-                } else {
-                    None
-                }
+                RESULTS.lock().ok().and_then(|map| {
+                    map.iter()
+                        .filter(|(_, v)| {
+                            reusable_mode(
+                                payload["mode"].as_str().unwrap_or(""),
+                                v["mode"].as_str().unwrap_or(""),
+                                shared,
+                            )
+                        })
+                        .map(|(id, _)| id.clone())
+                        .max()
+                })
             })
     } else {
         None
@@ -132,9 +171,17 @@ pub fn enqueue_at(mut payload: serde_json::Value) -> Result<(String, u64), Strin
         forget(&id);
         return Err(e);
     }
-    if is_ocr || payload["mode"] == "selection" {
+    if is_ocr || payload["mode"] == "selection" || payload["mode"] == "text" {
         if let Ok(mut slot) = slot.lock() {
-            if slot.as_ref().is_none_or(|id| !active(id)) {
+            if slot.as_ref().is_none_or(|id| {
+                !self::payload(id).is_ok_and(|v| {
+                    reusable_mode(
+                        payload["mode"].as_str().unwrap_or(""),
+                        v["mode"].as_str().unwrap_or(""),
+                        shared,
+                    )
+                })
+            }) {
                 *slot = Some(id.clone());
             }
         }
@@ -299,20 +346,25 @@ pub async fn open_popup_type(app: tauri::AppHandle, kind: String) -> Result<(), 
             "reuse_selection_window"
         }] != false
             || (kind == "translation" && c["share_translation_window"] != false);
+        let shared = kind == "translation" && c["share_translation_window"] != false;
+        let incoming = if kind == "ocr_only" {
+            "ocr_only"
+        } else {
+            "text"
+        };
         let existing = RESULTS
             .lock()
             .map_err(|_| "结果锁定")?
             .iter()
-            .find(|(_, v)| {
+            .filter(|(_, v)| {
                 if !reuse {
                     false
-                } else if kind == "ocr_only" {
-                    v["mode"] == "ocr_only"
                 } else {
-                    ["text", "ocr", "selection"].contains(&v["mode"].as_str().unwrap_or(""))
+                    reusable_mode(incoming, v["mode"].as_str().unwrap_or(""), shared)
                 }
             })
-            .map(|(id, _)| id.clone());
+            .map(|(id, _)| id.clone())
+            .max();
         if let Some(w) = existing.and_then(|id| {
             use tauri::Manager;
             app.get_webview_window(&id)
@@ -544,7 +596,11 @@ fn schedule_open(app: &tauri::AppHandle, id: &str) {
                     .min_inner_size(minimum.0, minimum.1)
                     .decorations(false)
                     .transparent(true)
-                    .shadow(true)
+                    .shadow(crate::config::read().ok().is_none_or(|c| {
+                        c["result_styles"][geometry_name(value["mode"].as_str().unwrap_or("text"))]
+                            ["window_shadow"]
+                            != false
+                    }))
                     .theme(Some(tauri::Theme::Light))
                     .always_on_top(crate::result_options::current(&label)["pinned"] != false)
                     .visible(false)
@@ -806,7 +862,7 @@ fn minimum_size(immersive: bool) -> (f64, f64) {
     if immersive {
         (200.0, 120.0)
     } else {
-        (480.0, 220.0)
+        (200.0, 220.0)
     }
 }
 pub fn set_immersive_constraints(window: &WebviewWindow, immersive: bool) -> Result<(), String> {
@@ -826,4 +882,46 @@ pub fn set_immersive_constraints(window: &WebviewWindow, immersive: bool) -> Res
             .map_err(|e| e.to_string())?;
     }
     Ok(())
+}
+#[tauri::command]
+pub fn result_toolbar_constraints(
+    window: WebviewWindow,
+    minimum_width: f64,
+    immersive: bool,
+) -> Result<(), String> {
+    if !active(window.label()) || !minimum_width.is_finite() {
+        return Err("无效窗口".into());
+    }
+    if (crate::result_options::current(window.label())["immersive"] == true) != immersive {
+        return Ok(());
+    }
+    let (_, height) = minimum_size(immersive);
+    let width = if immersive {
+        200.0
+    } else {
+        minimum_width.clamp(200.0, 4096.0)
+    };
+    window
+        .set_min_size(Some(tauri::LogicalSize::new(width, height)))
+        .map_err(|e| e.to_string())?;
+    if !window.is_maximized().unwrap_or(false) {
+        let factor = window.scale_factor().map_err(|e| e.to_string())?;
+        let size = window.inner_size().map_err(|e| e.to_string())?;
+        if size.width as f64 / factor + 0.5 < width {
+            window
+                .set_size(tauri::LogicalSize::new(
+                    width,
+                    (size.height as f64 / factor).max(height),
+                ))
+                .map_err(|e| e.to_string())?;
+        }
+    }
+    Ok(())
+}
+#[tauri::command]
+pub fn result_set_shadow(window: WebviewWindow, enabled: bool) -> Result<(), String> {
+    if !active(window.label()) {
+        return Err("无效窗口".into());
+    }
+    window.set_shadow(enabled).map_err(|e| e.to_string())
 }

@@ -38,6 +38,7 @@ pub fn clean(value: &Value) -> Value {
     for mode in ["translation", "ocr_only", "dynamic"] {
         let v = &value[mode];
         let mut style = json!({"preset_priority":v["preset_priority"]==true,"immersive_default":v["immersive_default"]==true,"immersive_scrollbars":v["immersive_scrollbars"]==true,"background":color(&v["background"],"#ffffff"),"background_opacity":opacity(&v["background_opacity"]),"border":color(&v["border"],"#dce5ef"),"border_opacity":opacity(&v["border_opacity"])});
+        style["window_shadow"] = json!(v["window_shadow"] != false);
         for side in ["source", "target"] {
             let s = &v[side];
             let font = s["font"]
@@ -127,6 +128,7 @@ mod tests {
         styles["dynamic"]["source"]["color"] = json!("#123456");
         styles["dynamic"]["border"] = json!("#335577");
         styles["dynamic"]["border_opacity"] = json!(30);
+        styles["dynamic"]["window_shadow"] = json!(false);
         styles["dynamic"]["source"]["border_opacity"] = json!(0);
         let document = json!({"format":"paperbridge-popup-style","version":1,"kind":"dynamic","style":styles["dynamic"],"controls":crate::toolbar::defaults()["dynamic"]});
         let decoded: Value =
@@ -135,6 +137,8 @@ mod tests {
         assert_eq!(result["style"]["source"]["color"], "#123456");
         assert_eq!(result["style"]["border"], "#335577");
         assert_eq!(result["style"]["border_opacity"], 30);
+        assert_eq!(result["style"]["window_shadow"], false);
+        assert_eq!(clean(&styles)["translation"]["window_shadow"], true);
         assert_eq!(result["style"]["source"]["border_opacity"], 0);
         assert!(validate_preset(
             &json!({"format":"paperbridge-popup-style","version":1,"kind":"dynamic"}),

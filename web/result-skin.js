@@ -1,7 +1,7 @@
-(()=>{const S=PaperBridgePopupStyle,T=PaperBridgeToolbar,main=document.querySelector('.result-main'),source=document.getElementById('toggle-source'),pin=document.getElementById('pin');let config={},configRevision=0,immersive=false,received=false,skinKey='',immersionReady=false;const originals=new Map();const actions=document.createElement('div');actions.className='immersive-actions';actions.hidden=true;main.querySelector('.result-toolbar').append(actions);
+(()=>{const S=PaperBridgePopupStyle,T=PaperBridgeToolbar,main=document.querySelector('.result-main'),source=document.getElementById('toggle-source'),pin=document.getElementById('pin');let config={},configRevision=0,immersive=false,received=false,skinKey='',immersionReady=false,shadow=null;const originals=new Map();const actions=document.createElement('div');actions.className='immersive-actions';actions.hidden=true;main.querySelector('.result-toolbar').append(actions);
  const button=document.createElement('button');button.id='result-immersive';button.type='button';button.className='vector-button';button.innerHTML=S.icons.immersive;button.setAttribute('aria-pressed','false');
  const settings=document.createElement('button');settings.id='result-settings';settings.type='button';settings.className='vector-button';settings.title='小窗设置';settings.setAttribute('aria-label','小窗设置');settings.innerHTML=S.icons.settings;(source||pin).before(button,settings);
- function style(){const kind=T.mode(document.body.dataset.resultMode),key=JSON.stringify([kind,document.documentElement.dataset.theme,config.result_styles]);if(skinKey===key)return;skinKey=key;S.apply(main,S.clean(config.result_styles)[kind])}
+ function style(){const kind=T.mode(document.body.dataset.resultMode),key=JSON.stringify([kind,document.documentElement.dataset.theme,config.result_styles]);if(skinKey===key)return;skinKey=key;const selected=S.clean(config.result_styles)[kind];S.apply(main,selected);if(shadow!==selected.window_shadow){shadow=selected.window_shadow;window.__TAURI__.core.invoke('result_set_shadow',{enabled:shadow}).catch(()=>{shadow=null})}}
  function toggle(value,save=false){
   if(immersionReady&&immersive===!!value)return;immersionReady=true;immersive=!!value;
   main.classList.toggle('immersive',immersive);button.setAttribute('aria-pressed',String(immersive));
@@ -12,8 +12,8 @@
    if(immersive){for(const el of card.querySelectorAll('.result-caption>.vector-button')){if(!originals.has(el)){const marker=document.createComment('caption action');el.before(marker);originals.set(el,marker)}group.append(el)}}
   }
   if(!immersive)for(const [el,marker]of originals)if(marker.parentNode)marker.after(el);
-  actions.hidden=!immersive;
-  if(save)window.__TAURI__.core.invoke('result_save_options',{options:{immersive}}).catch(e=>window.notifyUser?.(String(e),{level:'error'}));
+  actions.hidden=!immersive;T.reflow(main.querySelector('.result-toolbar'));
+  if(save)window.__TAURI__.core.invoke('result_save_options',{options:{immersive}}).then(()=>window.PaperBridgeToolbarRender?.updateConstraints(true)).catch(e=>window.notifyUser?.(String(e),{level:'error'}));
  }
  button.onclick=()=>toggle(!immersive,true);settings.onclick=()=>window.__TAURI__.core.invoke('open_settings_window',{page:'windows',view:{kind:T.mode(document.body.dataset.resultMode)}}).catch(e=>window.notifyUser?.('无法打开设置窗口',{level:'error',detail:String(e)}));
  window.addEventListener('keydown',e=>{if(immersive&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();toggle(false,true);button.focus()}},true);

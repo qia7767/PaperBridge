@@ -544,6 +544,8 @@ fn main() {
             result_windows::result_close,
             result_windows::result_fit,
             result_windows::result_window_action,
+            result_windows::result_toolbar_constraints,
+            result_windows::result_set_shadow,
             result_windows::open_translator,
             result_windows::open_popup_type,
             capture::get_capture,

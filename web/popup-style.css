@@ -58,3 +58,6 @@ html[data-theme=dark] .popup-style-surface:not([data-preset-priority=true]) :is(
 .toolbar-preview-canvas[data-immersive=true] .style-preview-actions{display:none}
 .toolbar-preview-canvas[data-preview-mode=ocr_only] .immersive-target-actions{display:none}
 .toolbar-preview-canvas[data-preview-mode=dynamic] .immersive-source-actions>button:first-child{display:none}
+
+.popup-style-surface[data-window-shadow=true]{box-shadow:0 3px 8px #0f172a26}
+.result-main:not(.immersive) .toolbar-configured .font-controls[data-toolbar-hidden=false]{display:flex!important}

@@ -21,3 +21,11 @@ html[data-theme=dark] .toolbar-settings-table tr[data-align=left]{background:#14
 .result-toolbar .window-drag-handle,.toolbar-preview-bar [data-toolbar-control=drag]{color:var(--pb-text-secondary,#64748b)}
 
 .toolbar-window-cluster{display:flex;align-items:flex-start;gap:3px;min-width:0}.toolbar-window-cluster>[data-toolbar-control]{margin:0!important;flex-shrink:0!important}.result-main.immersive .toolbar-window-cluster,.toolbar-preview-canvas[data-immersive=true] .toolbar-window-cluster{display:none!important}
+
+/* Window controls stay on the first row; only the right-hand tools spill below. */
+.toolbar-window-cluster{align-self:start}
+.toolbar-overflow{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:3px;min-width:0;margin-top:3px}
+.toolbar-overflow[hidden]{display:none}
+.toolbar-flow{align-content:start}
+.toolbar-configured .toolbar-flow .drag-space{min-width:0!important}
+.result-main.immersive .toolbar-overflow,.toolbar-preview-canvas[data-immersive=true] .toolbar-overflow{display:contents!important}
