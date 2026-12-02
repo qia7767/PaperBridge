@@ -1,6 +1,7 @@
 <p align="center"><img src="images/logo.png" width="104" height="104" alt="PaperBridge Logo"></p>
 <h1 align="center">PaperBridge · 言語の壁を越えて研究を</h1>
 <p align="center"><strong>Research beyond language barriers.</strong><br>読書、画面キャプチャー、専門用語の翻訳を支援するデスクトップアプリ。</p>
+<p align="center">ローカル翻訳には主に <strong>HY-MT1.5</strong> を使用します。<br>公式の 1.8B／7B GGUF モデルは必要に応じて別途ダウンロードします。</p>
 <p align="center"><a href="../README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.zh-Hant.md">繁體中文</a> · <a href="README.ja.md"><strong>日本語</strong></a></p>
 <p align="center"><a href="https://github.com/qia7767/PaperBridge/releases"><strong>Download · 下载 · 下載 · ダウンロード</strong></a> · <a href="RELEASE_NOTES.md">Release notes</a> · <a href="https://github.com/qia7767/PaperBridge/issues">Feedback</a></p>
 
