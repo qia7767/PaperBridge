@@ -19,9 +19,11 @@ if (-not $ct2Dll) { throw 'CTranslate2 DLL is missing' }
 Copy-Item -LiteralPath $ct2Dll.FullName -Destination (Join-Path $ct2Source 'python/ctranslate2/ctranslate2.dll')
 $ct2PreviousRoot = $env:CTRANSLATE2_ROOT
 $ct2PreviousJobs = $env:CMAKE_BUILD_PARALLEL_LEVEL
+$ct2PreviousFlags = $env:CL
 try {
     $env:CTRANSLATE2_ROOT = $ct2Install
     $env:CMAKE_BUILD_PARALLEL_LEVEL = '2'
+    $env:CL = '/utf-8'
     Push-Location (Join-Path $ct2Source 'python')
     try {
         & $Python setup.py bdist_wheel --dist-dir (Join-Path $ct2Build 'wheels')
@@ -30,4 +32,5 @@ try {
 } finally {
     $env:CTRANSLATE2_ROOT = $ct2PreviousRoot
     $env:CMAKE_BUILD_PARALLEL_LEVEL = $ct2PreviousJobs
+    $env:CL = $ct2PreviousFlags
 }

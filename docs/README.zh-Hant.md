@@ -1,8 +1,10 @@
-# 研譯 · PaperBridge
+<p align="center"><img src="images/logo.png" width="104" height="104" alt="PaperBridge Logo"></p>
+<h1 align="center">研譯 · 讓研究跨越語言</h1>
+<p align="center"><strong>Research beyond language barriers.</strong><br>為閱讀、截圖與專業術語設計的桌面翻譯工具。</p>
+<p align="center"><a href="../README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.zh-Hant.md"><strong>繁體中文</strong></a> · <a href="README.ja.md">日本語</a></p>
+<p align="center"><a href="https://github.com/qia7767/PaperBridge/releases"><strong>Download · 下载 · 下載 · ダウンロード</strong></a> · <a href="RELEASE_NOTES.md">Release notes</a> · <a href="https://github.com/qia7767/PaperBridge/issues">Feedback</a></p>
 
-[简体中文](../README.md) · [English](README.en.md) · 繁體中文 · [日本語](README.ja.md)
-
-讓研究跨越語言。為閱讀、截圖與專業術語設計的 Windows 桌面翻譯工具。
+![PaperBridge feature overview: translation, OCR, live regions, terminology and memory](images/overview.svg)
 
 ## 功能
 
@@ -25,6 +27,8 @@
 大型模型採分開下載。在「設定 → 模型管理」安裝模型與推論引擎，再到「翻譯與 OCR」選擇裝置並手動載入。瀏覽模型或裝置選單不會自動載入模型。使用 GPU 須有相應後端及足夠的可用顯示記憶體。
 
 介面語言可在「設定 → 一般」切換，與翻譯方向分開管理。鎖定方向後，重複使用小視窗時會保留語言組合。「立即翻譯」會使用目前設定、上下文與符合條件的已儲存譯文；「強制重新翻譯」會略過翻譯快取與翻譯記憶，清空本小視窗的近期上下文，並保留目前詞庫。
+
+![PaperBridge reading workflow](images/workflow.svg)
 
 ## 隱私與開發
 

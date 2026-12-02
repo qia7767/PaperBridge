@@ -15,22 +15,27 @@ def main():
     p.add_argument('--out', type=Path, required=True)
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=False)
+    owners = metadata.packages_distributions()
     modules = {row[0].split('.')[0] for row in ast.literal_eval(a.toc.read_text(encoding='utf8'))[1]
-               if 'site-packages' in str(row[1])}
+               if 'site-packages' in str(row[1]) or row[0].split('.')[0] in owners}
     if a.analysis:
         analysis = ast.literal_eval(a.analysis.read_text(encoding='utf8'))
         for section in analysis:
             if not isinstance(section, list):
                 continue
             for row in section:
-                if not isinstance(row, tuple) or len(row) != 3 or 'site-packages' not in str(row[1]):
+                if not isinstance(row, tuple) or len(row) != 3:
+                    continue
+                collected_top = str(row[0]).replace('\\', '/').split('/')[0]
+                if collected_top in owners:
+                    modules.add(collected_top)
+                if 'site-packages' not in str(row[1]):
                     continue
                 rel = str(row[1]).replace('\\', '/').split('/site-packages/', 1)[1]
                 top = rel.split('/')[0]
                 if '.dist-info' in top or top.endswith('.libs'):
                     continue
                 modules.add(top.removesuffix('.py'))
-    owners = metadata.packages_distributions()
     packages = sorted({d for name in modules for d in owners.get(name, [])})
     unresolved = sorted(name for name in modules if not owners.get(name))
     rows = []

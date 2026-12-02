@@ -1,8 +1,10 @@
-# PaperBridge
+<p align="center"><img src="images/logo.png" width="104" height="104" alt="PaperBridge Logo"></p>
+<h1 align="center">PaperBridge · 言語の壁を越えて研究を</h1>
+<p align="center"><strong>Research beyond language barriers.</strong><br>読書、画面キャプチャー、専門用語の翻訳を支援するデスクトップアプリ。</p>
+<p align="center"><a href="../README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.zh-Hant.md">繁體中文</a> · <a href="README.ja.md"><strong>日本語</strong></a></p>
+<p align="center"><a href="https://github.com/qia7767/PaperBridge/releases"><strong>Download · 下载 · 下載 · ダウンロード</strong></a> · <a href="RELEASE_NOTES.md">Release notes</a> · <a href="https://github.com/qia7767/PaperBridge/issues">Feedback</a></p>
 
-[简体中文](../README.md) · [English](README.en.md) · [繁體中文](README.zh-Hant.md) · 日本語
-
-言語の壁を越えて研究を。読書、スクリーンショット、専門用語の翻訳を支援する Windows デスクトップアプリです。
+![PaperBridge feature overview: translation, OCR, live regions, terminology and memory](images/overview.svg)
 
 ## 機能
 
@@ -25,6 +27,8 @@
 大容量モデルは別途ダウンロードします。「設定 → モデル管理」でモデルと推論エンジンをインストールし、「翻訳と OCR」でデバイスを選んでモデルを読み込みます。モデルやデバイスの一覧を閲覧するだけでは読み込みは始まりません。GPU を使うには、対応バックエンドと十分な空き GPU メモリが必要です。
 
 表示言語は「設定 → 一般」で変更できます。翻訳方向とは独立した設定です。方向を固定すると、ポップアップを再利用しても言語の組み合わせを保持します。「今すぐ翻訳」は現在の設定、文脈、利用可能な保存済み訳文を使用します。「再翻訳」は翻訳キャッシュと翻訳メモリを使わず、この小窓の直近の文脈を消去し、選択した用語集を保持して翻訳します。
+
+![PaperBridge reading workflow](images/workflow.svg)
 
 ## プライバシーと開発
 

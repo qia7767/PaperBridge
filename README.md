@@ -1,18 +1,45 @@
-# 研译 · PaperBridge
+<p align="center">
+  <img src="docs/images/logo.png" width="104" height="104" alt="PaperBridge 研译 Logo">
+</p>
+<h1 align="center">研译 · PaperBridge</h1>
+<p align="center"><strong>让研究跨越语言。</strong><br>Research beyond language barriers.</p>
+<p align="center">面向阅读、截图与专业术语的桌面翻译工具。<br>A desktop translation workspace for reading, screen capture and specialist terminology.</p>
+<p align="center">
+  <a href="README.md"><strong>简体中文</strong></a> ·
+  <a href="docs/README.en.md">English</a> ·
+  <a href="docs/README.zh-Hant.md">繁體中文</a> ·
+  <a href="docs/README.ja.md">日本語</a>
+</p>
+<p align="center">
+  <a href="https://github.com/qia7767/PaperBridge/releases"><img src="https://img.shields.io/github/v/release/qia7767/PaperBridge?include_prereleases&amp;label=release&amp;color=2563eb" alt="GitHub release"></a>
+  <img src="https://img.shields.io/badge/Windows-x64-2563eb" alt="Windows x64">
+  <img src="https://img.shields.io/badge/UI-4_languages-5267b8" alt="Four interface languages">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Source-GPL--3.0-5a6c83" alt="Source license: GPL-3.0"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/qia7767/PaperBridge/releases"><strong>下载 / Download</strong></a> ·
+  <a href="docs/RELEASE_NOTES.md">更新说明 / Release notes</a> ·
+  <a href="https://github.com/qia7767/PaperBridge/issues">反馈 / Feedback</a>
+</p>
 
-让研究跨越语言。面向阅读、截图和专业术语的桌面翻译工具。
+![功能概览：文本与截图翻译、多区域实时翻译、词库与翻译记忆](docs/images/overview.svg)
 
-简体中文 · [English](docs/README.en.md) · [繁體中文](docs/README.zh-Hant.md) · [日本語](docs/README.ja.md)
+支持简体中文、繁體中文、English、日本語界面。当前发布目标为 **Windows x64**。
 
-支持简体中文、繁體中文、English、日本語界面。当前发布目标是 Windows x64；其他系统尚未经实机验证。
+## 阅读、截图、实时翻译
 
-- 文本、截图、选中文字、图片粘贴与截图识字。
-- 实时翻译：多个独立屏幕区域，支持复用原小窗重新框选、手动翻译和定时识别；全局立即截图翻译可作用于最后操作或全部区域。
-- HY-MT GGUF 本地翻译、Argos、在线服务和自定义 API 预设；CPU／GPU 运行设备选择。
-- 术语库、已确认译文的翻译记忆、可选的单窗口近期上下文。
-- 三类独立小窗：工具栏排序、沉浸模式、多份命名样式预设、深色模式。
-- 字体、背景与边框可分别调整；内置取色器支持屏幕取色，设置编辑支持撤销与重做。
-- 词库与历史记录按页显示；模型下载支持暂停、续传和校验。
+| 能力 / Capability | 已支持的功能 |
+| --- | --- |
+| 阅读翻译 · Read & translate | 文本、选中文字、粘贴图片；PDF／DOCX 文档翻译。 |
+| 截图识字 · Capture & OCR | 截图翻译、截图识字，以及可切换的 OCR 引擎。 |
+| 实时翻译 · Live translation | 多个独立屏幕区域；手动截图翻译或按间隔识别；可复用原小窗重新框选。 |
+| 专业表达 · Terms & memory | 术语库、已确认译文的翻译记忆，以及按小窗隔离的可选近期上下文。 |
+| 自选引擎 · Choose your engine | HY-MT GGUF、Argos 本地引擎、在线服务与 API 预设；按需选择 CPU／GPU。 |
+| 自定义小窗 · Make it yours | 三类独立小窗、工具栏排序、沉浸模式、命名样式预设与深色模式。 |
+
+词库与历史记录按页显示；模型下载可暂停、续传和校验。查看模型下拉框不会自动加载大型模型。
+
+![阅读工作流：选择内容、选择引擎、使用词库、修订并记住译文](docs/images/workflow.svg)
 
 ## 获取与使用
 

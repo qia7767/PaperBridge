@@ -16,7 +16,7 @@ ROOT_FILES = {'.gitignore', '.gitattributes', 'LICENSE', 'NOTICE.md', 'README.md
               'package.json', 'package-lock.json'}
 EXTENSIONS = {
     'web': {'.js', '.json', '.html', '.css', '.svg', '.png', '.ico'},
-    'locales': {'.tsv', '.md'}, 'docs': {'.md'}, 'scripts': {'.py', '.ps1'},
+    'locales': {'.tsv', '.md'}, 'docs': {'.md', '.svg', '.png'}, 'scripts': {'.py', '.ps1'},
     'tests': {'.js', '.cjs', '.py', '.md'},
     'engine': {'.py', '.ps1', '.txt', '.spec', '.md', '.json'},
     'src-tauri': {'.rs', '.toml', '.lock', '.json', '.png', '.ico'},
@@ -204,6 +204,10 @@ def main():
             # Optional embedded EasyOCR interpreter imports these modules beside the EXE.
             for name in ['runtime.py', 'downloads.py', 'install_progress.py', 'task_control.py', 'parallel_download.py']:
                 shutil.copy2(ROOT / 'engine' / name, standard / 'runtime' / name)
+            (standard / 'licenses/runtime/runtime-files.json').write_text(json.dumps([
+                {'path': p.relative_to(standard / 'runtime').as_posix(), 'size': p.stat().st_size, 'sha256': sha(p)}
+                for p in sorted((standard / 'runtime').rglob('*')) if p.is_file()
+            ], indent=2), encoding='utf8')
             shutil.copy2(ROOT / 'engine/LICENSE-AGPL-3.0.txt', standard / 'licenses/AGPL-3.0.txt')
             shutil.copy2(ROOT / 'engine/NOTICE.md', standard / 'licenses/RUNTIME-NOTICE.md')
             (standard / 'PACKAGE.txt').write_text(
