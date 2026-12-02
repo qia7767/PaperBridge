@@ -7043,5 +7043,30 @@
     "en": "Text zoom: Ctrl+mouse wheel (10%–200%)",
     "zht": "文字縮放：Ctrl+滾輪（10%–200%）",
     "ja": "文字の拡大率：Ctrl＋マウスホイール（10%～200%）"
+  },
+  "登录 Windows 后通过当前用户启动文件夹中的快捷方式启动；取消勾选并保存后删除快捷方式。移动程序后，重新保存可更新启动路径。": {
+    "en": "Start after Windows sign-in using a shortcut in your Startup folder. Uncheck and save to remove it. Save again after moving the app to update the startup path.",
+    "zht": "登入 Windows 後透過目前使用者啟動資料夾中的捷徑啟動；取消勾選並儲存後刪除捷徑。移動程式後，重新儲存可更新啟動路徑。",
+    "ja": "Windows へのログイン後、ユーザーのスタートアップフォルダー内のショートカットから起動します。チェックを外して保存すると削除します。アプリを移動した場合は、再度保存すると起動先を更新できます。"
+  },
+  "启动文件夹中已有同名的其他文件，已保留原文件": {
+    "en": "The Startup folder contains another file with the same name. The existing file was left unchanged.",
+    "zht": "啟動資料夾中已有同名的其他檔案，已保留原檔案",
+    "ja": "スタートアップフォルダーに同名の別ファイルがあります。既存のファイルは変更していません"
+  },
+  "找不到启动文件夹": {
+    "en": "Cannot locate the Startup folder",
+    "zht": "找不到啟動資料夾",
+    "ja": "スタートアップフォルダーが見つかりません"
+  },
+  "更新启动设置失败": {
+    "en": "Cannot update startup settings",
+    "zht": "更新啟動設定失敗",
+    "ja": "起動設定を更新できません"
+  },
+  "旧版系统级自启动项需要管理员权限才能移除": {
+    "en": "Administrator permission is required to remove the legacy system-wide startup entry",
+    "zht": "舊版系統層級自動啟動項目需要管理員權限才能移除",
+    "ja": "旧バージョンのシステム全体の自動起動項目を削除するには、管理者権限が必要です"
   }
 }

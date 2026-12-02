@@ -346,11 +346,13 @@ pub fn save(values: Value) -> Result<(), String> {
     let hotkeys_changed = object
         .iter()
         .any(|(k, v)| k.ends_with("hotkey") && old[k] != *v);
-    let startup_changed = object.contains_key("autostart") && old["autostart"] != next["autostart"];
+    // Reconcile explicit saves too: migrate old registrations and repair moved executables.
+    let startup_requested = object.contains_key("autostart")
+        && (cfg!(windows) || old["autostart"] != next["autostart"]);
     if hotkeys_changed {
         crate::system::configure_hotkeys(&next)?;
     }
-    if startup_changed {
+    if startup_requested {
         if let Err(e) = crate::system::autostart(next["autostart"].as_bool().unwrap_or(false)) {
             if hotkeys_changed {
                 let _ = crate::system::configure_hotkeys(&old);
@@ -362,7 +364,7 @@ pub fn save(values: Value) -> Result<(), String> {
         if hotkeys_changed {
             let _ = crate::system::configure_hotkeys(&old);
         }
-        if startup_changed {
+        if startup_requested {
             let _ = crate::system::autostart(old["autostart"].as_bool().unwrap_or(false));
         }
         return Err(e);

@@ -352,15 +352,22 @@ pub fn copied_selection(previous: u32) -> Option<(u32, String)> {
     )
 }
 pub fn autostart(enabled: bool) -> Result<(), String> {
-    use tauri_plugin_autostart::ManagerExt;
     let app = APP.get().ok_or("应用尚未启动")?;
-    let manager = app.autolaunch();
-    if enabled {
-        manager.enable()
-    } else {
-        manager.disable()
+    #[cfg(windows)]
+    {
+        crate::startup::set(enabled, app.package_info().name.clone())
     }
-    .map_err(|e| format!("更新启动设置失败：{e}"))
+    #[cfg(not(windows))]
+    {
+        use tauri_plugin_autostart::ManagerExt;
+        let manager = app.autolaunch();
+        if enabled {
+            manager.enable()
+        } else {
+            manager.disable()
+        }
+        .map_err(|e| format!("更新启动设置失败：{e}"))
+    }
 }
 pub fn windows_ocr(path: &Path, language: &str) -> Result<Value, String> {
     #[cfg(windows)]

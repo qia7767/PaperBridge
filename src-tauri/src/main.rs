@@ -28,6 +28,8 @@ mod result_options;
 mod result_windows;
 mod settings_history;
 mod settings_window;
+#[cfg(windows)]
+mod startup;
 #[path = "desktop.rs"]
 mod system;
 mod terms_window;
@@ -304,7 +306,7 @@ fn main() {
     let hidden = args.iter().any(|a| a == "--results-host")
         || (args.iter().any(|a| a == "--startup")
             && c["start_minimized"].as_bool().unwrap_or(false));
-    let app = tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             use tauri::Manager;
             if let Some(w) = app.get_webview_window("main") {
@@ -317,11 +319,13 @@ fn main() {
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(system::hotkey_event)
                 .build(),
-        )
-        .plugin(tauri_plugin_autostart::init(
-            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
-            Some(vec!["--startup"]),
-        ))
+        );
+    #[cfg(not(windows))]
+    let builder = builder.plugin(tauri_plugin_autostart::init(
+        tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+        Some(vec!["--startup"]),
+    ));
+    let app = builder
         .setup(move |app| {
             let dir = root().map_err(std::io::Error::other)?.join("webview-data");
             fs::create_dir_all(&dir)?;

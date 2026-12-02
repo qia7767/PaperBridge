@@ -83,3 +83,27 @@ are supported; there is no continuous tooltip polling.
 Headless checks cover all three save actions, cancellation, failure recovery,
 detached settings, four-language labels, themed modal tooltips and focus-only
 Ctrl+wheel. This iteration does not operate or restart the user's desktop app.
+
+
+## Windows startup folder
+
+Windows no longer registers the autostart plugin or creates/updates Run registry
+values. Explicitly saving the startup setting creates or removes **PaperBridge.lnk**
+in the current user's `FOLDERID_Startup` folder. The link targets the running EXE,
+sets its working directory and icon, and passes `--startup`, retaining the existing
+start-minimized preference. Re-saving an enabled setting repairs the target after
+moving the portable application. No all-users Startup shortcut is created.
+
+Legacy Run values are checked only under this app's known names in HKCU/HKLM.
+Only commands matching our executable in the same installation folder and the
+exact `--startup` argument can be deleted. No other Run value or StartupApproved
+record is changed; no Run value is created. A protected legacy system-wide entry
+reports the permissions failure instead of requesting elevation. Existing unrelated
+startup files are preserved; a cleanup failure restores our prior shortcut.
+Other platforms retain their existing launch-agent/autostart backend.
+
+85 native tests pass, including real Shell Link roundtrips with Unicode/spaces,
+idempotence, target updates, removal, ownership and rollback in isolated temporary
+directories. Migration ownership rules are tested without writing the registry.
+No actual user Startup directory, registry entry or running app was changed during
+verification. Four-language UI/performance checks pass as well.

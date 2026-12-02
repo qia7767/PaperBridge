@@ -34,3 +34,5 @@ language flags, normal versus forced translation and the optional OCR selector.
 `npm run test:popup` covers progressive right-tool wrapping, fixed window controls, measured minimum widths, per-type native shadow requests, dismissible timed notices with hover pause, OCR/translation placeholders and synchronized reuse controls. No desktop actions or actual capture/inference are performed.
 
 `npm run test:style-save` verifies the three style-save decisions, custom edits without confirmation, cancellation, save failure recovery, detached settings scope, four-language descriptions and themed tooltips inside modal dialogs. Popup regression checks also cover focus-only Ctrl+wheel text zoom.
+
+Windows native startup tests create/read/remove actual Shell Links in isolated temporary folders only. They verify ownership, idempotence, moved targets and rollback, while migration command matching is tested without registry writes. They never enable autostart in the real Startup folder.
