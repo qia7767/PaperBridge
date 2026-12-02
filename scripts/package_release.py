@@ -18,7 +18,7 @@ EXTENSIONS = {
     'web': {'.js', '.json', '.html', '.css', '.svg', '.png', '.ico'},
     'locales': {'.tsv', '.md'}, 'docs': {'.md'}, 'scripts': {'.py', '.ps1'},
     'tests': {'.js', '.cjs', '.py', '.md'},
-    'engine': {'.py', '.txt', '.spec', '.md', '.json'},
+    'engine': {'.py', '.ps1', '.txt', '.spec', '.md', '.json'},
     'src-tauri': {'.rs', '.toml', '.lock', '.json', '.png', '.ico'},
 }
 SECRET = re.compile(rb'(?:sk-(?:proj-)?[A-Za-z0-9_-]{24,}|hf_[A-Za-z0-9]{30,}|AKIA[A-Z0-9]{16}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)')
