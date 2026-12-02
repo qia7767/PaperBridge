@@ -17,3 +17,9 @@ contributors, under the MIT license reproduced in `web/flags/LICENSE`.
 External engines, model weights and bundled dependencies retain their own
 copyright and license notices. See `docs/THIRD_PARTY_NOTICES.md`. This notice
 does not grant rights to redistribute a model contrary to its original terms.
+
+The Standard document runtime also includes AGPL-3.0-covered PyMuPDF/MuPDF
+components. The full AGPL text and runtime licensing explanation are in
+`engine/LICENSE-AGPL-3.0.txt` and `engine/NOTICE.md`. Original GPLv3 licensing
+and individual dependency licenses are preserved. Corresponding sources and
+build instructions accompany the same public Release.

@@ -1,6 +1,6 @@
 # 公开仓库与发布包
 
-建议仓库名 `PaperBridge`，首版先用 `v0.1.0-rc.1` 预发布，实机验收后再发布稳定版。应用版本为 `0.1.0`。本次仅整理本地源码、Git 基线和附件，没有创建或上传公开仓库。
+公开仓库为 https://github.com/qia7767/PaperBridge 。首版使用 `v0.1.0-rc.1` 预发布，应用版本为 `0.1.0`；实机验收后再标记稳定版。
 
 ## 分开保存
 
@@ -38,7 +38,7 @@ Core 发布应同时提供 Core ZIP、应用源码 ZIP、精确依赖源码 ZIP�
 若需标准便携版，先在新虚拟环境构建运行时并生成第三方清单：
 
 ```powershell
-python scripts/runtime_inventory.py --toc engine/build/PaperBridge-runtime/PYZ-00.toc --out ../runtime-notices
+python scripts/runtime_inventory.py --toc engine/build/PaperBridge-runtime/PYZ-00.toc --analysis engine/build/PaperBridge-runtime/Analysis-00.toc --supplemental-notices path/to/upstream-notices --out ../runtime-notices
 ```
 
 使用构建运行时的同一 Python 执行此脚本。补齐报告中的未决许可证、原始版权与对应源码材料；确认没有多余的开发组件或个人数据。随后：
@@ -47,11 +47,11 @@ python scripts/runtime_inventory.py --toc engine/build/PaperBridge-runtime/PYZ-0
 python scripts/package_release.py --version 0.1.0-rc.1 --binary path/to/paperbridge-ui.exe --runtime engine/dist/PaperBridge-runtime --runtime-notices ../runtime-notices --out ../releases/standard-review
 ```
 
-标准包在文件名和报告中标为 `DRAFT`，发布者审核后再上传。不要直接打包现有 `PaperBridge-Tauri/`：它含个人记录、其他版本 EXE、已安装模型及下载缓存。
+不使用 `--candidate` 时包名带有 `DRAFT`。完整候选包还需传入 `--runtime-sources`、原生依赖许可与源码；运行时 `release-review.json` 必须记录源码、模型来源、原生库及离线测试核验结果。详见 [RUNTIME_BUILD.md](RUNTIME_BUILD.md)。不要直接打包个人安装目录：它可能含记录、已安装模型及下载缓存。
 
 ## 首次公开
 
-当前 Tauri 版与旁边的旧 ClicknTranslate 仓库是不同源码树；旧仓库的未提交改动必须保留，不应覆盖或推送回上游。当前源码建立本地 `main` 基线后，用干净的源码导出与清单核对内容。新建空的 GitHub 公开仓库时不要提前添加不同许可证。以下命令会实际上传，**本轮没有执行**，仅供发布时使用；仓库名须替换为最终名称：
+当前 Tauri 版与旁边的旧 ClicknTranslate 仓库是不同源码树；旧仓库的未提交改动必须保留，不应覆盖或推送回上游。当前源码建立本地 `main` 基线后，用干净的源码导出与清单核对内容。新建空的 GitHub 公开仓库时不要提前添加不同许可证。首次发布时建立新的空仓库，核对远程地址与账号后上传；后续发布沿用该仓库：
 
 ```powershell
 git remote add origin https://github.com/qia7767/PaperBridge.git
@@ -68,4 +68,4 @@ git push origin v0.1.0-rc.1
 
 三类小窗共用关闭保存顺序，按类型保存最后关闭窗口的位置及选项；同类多个窗口互不覆盖正在运行的状态。全局立即截图翻译默认 `Ctrl+Alt+Enter`，作用范围可选最后操作或全部实时小窗；局部 `Ctrl+Enter` 保持三类统一。隔离回归验证了多会话路由、状态保存、上下文连续与刷新清空，但多窗口全局快捷键及区域截图仍须实机验收。
 
-这些检查不能代替实际显卡后端、不同 DPI、多显示器、游戏覆盖层、第三方应用取词、屏幕取色和干净 Windows 安装的实机验收。本轮未操控用户桌面、重启程序或加载模型；发布前补做这些检查。不要在内存不足的机器上用 CPU 加载 7B 模型。
+这些检查不能代替实际显卡后端、不同 DPI、多显示器、游戏覆盖层、第三方应用取词、屏幕取色和干净 Windows 安装的实机验收。本轮未操控用户桌面、重启程序或加载大型翻译模型；合成图片的 RapidOCR 与文档运行时已通过隔离测试。硬件功能仍需实机验收。不要在内存不足的机器上用 CPU 加载 7B 模型。

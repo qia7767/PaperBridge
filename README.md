@@ -16,13 +16,13 @@
 
 ## 获取与使用
 
-在项目的 Releases 页面下载与你的系统对应的便携包，解压到可写目录后运行 `PaperBridge.exe`。Windows 需要 WebView2 Runtime。
+在 [Releases 页面](https://github.com/qia7767/PaperBridge/releases) 下载与你的系统对应的便携包，解压到可写目录后运行 `PaperBridge.exe`。Windows 需要 WebView2 Runtime。
 
 进入「设置 → 模型管理」按需安装模型与推理引擎，然后在「翻译与 OCR」中选择设备并手动加载。查看下拉框不会自动加载模型。GPU 需要对应后端及足够显存；安装 GPU 后端不代表任何模型都能放入显存。
 
 **Core 包**仅含桌面程序，适合已有配套运行时的用户或使用在线／API 翻译；不含 RapidOCR、PDF 等 Python 运行时，不能视为全功能离线包。配套运行时放在程序旁的 `runtime/` 中。完整安装说明见 [发布说明](docs/RELEASING.md)。
 
-**标准便携版**的设计是包含 OCR／文档运行时，仍不含大型翻译模型。该运行时包含 PyMuPDF／MuPDF，完整公开包须先补齐相应许可证、对应源码与构建材料；当前发布准备以 Core 包为主。请勿将尚未审核的 `Standard-DRAFT` 当作正式附件上传。
+**Standard 标准便携版**包含 RapidOCR 和 PDF／DOCX 文档运行时，仍不含大型翻译模型。通常选择此包即可。包内附第三方许可、OCR 模型来源及源码获取说明；对应源码和构建材料随同一次 Release 提供。PyMuPDF／MuPDF 部分适用 AGPL-3.0，详见[运行时许可与构建](docs/RUNTIME_BUILD.md)。
 
 模型不存入源码仓库，也不打进默认安装包。模型清单、固定版本、大小与 SHA-256 在 [HY-MT 清单](src-tauri/src/hymt_catalog.json)；模型有独立许可证，下载使用前请阅读官方条款。
 

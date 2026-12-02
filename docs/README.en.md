@@ -20,7 +20,7 @@ Only Windows x64 has been validated. Extract the portable ZIP into a writable fo
 
 The **Core archive** contains the desktop app. Online/API text translation does not require the separate Python runtime. RapidOCR and document processing require the matching runtime in `runtime/` beside the executable. Core is not a complete offline bundle.
 
-The optional **Standard archive** includes the OCR/document runtime, but its public distribution still requires completion of the PyMuPDF/MuPDF license and corresponding-source materials. Do not upload a `Standard-DRAFT` archive as a reviewed release.
+The **Standard archive** includes RapidOCR and PDF/DOCX processing and is recommended for most users. Large translation weights are downloaded separately. Original notices and model provenance are included; matching runtime sources and build instructions accompany the same [GitHub Release](https://github.com/qia7767/PaperBridge/releases). PyMuPDF/MuPDF portions use AGPL-3.0. See [runtime licensing and build instructions](RUNTIME_BUILD.md).
 
 Large model weights are separate downloads. In Settings → Model management, install the desired model and backend, then choose a device in Translation & OCR and load the model explicitly. Browsing model or device lists does not load a model. GPU loading requires a matching backend and sufficient free VRAM.
 

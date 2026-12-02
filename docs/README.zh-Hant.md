@@ -20,7 +20,7 @@
 
 **Core 包**包含桌面程式，可使用線上／API 文字翻譯；RapidOCR 與文件處理須另備配套執行環境，放在程式旁的 `runtime/` 資料夾。Core 並非完整離線套件。
 
-**標準便攜版**包含 OCR／文件執行環境，但公開散布前，仍須補齊 PyMuPDF／MuPDF 授權及對應原始碼材料。請勿將 `Standard-DRAFT` 當作已審核的正式附件。
+**Standard 標準便攜版**包含 RapidOCR 與 PDF／DOCX 文件處理，適合大多數使用者。大型翻譯模型另行下載。套件附原始授權與模型來源；對應原始碼和構建說明隨同一次 [GitHub Release](https://github.com/qia7767/PaperBridge/releases) 提供。PyMuPDF／MuPDF 部分適用 AGPL-3.0，詳見[執行環境授權與構建](RUNTIME_BUILD.md)。
 
 大型模型採分開下載。在「設定 → 模型管理」安裝模型與推論引擎，再到「翻譯與 OCR」選擇裝置並手動載入。瀏覽模型或裝置選單不會自動載入模型。使用 GPU 須有相應後端及足夠的可用顯示記憶體。
 

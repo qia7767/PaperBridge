@@ -10,11 +10,26 @@ from pathlib import Path
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--toc', type=Path, required=True)
+    p.add_argument('--analysis', type=Path, help='Include extension modules and collected data from Analysis-00.toc')
+    p.add_argument('--supplemental-notices', type=Path)
     p.add_argument('--out', type=Path, required=True)
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=False)
     modules = {row[0].split('.')[0] for row in ast.literal_eval(a.toc.read_text(encoding='utf8'))[1]
                if 'site-packages' in str(row[1])}
+    if a.analysis:
+        analysis = ast.literal_eval(a.analysis.read_text(encoding='utf8'))
+        for section in analysis:
+            if not isinstance(section, list):
+                continue
+            for row in section:
+                if not isinstance(row, tuple) or len(row) != 3 or 'site-packages' not in str(row[1]):
+                    continue
+                rel = str(row[1]).replace('\\', '/').split('/site-packages/', 1)[1]
+                top = rel.split('/')[0]
+                if '.dist-info' in top or top.endswith('.libs'):
+                    continue
+                modules.add(top.removesuffix('.py'))
     owners = metadata.packages_distributions()
     packages = sorted({d for name in modules for d in owners.get(name, [])})
     unresolved = sorted(name for name in modules if not owners.get(name))
@@ -34,6 +49,15 @@ def main():
         rows.append({'name': name, 'version': d.version,
                      'license': d.metadata.get('License-Expression') or d.metadata.get('License'),
                      'project_urls': d.metadata.get_all('Project-URL') or [], 'notices': notices})
+        extra = a.supplemental_notices / name if a.supplemental_notices else None
+        if extra and extra.is_dir():
+            for src in sorted(extra.rglob('*')):
+                if src.is_file():
+                    dest = a.out / name / src.relative_to(extra)
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(src, dest)
+                    if src.name != 'PROVENANCE.json':
+                        notices.append(dest.relative_to(a.out).as_posix())
     report = {'packages': rows, 'unresolved_modules': unresolved,
               'missing_notice_files': [r['name'] for r in rows if not r['notices']],
               'review_required': True,

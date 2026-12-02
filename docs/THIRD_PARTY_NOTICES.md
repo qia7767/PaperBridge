@@ -35,8 +35,10 @@ separate option, not an entitlement granted by PaperBridge.
 `scripts/runtime_inventory.py` reads a PyInstaller build's module list and the
 build environment's package metadata, copies available license files, and reports
 unresolved modules / notices. Its result is an inventory for review, not a legal
-clearance. The standard runtime is a draft until that review and source provision
-are complete. The Core archive avoids redistributing these Python components.
+clearance. The Standard release includes the reviewed inventory, original notices, native
+library provenance and source manifest. Its corresponding source archives are
+provided in the same Release; see [runtime build instructions](RUNTIME_BUILD.md).
+The Core archive avoids redistributing these Python components.
 
 ## Model packaging
 

@@ -1,0 +1,9 @@
+{
+  "excluded_optional_binaries": [
+    "ctranslate2/cudnn*.dll",
+    "ctranslate2/cublas*.dll",
+    "ctranslate2/cudart*.dll",
+    "cv2/opencv_videoio_ffmpeg*.dll"
+  ],
+  "reason": "Argos uses CPU inference and OCR reads still images. CUDA/cuDNN and the optional OpenCV FFmpeg video plugin are not used. HY-MT GPU backends are separate optional downloads."
+}

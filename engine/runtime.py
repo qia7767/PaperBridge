@@ -46,6 +46,13 @@ def argos():
  for name in ('MiniSBDSentencizer','StanzaSentencizer','SpacySentencizerSmall'):setattr(translate,name,Splitter)
  sys.modules.pop('torch',None);_argos=(package,translate);return _argos
 
+def available_argos(package):
+ # Upstream recursively downloads when this file is absent. Catalog browsing
+ # must remain offline; explicit refresh/install uses our bounded downloader.
+ from argostranslate import settings
+ if not Path(settings.local_package_index).is_file():return []
+ return package.get_available_packages()
+
 def ocr(path,engine='RapidOCR',language='en',allow_download=False,executable=None):
  global _rapid
  from PIL import Image
@@ -188,14 +195,14 @@ def run(r):
   if action=='argos_translate':return {'text':tr.translate(r['text'],r['source'],r['target'])}
   if action=='argos_catalog':
    if r.get('refresh'):refresh_argos_index(pkg)
-   installed={(p.from_code,p.to_code):p for p in pkg.get_installed_packages()};available={(p.from_code,p.to_code):p for p in pkg.get_available_packages()};rows=[]
+   installed={(p.from_code,p.to_code):p for p in pkg.get_installed_packages()};available={(p.from_code,p.to_code):p for p in available_argos(pkg)};rows=[]
    for pair in sorted(set(installed)|set(available)):
     p=available.get(pair) or installed[pair];rows.append({'source_code':pair[0],'target_code':pair[1],'installed':pair in installed,'available':pair in available,'version':str(p.package_version)})
    return {'packages':rows}
   pair=tuple(r['pair'])
   if action=='argos_install':
-   matches=[p for p in pkg.get_available_packages() if (p.from_code,p.to_code)==pair]
-   if not matches:refresh_argos_index(pkg);matches=[p for p in pkg.get_available_packages() if (p.from_code,p.to_code)==pair]
+   matches=[p for p in available_argos(pkg) if (p.from_code,p.to_code)==pair]
+   if not matches:refresh_argos_index(pkg);matches=[p for p in available_argos(pkg) if (p.from_code,p.to_code)==pair]
    if not matches:raise RuntimeError('未找到所选方向的模型')
    install_argos(pkg,matches[0],pair)
   elif action=='argos_remove':

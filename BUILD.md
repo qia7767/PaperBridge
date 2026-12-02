@@ -12,7 +12,7 @@ environment; large translation weights are not needed to build the application.
 
 ```powershell
 python -m venv engine/.venv
-engine/.venv/Scripts/python.exe -m pip install -r engine/requirements.txt
+engine/.venv/Scripts/python.exe -m pip install --no-deps -r engine/runtime-lock.txt
 engine/.venv/Scripts/python.exe -m PyInstaller --noconfirm engine/PaperBridge-runtime.spec --distpath engine/dist --workpath engine/build
 python scripts/build_locales.py
 python scripts/build_toolbar_defaults.py
@@ -61,3 +61,7 @@ system; only the Windows package has been tested here.
 Popup toolbar defaults are shared by Rust and JavaScript. Edit `web/toolbar-defaults.json`, then run `python scripts/build_toolbar_defaults.py` before building.
 
 Detached settings windows share the main settings markup and event handlers. After changing `web/index.html` or `web/settings-page-fields.json`, run `python scripts/build_settings_windows.py` before building. Each detached window saves only its own page fields.
+
+The public runtime uses the exact pinned environment in `engine/runtime-lock.txt`.
+See [RUNTIME_BUILD.md](docs/RUNTIME_BUILD.md) for native-library build settings,
+source archives, redistribution notices, and the headless runtime smoke check.

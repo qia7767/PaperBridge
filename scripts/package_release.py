@@ -18,7 +18,7 @@ EXTENSIONS = {
     'web': {'.js', '.json', '.html', '.css', '.svg', '.png', '.ico'},
     'locales': {'.tsv', '.md'}, 'docs': {'.md'}, 'scripts': {'.py', '.ps1'},
     'tests': {'.js', '.cjs', '.py', '.md'},
-    'engine': {'.py', '.txt', '.spec'},
+    'engine': {'.py', '.txt', '.spec', '.md', '.json'},
     'src-tauri': {'.rs', '.toml', '.lock', '.json', '.png', '.ico'},
 }
 SECRET = re.compile(rb'(?:sk-(?:proj-)?[A-Za-z0-9_-]{24,}|hf_[A-Za-z0-9]{30,}|AKIA[A-Z0-9]{16}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)')
@@ -110,6 +110,7 @@ def main():
     parser.add_argument('--native-notices', type=Path)
     parser.add_argument('--runtime', type=Path)
     parser.add_argument('--runtime-notices', type=Path)
+    parser.add_argument('--runtime-sources', type=Path)
     parser.add_argument('--candidate', action='store_true', help='Prepare a Core release candidate with notices and exact dependency sources')
     parser.add_argument('--dependency-sources', type=Path)
     parser.add_argument('--out', required=True, type=Path)
@@ -130,6 +131,13 @@ def main():
             parser.error('Complete the native dependency notices before preparing a candidate')
         if not args.dependency_sources.is_file() or not zipfile.is_zipfile(args.dependency_sources):
             parser.error('A dependency source ZIP is required')
+        if args.runtime:
+            if not args.runtime_notices or not args.runtime_sources or not zipfile.is_zipfile(args.runtime_sources):
+                parser.error('A Standard candidate requires runtime notices and corresponding source ZIP')
+            report = json.loads((args.runtime_notices / 'inventory.json').read_text(encoding='utf8'))
+            review = json.loads((args.runtime_notices / 'release-review.json').read_text(encoding='utf8'))
+            if report.get('missing_notice_files') or report.get('unresolved_modules') or not report.get('packages') or not review.get('redistribution_ready'):
+                parser.error('Complete the runtime inventory and source/provenance review before packaging')
     if args.binary:
         verify_public_binary(args.binary)
     out.mkdir(parents=True)
@@ -150,6 +158,8 @@ def main():
     shutil.copy2(ROOT / 'docs/RELEASE_NOTES.md', out / 'RELEASE_NOTES.md')
     if args.dependency_sources:
         shutil.copy2(args.dependency_sources, out / args.dependency_sources.name)
+    if args.runtime_sources:
+        shutil.copy2(args.runtime_sources, out / args.runtime_sources.name)
     if args.binary:
         core = out / 'PaperBridge-Core'
         core.mkdir()
@@ -194,10 +204,18 @@ def main():
             # Optional embedded EasyOCR interpreter imports these modules beside the EXE.
             for name in ['runtime.py', 'downloads.py', 'install_progress.py', 'task_control.py', 'parallel_download.py']:
                 shutil.copy2(ROOT / 'engine' / name, standard / 'runtime' / name)
+            shutil.copy2(ROOT / 'engine/LICENSE-AGPL-3.0.txt', standard / 'licenses/AGPL-3.0.txt')
+            shutil.copy2(ROOT / 'engine/NOTICE.md', standard / 'licenses/RUNTIME-NOTICE.md')
             (standard / 'PACKAGE.txt').write_text(
-                'STANDARD REVIEW BUILD: OCR/document runtime included; no large translation weights.\n'
-                'Review all dependency notices and corresponding-source provision before upload.\n', encoding='utf8')
-            archive(standard, out / f'PaperBridge-{args.version}-windows-x64-Standard-DRAFT.zip')
+                ('STANDARD RELEASE CANDIDATE' if args.candidate else 'STANDARD REVIEW BUILD') + ': RapidOCR and PDF/DOCX runtime included; no large translation weights.\n'
+                'Individual component licenses apply. PyMuPDF/MuPDF portions use AGPL-3.0.\n'
+                'Matching source archives are provided in the same Release; see SOURCES.txt.\n'
+                'Windows x64 and WebView2 required. This archive is not digitally signed.\n', encoding='utf8')
+            with (standard / 'SOURCES.txt').open('a', encoding='utf8') as stream:
+                stream.write(f'Runtime corresponding sources: {args.runtime_sources.name if args.runtime_sources else "not yet supplied"}\n'
+                             'See docs/RUNTIME_BUILD.md and licenses/runtime/source-manifest.json.\n'
+                             'Original licenses and native/model provenance: licenses/runtime/.\n')
+            archive(standard, out / f'PaperBridge-{args.version}-windows-x64-Standard{"" if args.candidate else "-DRAFT"}.zip')
     checks = [f'{sha(p)}  {p.name}' for p in sorted(out.iterdir()) if p.is_file()]
     (out / 'SHA256SUMS.txt').write_text('\n'.join(checks) + '\n', encoding='utf8')
     print(json.dumps({'output': str(out), 'source_files': len(files), 'private_data_copied': False,

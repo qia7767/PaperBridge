@@ -14,9 +14,11 @@
 - 刷新只清空当前窗口的近期上下文，普通翻译继续沿用；各类位置与按键状态以最后关闭窗口为准。
 - 模型加载与下载在后台执行；查看模型或设备列表不会自动加载模型。下载可暂停与续传。
 
-**下载：**Core 包不含 Python OCR／文档运行时，也不含翻译模型。模型与后端按需从官方固定版本下载，并遵守原许可证。标准运行时的 PyMuPDF／MuPDF 对应源码与许可材料尚需单独完善，因此不将 `Standard-DRAFT` 列为本次公开附件。
+**下载：**通常选择 **Standard**，包含 RapidOCR 和 PDF／DOCX 文档运行时；**Core** 仅含桌面程序，适合在线／API 翻译或自备配套运行时。两者均不含大型翻译模型，模型与后端按需从官方固定版本下载。原始许可、OCR 模型来源、应用源码及运行时对应源码与构建说明同批提供。PyMuPDF／MuPDF 部分适用 AGPL-3.0。
 
-**验证：**原生测试与无头界面回归通过。未在本轮操作桌面、重启用户程序或实际加载模型；GPU、游戏覆盖、屏幕取色、多显示器及干净系统仍需实机验收。此候选版未数字签名。
+**验证：**原生测试与无头界面回归通过。未在本轮操作桌面、重启用户程序或加载大型翻译模型；GPU、游戏覆盖、屏幕取色、多显示器及干净系统仍需实机验收。此候选版未数字签名。
+
+- 发布前修复 Argos 缺少本地目录时离线反复请求的问题；普通浏览不再隐式联网。新增干净运行时的 PDF／DOCX 与图片 OCR 回归测试。
 
 ## English
 
@@ -26,7 +28,7 @@ Four interface languages, termbases, translation memory, bounded per-popup conte
 
 This update polishes English, Traditional Chinese and Japanese labels, fixes the missing pause/region icons after toolbar reordering, and gives remembered live-popup positions priority over placement beside the capture region. All entry points restore the popup type’s opening options. Opening from Settings skips selection and uses the last closed region.
 
-The **Core ZIP excludes the Python OCR/document runtime and model weights**. Exact application and dependency sources and SHA-256 checksums are supplied separately. A Standard runtime package is pending its PyMuPDF/MuPDF license and corresponding-source materials. Native tests and headless UI checks pass; hardware workflows still require manual acceptance. Unsigned release candidate.
+The **Core ZIP excludes the Python OCR/document runtime and model weights**. Exact application and dependency sources and SHA-256 checksums are supplied separately. The **Standard ZIP** includes RapidOCR and PDF/DOCX processing; its original notices, model provenance and matching runtime sources/build materials accompany this release. PyMuPDF/MuPDF portions use AGPL-3.0. Large translation weights are separate downloads. Native tests and headless UI checks pass; hardware workflows still require manual acceptance. Unsigned release candidate.
 
 ## 繁體中文
 
@@ -36,7 +38,7 @@ The **Core ZIP excludes the Python OCR/document runtime and model weights**. Exa
 
 本輪修整三語文案，修復工具列重排後暫停及辨識區域圖示消失，並讓已記住的即時翻譯視窗位置優先於選區旁自動定位。所有入口統一還原此類小視窗的開啟選項；從設定頁直接開啟時，略過框選並使用最後關閉的區域。
 
-**Core 包不含 Python OCR／文件執行環境與模型權重。**原始碼、精確依賴來源與 SHA-256 校驗檔另附。標準執行環境仍待補齊 PyMuPDF／MuPDF 授權及對應原始碼材料。原生與無頭介面測試通過，硬體功能仍待實機驗收；此候選版尚未數位簽章。
+**Core 包不含 Python OCR／文件執行環境與模型權重。**原始碼、精確依賴來源與 SHA-256 校驗檔另附。**Standard 包**包含 RapidOCR 與 PDF／DOCX 執行環境；原始授權、模型來源及對應原始碼和構建材料隨版本提供。PyMuPDF／MuPDF 部分適用 AGPL-3.0，大型翻譯模型另行下載。原生與無頭介面測試通過，硬體功能仍待實機驗收；此候選版尚未數位簽章。
 
 ## 日本語
 
@@ -46,4 +48,4 @@ The **Core ZIP excludes the Python OCR/document runtime and model weights**. Exa
 
 英語・繁体字中国語・日本語の表現を調整し、ツールバーの並べ替え後に一時停止・認識範囲のアイコンが消える問題を修正しました。リアルタイム翻訳では保存済みの位置を自動配置より優先します。すべての起動方法で保存した設定を復元します。設定画面から開くと範囲選択を省略し、最後に閉じた範囲を使用します。
 
-**Core 版には Python の OCR・文書処理用ランタイムとモデルの重みは含まれません。**アプリと依存関係の正確なソースおよび SHA-256 を別途提供します。Standard ランタイムは PyMuPDF／MuPDF のライセンスと対応ソースの整備が必要です。ネイティブテストとヘッドレス UI 検証は通過していますが、実機での最終確認は別途必要です。デジタル署名はありません。
+**Core 版には Python の OCR・文書処理用ランタイムとモデルの重みは含まれません。**アプリと依存関係の正確なソースおよび SHA-256 を別途提供します。**Standard 版**には RapidOCR と PDF・DOCX ランタイムを同梱し、元のライセンス、モデルの出典、対応ソースとビルド手順を併せて提供します。PyMuPDF／MuPDF 部分には AGPL-3.0 が適用され、大容量の翻訳モデルは別途ダウンロードします。ネイティブテストとヘッドレス UI 検証は通過していますが、実機での最終確認は別途必要です。デジタル署名はありません。
