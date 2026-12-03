@@ -40,7 +40,7 @@
    const info=inventory[engine+'_info']||{},models=info.models||(engine==='hymt'?[{id:'1.8b-q4_k_m',name:'HY-MT1.5-1.8B · Q4_K_M',installed:inventory.hymt_model}]:[]);
    return [{id:'cpu_runtime',kind:'engine',label:'CPU 推理引擎',code:'llama.cpp · CPU',installed:info.cpu_installed??inventory.hymt_runtime,installAction:engine+'_cpu_install'},
     {id:'gpu_runtime',kind:'engine',label:'GPU 推理引擎',code:'llama.cpp · Vulkan',installed:info.gpu_installed||false,installAction:engine+'_gpu_install'},
-    ...models.map(m=>({id:m.id,label:m.name,code:'GGUF · '+(m.size?(m.size/1073741824).toFixed(2)+' GiB':'Q4_K_M'),installed:m.installed,available:m.available,incompatible:m.available===false,title:m.available===false?'当前推理引擎暂不支持此模型架构，请等待后续引擎适配':(m.license||''),installAction:engine+'_model_install'})),
+    ...models.map(m=>({id:m.id,label:m.name,code:'GGUF · '+(m.size?(m.size/1073741824).toFixed(2)+' GiB':'Q4_K_M'),installed:m.installed,available:m.available,incompatible:m.available===false,title:m.available===false?'当前推理引擎暂不支持此模型架构，请等待后续引擎适配':'',installAction:engine+'_model_install'})),
     ...(engine==='hymt3'?['1.8B','7B','30B-A3B']:[]).map(size=>({id:'unsupported-mt3-'+size+'-FP8',label:'Hy-MT3-'+size+'-FP8',code:'Transformers · Safetensors',installed:false,available:false,incompatible:true,title:'此格式需要其他运行后端，当前仅支持 GGUF；不会下载无法使用的模型'})),
     ...(engine==='hymt'?['1.8B','7B']:[]).flatMap(size=>['FP8','GPTQ-Int4'].map(quant=>({id:'unsupported-'+size+'-'+quant,label:'HY-MT1.5-'+size+'-'+quant,code:'Transformers · Safetensors',installed:false,available:false,incompatible:true,title:'此格式需要其他运行后端，当前仅支持 GGUF；不会下载无法使用的模型'})))];
   }
