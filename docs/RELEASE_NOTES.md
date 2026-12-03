@@ -10,7 +10,6 @@
 - **小窗样式：**独立沉浸模式、滚动条与系统阴影开关；文字缩放 10%–200%；焦点位于小窗时可用 Ctrl+滚轮调整。工具栏按宽度逐个换行，预览宽度仅影响设置预览。
 - **保存更明确：**修改已命名样式时，可选择仅更新预设、更新预设并应用、仅应用当前样式；补充说明并统一悬浮提示外观。
 - **启动方式：**Windows 自启动改用当前用户 Startup 文件夹的快捷方式。取消勾选并保存即删除；只清理能确认属于本程序的旧版 Run 项。
-- **诊断：**最近 16 次选框操作的帧间隔与响应时长写入本地 `data/interaction-timing.json`，用于继续定位卡顿。
 
 **下载建议：**通常选择 **Standard**，包含 RapidOCR 和 PDF／DOCX 运行时；**Core** 仅含桌面程序，适合在线／API 翻译或已有运行时的用户。两者均不含大型翻译模型。解压到可写目录，运行 `PaperBridge.exe`；升级前退出托盘中的旧程序，并保留原来的 `data/`、`runtime/` 和模型目录。
 
@@ -27,7 +26,6 @@ This candidate improves screen-region selection and popup reading, and adds inde
 - Separate HY-MT1.5 / HY-MT3 profiles, devices, resident states and installation folders. Official 1.8B / 7B HY-MT3 GGUF entries are available; unsupported 30B-A3B and FP8 entries are disabled. Browsing or saving settings never loads a model automatically.
 - Per-popup immersive, scrollbar and native-shadow settings; 10%–200% text zoom and focused Ctrl+wheel. Toolbar tools wrap progressively; preview width affects only Settings.
 - Explicit named-style save choices, consistent themed tooltips and per-user Startup shortcuts instead of new Windows Run entries.
-- The latest 16 interaction timing summaries are stored locally in `data/interaction-timing.json` for troubleshooting.
 
 Choose **Standard** for RapidOCR and PDF/DOCX processing, or **Core** for the desktop app alone. Neither ZIP includes large translation weights. Extract into a writable folder and run `PaperBridge.exe`. Exit the old tray process before upgrading; preserve your data, runtime and model folders.
 
@@ -42,7 +40,6 @@ Choose **Standard** for RapidOCR and PDF/DOCX processing, or **Core** for the de
 - HY-MT1.5／HY-MT3 的設定、裝置、載入狀態與安裝路徑獨立。新增官方 1.8B／7B GGUF 安裝項目；30B-A3B 與 FP8 暫不相容，已停用。瀏覽或儲存設定不會自動載入。
 - 各類小視窗可獨立設定沉浸模式、捲軸與視窗陰影；文字縮放 10%–200%，小視窗取得焦點後支援 Ctrl+滾輪。預覽寬度只影響設定預覽。
 - 具名樣式提供明確的更新／套用選項，統一懸浮提示；Windows 自動啟動改用目前使用者 Startup 資料夾的捷徑。
-- 最近 16 次選框操作的時序摘要儲存在本機 `data/interaction-timing.json`。
 
 通常選擇 **Standard**（RapidOCR、PDF／DOCX 執行環境），只需要桌面程式可選 **Core**。兩者均不含大型翻譯權重。解壓縮至可寫入資料夾後執行 `PaperBridge.exe`；升級前從系統匣退出舊程式，保留資料、執行環境和模型目錄。
 
@@ -57,7 +54,6 @@ Choose **Standard** for RapidOCR and PDF/DOCX processing, or **Core** for the de
 - HY-MT1.5 と HY-MT3 の設定、デバイス、読み込み状態、保存先を分離。公式 1.8B / 7B GGUF のインストール項目を追加しました。未対応の 30B-A3B・FP8 は無効です。閲覧や設定保存で自動的にモデルを読み込むことはありません。
 - 小窓ごとの集中モード、スクロールバー、ウィンドウの影、10%–200% の文字サイズ、フォーカス中の Ctrl+ホイールに対応。プレビュー幅は設定画面だけに適用します。
 - 名前付きスタイルの更新・適用操作とツールチップを改善。Windows の自動起動は、現在のユーザーの Startup フォルダーに置くショートカットを使用します。
-- 直近 16 回の操作時間の概要は、ローカルの `data/interaction-timing.json` に保存します。
 
 通常は RapidOCR と PDF・DOCX ランタイム付きの **Standard** を選びます。**Core** はデスクトップアプリのみです。どちらにも大容量の翻訳モデルは含まれません。書き込み可能なフォルダーに展開し、`PaperBridge.exe` を実行してください。更新前にシステムトレイから旧版を終了し、データ、ランタイム、モデルのフォルダーを保持してください。
 

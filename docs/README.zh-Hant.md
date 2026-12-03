@@ -1,7 +1,7 @@
 <p align="center"><img src="images/logo.png" width="104" height="104" alt="PaperBridge Logo"></p>
 <h1 align="center">研譯 · 讓研究跨越語言</h1>
 <p align="center"><strong>Research beyond language barriers.</strong><br>為閱讀、截圖與專業術語設計的桌面翻譯工具。</p>
-<p align="center">主要本機翻譯模型基於 <strong>HY-MT1.5</strong>。<br>官方 1.8B／7B GGUF 模型依需求另行下載。</p>
+<p align="center">主要本機翻譯模型基於 <strong>HY-MT</strong>。<br>官方 1.8B／7B GGUF 模型依需求另行下載。</p>
 <p align="center"><a href="../README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="README.zh-Hant.md"><strong>繁體中文</strong></a> · <a href="README.ja.md">日本語</a></p>
 <p align="center"><a href="https://github.com/qia7767/PaperBridge/releases"><strong>Download · 下载 · 下載 · ダウンロード</strong></a> · <a href="RELEASE_NOTES.md">Release notes</a> · <a href="https://github.com/qia7767/PaperBridge/issues">Feedback</a></p>
 

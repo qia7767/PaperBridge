@@ -1,7 +1,7 @@
 <p align="center"><img src="images/logo.png" width="104" height="104" alt="PaperBridge Logo"></p>
 <h1 align="center">PaperBridge · Research beyond language barriers</h1>
 <p align="center"><strong>让研究跨越语言。</strong><br>A desktop translation workspace for reading, screen capture and specialist terminology.</p>
-<p align="center">Local translation powered primarily by <strong>HY-MT1.5</strong>.<br>Official 1.8B / 7B GGUF models are downloaded separately.</p>
+<p align="center">Local translation powered primarily by <strong>HY-MT</strong>.<br>Official 1.8B / 7B GGUF models are downloaded separately.</p>
 <p align="center"><a href="../README.md">简体中文</a> · <a href="README.en.md"><strong>English</strong></a> · <a href="README.zh-Hant.md">繁體中文</a> · <a href="README.ja.md">日本語</a></p>
 <p align="center"><a href="https://github.com/qia7767/PaperBridge/releases"><strong>Download · 下载 · 下載 · ダウンロード</strong></a> · <a href="RELEASE_NOTES.md">Release notes</a> · <a href="https://github.com/qia7767/PaperBridge/issues">Feedback</a></p>
 
