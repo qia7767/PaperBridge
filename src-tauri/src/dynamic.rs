@@ -518,12 +518,8 @@ fn monitor(app: tauri::AppHandle, s: Arc<Session>, mut first_frame: Option<crate
                     )
                 },
                 |text, translated| {
-                    crate::result_windows::update_at(
-                        &s.label,
-                        None,
-                        json!({"source":text,"translated":translated,"error":null}),
-                    )
-                    .map(|_| ())
+                    crate::result_windows::update_at(&s.label, None, cycle_patch(text, translated))
+                        .map(|_| ())
                 },
             )?;
             phase(
@@ -540,7 +536,11 @@ fn monitor(app: tauri::AppHandle, s: Arc<Session>, mut first_frame: Option<crate
         if let Err(error) = result {
             error_backoff = (error_backoff + 1).min(4);
             if current(&s, ticket) {
-                let _ = crate::result_windows::update_at(&s.label, None, json!({"error":error}));
+                let _ = crate::result_windows::update_at(
+                    &s.label,
+                    None,
+                    json!({"error":error,"pending":false}),
+                );
                 phase(
                     &app,
                     &s,
@@ -826,6 +826,16 @@ pub fn position_result(w: &tauri::WebviewWindow) {
     ));
 }
 
+// None marks an intermediate OCR result: omit the translation so the current
+// readable result stays on screen until the replacement is complete.
+fn cycle_patch(source: &str, translated: Option<&str>) -> Value {
+    let mut value =
+        json!({"source":source,"pending":translated.is_none(),"ocr_pending":false,"error":null});
+    if let Some(translated) = translated {
+        value["translated"] = json!(translated);
+    }
+    value
+}
 fn cycle(
     s: &Session,
     ticket: u64,
@@ -835,7 +845,7 @@ fn cycle(
     force: bool,
     ocr: impl FnOnce() -> Result<String, String>,
     translate: impl FnOnce(&str) -> Result<String, String>,
-    mut publish: impl FnMut(&str, &str) -> Result<(), String>,
+    mut publish: impl FnMut(&str, Option<&str>) -> Result<(), String>,
 ) -> Result<&'static str, String> {
     if !current(s, ticket) {
         return Ok("任务已更新");
@@ -849,7 +859,7 @@ fn cycle(
     }
     let normalized = text.split_whitespace().collect::<Vec<_>>().join(" ");
     if text.is_empty() {
-        publish("", "")?;
+        publish("", Some(""))?;
         *last_hash = Some(hash);
         last_text.clear();
         return Ok("未识别到文字");
@@ -858,18 +868,28 @@ fn cycle(
         *last_hash = Some(hash);
         return Ok("文字未变化");
     }
-    publish(&text, "")?;
+    publish(&text, None)?;
     let translated = translate(&text)?;
     if !current(s, ticket) {
         return Ok("任务已更新");
     }
-    publish(&text, &translated)?;
+    publish(&text, Some(&translated))?;
     *last_hash = Some(hash);
     *last_text = normalized;
     Ok("等待下一次检测")
 }
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn pending_cycle_does_not_clear_the_previous_translation() {
+        let pending = super::cycle_patch("new source", None);
+        assert_eq!(pending["pending"], true);
+        assert!(pending.get("translated").is_none());
+        let complete = super::cycle_patch("new source", Some("new translation"));
+        assert_eq!(complete["pending"], false);
+        assert_eq!(complete["translated"], "new translation");
+        assert_eq!(super::cycle_patch("", Some(""))["translated"], "");
+    }
     #[test]
     fn multiple_regions_route_by_window_and_global_scope_uses_last_interaction() {
         use super::*;
@@ -935,13 +955,14 @@ mod tests {
                 Ok("译文".into())
             },
             |a, b| {
-                published.push((a.to_string(), b.to_string()));
+                published.push((a.to_string(), b.map(str::to_owned)));
                 Ok(())
             },
         )
         .unwrap();
         assert!(translated.get());
-        assert_eq!(published.last().unwrap().1, "译文");
+        assert_eq!(published.first().unwrap().1, None);
+        assert_eq!(published.last().unwrap().1.as_deref(), Some("译文"));
         assert!(s.paused.load(Ordering::Acquire));
         s.manual_active.store(false, Ordering::Release);
         assert!(!current(&s, 0));
@@ -998,7 +1019,7 @@ mod tests {
             || Ok("one\ntwo".into()),
             |_| Ok("译文".into()),
             |a, b| {
-                output.push((a.to_owned(), b.to_owned()));
+                output.push((a.to_owned(), b.map(str::to_owned)));
                 Ok(())
             },
         )
@@ -1054,12 +1075,12 @@ mod tests {
                 Ok("late".into())
             },
             |a, b| {
-                output.push((a.to_owned(), b.to_owned()));
+                output.push((a.to_owned(), b.map(str::to_owned)));
                 Ok(())
             },
         )
         .unwrap();
-        assert_eq!(output, vec![("source".into(), String::new())]);
+        assert_eq!(output, vec![("source".into(), None)]);
         assert_eq!(hash, None);
         s.paused.store(true, Ordering::Release);
         assert!(!current(&s, 1));
@@ -1074,7 +1095,7 @@ mod tests {
             || Ok(String::new()),
             |_| panic!(),
             |a, b| {
-                assert!(a.is_empty() && b.is_empty());
+                assert!(a.is_empty() && b == Some(""));
                 Ok(())
             },
         )

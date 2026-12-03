@@ -54,7 +54,7 @@
  }
  function mount(source,target,sourceLanguage,targetLanguage){
   if(!source||!target)return;
-  const editors=[source,target],panes=[],tooltip='点击句子，同时高亮两侧对应的句子；合句或拆句会按句组显示';
+  const editors=[source,target],panes=[];
   let pairs=[],texts=['',''],key='',active=null,dirty=false,enabled=true,settingsVersion=0;
   const value=el=>el instanceof HTMLTextAreaElement?el.value:el.classList.contains('empty')?'':el.textContent;
   function measure(pane){
@@ -96,7 +96,7 @@
   }
   editors.forEach((editor,index)=>{
    const shell=document.createElement('div');shell.className='sentence-editor-shell';editor.before(shell);shell.append(editor);
-   const mirror=document.createElement('div'),content=document.createElement('div');mirror.className='sentence-mirror';mirror.setAttribute('aria-hidden','true');content.className='sentence-mirror-content';mirror.append(content);shell.prepend(mirror);editor.classList.add('sentence-editor');editor.title=tooltip;
+   const mirror=document.createElement('div'),content=document.createElement('div');mirror.className='sentence-mirror';mirror.setAttribute('aria-hidden','true');content.className='sentence-mirror-content';mirror.append(content);shell.prepend(mirror);editor.classList.add('sentence-editor');
    const pane={editor,mirror,content};panes.push(pane);
    if(editor instanceof HTMLTextAreaElement){
     const descriptor=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value');
@@ -115,7 +115,6 @@
    if(typeof config?.sentence_highlight_enabled==='boolean')enabled=config.sentence_highlight_enabled;
    const color=config?.sentence_highlight_color;
    if(/^#[\da-f]{6}$/i.test(color||''))document.documentElement.style.setProperty('--sentence-highlight-rgb',[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)).join(','));
-   for(const editor of editors)editor.title=enabled?tooltip:'';
    if(!enabled)clear();
   }
   new MutationObserver(()=>panes.forEach(measure)).observe(document.documentElement,{attributes:true,attributeFilter:['style','data-theme']});

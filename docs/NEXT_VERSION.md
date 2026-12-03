@@ -1,5 +1,16 @@
 # Local next-version preview
 
+Capture selection now batches high-rate pointer updates into animation frames,
+uses transforms for movement and four flat outside shades instead of a large
+spread shadow. Resize/move/release coordinates and interrupted gestures are
+covered by headless regression checks, including physical-pixel conversion.
+
+Reading popups keep the previous translation while its replacement is pending;
+empty editors continue to show OCR/translation progress placeholders. The sentence
+alignment instruction tooltip is removed. Windows popup context menus retain
+native undo/redo, cut/copy, paste/plain-text paste and select-all commands, with
+browser/OS tools omitted. These changes remain local and are not published.
+
 This work stays on `local/hymt3`; it is not part of GitHub v0.1.0-rc.1.
 
 ## Included

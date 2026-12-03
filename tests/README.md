@@ -36,3 +36,14 @@ language flags, normal versus forced translation and the optional OCR selector.
 `npm run test:style-save` verifies the three style-save decisions, custom edits without confirmation, cancellation, save failure recovery, detached settings scope, four-language descriptions and themed tooltips inside modal dialogs. Popup regression checks also cover focus-only Ctrl+wheel text zoom.
 
 Windows native startup tests create/read/remove actual Shell Links in isolated temporary folders only. They verify ownership, idempotence, moved targets and rollback, while migration command matching is tested without registry writes. They never enable autostart in the real Startup folder.
+
+`npm run test:capture` verifies capture drawing/moving, all eight resize handles,
+final pointer-release coordinates, DPI mapping, cancel/reset races, flat outside
+shades, instant/adjust confirmation and four-language action-toolbar bounds. A
+600-event pointer burst checks that layout and DOM writes stay bounded per frame.
+This is a headless browser check; native desktop compositor latency is not measured.
+
+`npm run test:reading` covers removal of the editor instruction bubble and keeping
+readable text/selection while OCR or translation is pending, including errors,
+four interface languages and all three popup types. Native edit-menu filtering
+has a command-policy unit test; actual WebView2 menu interaction is not automated.

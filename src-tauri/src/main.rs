@@ -12,6 +12,8 @@ mod config;
 mod diagnostic_window;
 mod documents;
 mod dynamic;
+#[cfg(windows)]
+mod edit_menu;
 mod glossary;
 mod history_window;
 mod hymt_models;

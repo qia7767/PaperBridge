@@ -609,6 +609,8 @@ fn schedule_open(app: &tauri::AppHandle, id: &str) {
                     .build();
             match result {
                 Ok(w) => {
+                    #[cfg(windows)]
+                    crate::edit_menu::install(&w);
                     let restored = crate::config::read()
                         .ok()
                         .is_some_and(|c| c["remember_result_geometry"] == true)
