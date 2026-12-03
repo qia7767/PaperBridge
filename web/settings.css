@@ -55,7 +55,7 @@ html[data-theme=dark] .toast{background:#202c40;color:#e2e8f0;border-color:#4a59
 #settings-dialog .inline-field{justify-content:flex-start;gap:16px;flex-wrap:wrap}
 #settings-dialog .inline-field input{width:110px}#settings-dialog .inline-field select{width:180px}
 #settings-dialog .text-reset{font-size:14px}#settings-reset-page{font-weight:500}
-#reset-window-positions{display:block;margin-top:12px;font-size:14px}
+#reset-window-positions{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:14px}
 #settings-dialog .data-actions{display:flex;flex-wrap:wrap;gap:8px 24px}
 .plain-action{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:0;background:transparent;color:#47658b;font:14px "Microsoft YaHei",sans-serif;padding:7px 0;cursor:pointer}
 .plain-action:hover{color:#2563eb;text-decoration:underline;text-underline-offset:4px}
