@@ -53,3 +53,9 @@ command per gesture, no pointermove IPC backlog, retry after errors and four UI
 languages. Capture/region borders use four thin SVG edge surfaces instead of a
 full-selection transparent SVG. Desktop compositor smoothness requires a real
 user trial; headless layout counts do not measure that latency.
+
+Capture and region regressions also hold the mouse stationary mid-gesture and
+resume: the frame clock must stay active without idle DOM writes, then stop on
+release/cancel. Native end events are scoped by gesture token. Diagnostic summary
+validation is covered by a native unit test; on-screen presentation remains a
+separate Windows hardware measurement.

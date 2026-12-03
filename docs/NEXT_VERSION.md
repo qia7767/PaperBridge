@@ -1,5 +1,13 @@
 # Local next-version preview
 
+Held-button stop/resume follow-up: capture and native-region renderers keep an
+animation-frame clock for the duration of the gesture, including stationary
+pauses. Idle ticks perform no DOM writes and release/cancel stops the clock.
+Windows reports native drag release with a gesture token so a late end event
+cannot stop a newer gesture. Bounded timing summaries (last 16 gestures) are
+written in the background to `data/interaction-timing.json`; they record renderer
+frame gaps and input-to-paint delays, not native display-presentation latency.
+
 Follow-up to visual drag feedback: live recognition regions now use the native OS
 move/resize loop, avoiding per-pointer IPC/geometry roundtrips. Geometry is saved
 immediately while toolbar state notifications are coalesced. Automatic OCR waits

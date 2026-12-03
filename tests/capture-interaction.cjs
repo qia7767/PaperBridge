@@ -9,6 +9,7 @@ const tick=p=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requ
 async function open(browser,config={},language='zh'){
  const p=await browser.newPage({viewport:{width:1200,height:800}});
  await prepare(p,language);await p.addInitScript(config=>{
+  window.captureFrameCount=0;const raf=requestAnimationFrame;window.requestAnimationFrame=callback=>raf(time=>{captureFrameCount++;callback(time)});
   const original=__TAURI__.core.invoke;
   __TAURI__.core.invoke=async(cmd,args)=>{
    if(cmd==='get_capture')return{width:2400,height:1600,source:'en',target:'zh',mode:'translate',confirmation:'adjust',dim:true,dim_strength:60,capture_line_style:'dashdot',capture_line_width:2,...config};
@@ -37,6 +38,16 @@ async function fresh(p){await p.locator('.selection-actions [data-act=reset]').c
   const panels=await p.locator('.capture-shade>span').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}}));
   assert.deepEqual(panels,[{x:0,y:0,width:1200,height:230},{x:0,y:430,width:1200,height:370},{x:0,y:230,width:100,height:200},{x:600,y:230,width:600,height:200}]);
   assert.equal(await p.evaluate(()=>calls.filter(c=>['submit_capture','save_settings'].includes(c.cmd)).length),0);
+  // Hold the same button, stop moving, then resume. Frames stay scheduled while
+  // stationary without repainting the rectangle, and stop after release.
+  await p.mouse.move(300,330);await p.mouse.down();await p.mouse.move(320,340);await tick(p);
+  const idle=await p.evaluate(async()=>{const start=captureFrameCount;let writes=0;const observer=new MutationObserver(records=>writes+=records.length);observer.observe(document.querySelector('#selection'),{attributes:true,subtree:true,attributeFilter:['style']});await new Promise(resolve=>setTimeout(resolve,250));observer.disconnect();return{frames:captureFrameCount-start,writes}});
+  assert.ok(idle.frames>=4,JSON.stringify(idle));assert.equal(idle.writes,0,'An idle held drag keeps only the clock running, without DOM writes');
+  await p.mouse.move(340,350);await p.mouse.up();await tick(p);
+  assert.deepEqual(await bounds(p),{x:140,y:250,width:500,height:200});
+  const timing=await p.evaluate(()=>calls.filter(c=>c.cmd==='interaction_timing').at(-1).args.sample);assert.ok(timing.frames>=4);assert.ok(timing.resume_to_paint_ms.length>=2,'Initial and resumed motion are both timed');
+  await p.waitForTimeout(80);const stopped=await p.evaluate(()=>captureFrameCount);await p.waitForTimeout(150);assert.ok(await p.evaluate(()=>captureFrameCount)-stopped<=1,'No permanent frame clock after mouse release');
+  await fresh(p);
   // Measure a high-rate pointer burst while the action toolbar is visible.
   await p.mouse.move(300,330);await p.mouse.down();await tick(p);
   const cdp=await p.context().newCDPSession(p);await cdp.send('Performance.enable');

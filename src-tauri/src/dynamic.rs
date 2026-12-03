@@ -818,13 +818,17 @@ fn schedule_region_notice(app: &tauri::AppHandle, session: Arc<Session>) {
 pub async fn dynamic_region_action(
     window: tauri::WebviewWindow,
     edge: String,
-) -> Result<(), String> {
+    gesture: Option<String>,
+) -> Result<Value, String> {
     let s = for_label(window.label())?;
     if window.label() != s.region_label {
         return Err("无效区域窗口".into());
     }
     if edge != "move" && !["n", "s", "w", "e", "nw", "ne", "sw", "se"].contains(&edge.as_str()) {
         return Err("无效边框".into());
+    }
+    if gesture.as_ref().is_some_and(|v| v.len() > 64) {
+        return Err("无效交互标记".into());
     }
     NATIVE_REGION_DRAGS
         .lock()
@@ -856,7 +860,28 @@ pub async fn dynamic_region_action(
     if result.is_err() {
         NATIVE_REGION_DRAGS.lock().unwrap().remove(&s.region_label);
     }
-    result
+    result?;
+    #[cfg(windows)]
+    if let Some(gesture) = gesture {
+        let app = window.app_handle().clone();
+        let label = s.region_label.clone();
+        std::thread::spawn(move || {
+            let start = Instant::now();
+            while !s.stop.load(Ordering::Acquire)
+                && start.elapsed() < Duration::from_secs(600)
+                && unsafe {
+                    windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(
+                        windows::Win32::UI::Input::KeyboardAndMouse::VK_LBUTTON.0 as i32,
+                    )
+                } < 0
+            {
+                std::thread::sleep(Duration::from_millis(32));
+            }
+            let _ = app.emit_to(&label, "region-drag-ended", json!({"gesture":gesture}));
+        });
+        return Ok(json!({"tracking":true}));
+    }
+    Ok(json!({"tracking":false}))
 }
 pub fn position_result(w: &tauri::WebviewWindow) {
     let Ok(s) = for_label(w.label()) else { return };

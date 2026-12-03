@@ -19,6 +19,7 @@ mod history_window;
 mod hymt_models;
 mod inference;
 mod install_jobs;
+mod interaction_timing;
 mod localization;
 mod model_lifecycle;
 mod model_manager;
@@ -557,6 +558,7 @@ fn main() {
             capture::get_capture,
             capture::cancel_capture,
             capture::submit_capture,
+            interaction_timing::interaction_timing,
             dynamic::dynamic_state,
             dynamic::dynamic_control,
             dynamic::dynamic_region_action,

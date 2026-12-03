@@ -1,6 +1,6 @@
 const invoke=window.__TAURI__.core.invoke,$=id=>document.getElementById(id);
 const source=$('capture-source'),target=$('capture-target'),selection=$('selection'),message=$('capture-message');
-let data=null,rect=null,drag=null,busy=false,frame=0,pendingPoint=null,painted=null;
+let data=null,rect=null,drag=null,busy=false,frame=0,pendingPoint=null,painted=null,paintRequested=false,gestureTiming=null;
 let viewportWidth=innerWidth,viewportHeight=innerHeight,actionWidth=222,actionHeight=40;
 const actions=document.createElement('div');actions.className='selection-actions';actions.hidden=true;actions.innerHTML='<span class="selection-size"></span><button data-act="reset" title="重新选择区域" aria-label="重新选择区域">'+window.PaperBridgeIcons.reset+'</button><button data-act="cancel" title="取消截图（Esc）" aria-label="取消截图">'+window.PaperBridgeIcons.close+'</button><button data-act="confirm" class="confirm-selection" title="确认截图（Enter）" aria-label="确认截图">'+window.PaperBridgeIcons.check+'</button>';document.body.append(actions);
 const sizeLabel=actions.querySelector('.selection-size');sizeLabel.setAttribute('data-i18n-ignore','');
@@ -10,8 +10,8 @@ const shadePanels=Array.from({length:4},()=>{const panel=document.createElement(
 selection.setAttribute('data-i18n-ignore','');
 for(const edge of ['n','s','w','e','nw','ne','sw','se']){const handle=document.createElement('span');handle.className='selection-handle handle-'+edge;handle.dataset.edge=edge;selection.append(handle);}
 for(const select of[source,target])for(const l of PAPERBRIDGE_LANGUAGES)select.append(new Option(l.name,l.code));
-function cancelFrame(){if(frame)cancelAnimationFrame(frame);frame=0;pendingPoint=null;}
-function releaseDrag(){const previous=drag;drag=null;cancelFrame();if(previous&&selection.hasPointerCapture(previous.pointerId))selection.releasePointerCapture(previous.pointerId);return previous;}
+function cancelFrame(){if(frame)cancelAnimationFrame(frame);frame=0;pendingPoint=null;paintRequested=false;}
+function releaseDrag(){const previous=drag;drag=null;cancelFrame();gestureTiming?.end();gestureTiming=null;if(previous&&selection.hasPointerCapture(previous.pointerId))selection.releasePointerCapture(previous.pointerId);return previous;}
 function cancel(){releaseDrag();invoke('cancel_capture').catch(e=>message.textContent=String(e))}
 function reset(){releaseDrag();rect=null;painted=null;selection.hidden=true;shade.hidden=true;actions.hidden=true;selection.classList.remove('editable');document.body.classList.remove('selecting');message.textContent='拖动选择截图区域';}
 function transform(element,x,y,width,height){const value=(element===selection?`translate(${x}px,${y}px)`:`translate3d(${x}px,${y}px,0)`)+(width===undefined?'':` scale(${width},${height})`);if(element.style.transform!==value)element.style.transform=value;}
@@ -51,13 +51,16 @@ function updatePoint(x,y){
   rect={x:left,y:top,width:right-left,height:bottom-top};
  }
 }
-// Pointer handlers only retain the latest position; DOM writes happen once per frame.
-function schedulePaint(){if(frame)return;frame=requestAnimationFrame(()=>{frame=0;const point=pendingPoint;pendingPoint=null;if(point)updatePoint(point.x,point.y);paint()});}
+// Keep the frame clock alive for the entire held-button gesture, including
+// pauses. Idle ticks do no DOM work; resuming motion uses an already queued frame.
+function ensureFrame(){if(!frame)frame=requestAnimationFrame(renderFrame);}
+function renderFrame(now){frame=0;const point=pendingPoint,dirty=paintRequested;pendingPoint=null;paintRequested=false;if(point)updatePoint(point.x,point.y);if(point||dirty)paint();gestureTiming?.frame(now,!!point);if(drag)ensureFrame();}
+function schedulePaint(){paintRequested=true;ensureFrame();}
 new ResizeObserver(entries=>{const entry=entries[0],box=entry.borderBoxSize?.[0];if(!box||box.inlineSize<=0||box.blockSize<=0)return;if(actionWidth!==box.inlineSize||actionHeight!==box.blockSize){actionWidth=box.inlineSize;actionHeight=box.blockSize;if(rect&&!actions.hidden)schedulePaint()}}).observe(actions);
 async function confirm(){if(busy||!rect||drag)return;if(rect.width<8||rect.height<8||rect.width*rect.height<180){reset();return;}const chosen={...rect};cancelFrame();busy=true;selection.hidden=true;shade.hidden=true;actions.hidden=true;document.body.classList.remove('selecting');document.body.classList.add('busy');message.textContent=data.mode==='dynamic'?'正在启动实时翻译…':'正在识别…';const sx=data.width/viewportWidth,sy=data.height/viewportHeight;try{await invoke('submit_capture',{x:Math.max(0,Math.floor(chosen.x*sx)),y:Math.max(0,Math.floor(chosen.y*sy)),width:Math.min(data.width-Math.floor(chosen.x*sx),Math.floor(chosen.width*sx)),height:Math.min(data.height-Math.floor(chosen.y*sy),Math.floor(chosen.height*sy)),source:source.value,target:target.value})}catch(e){message.textContent=String(e);busy=false;document.body.classList.remove('busy');if(data.confirmation==='adjust'){actions.hidden=false;paint()}}}
 $('cancel').onclick=cancel;actions.querySelector('[data-act=cancel]').onclick=cancel;actions.querySelector('[data-act=reset]').onclick=reset;actions.querySelector('[data-act=confirm]').onclick=confirm;
-document.addEventListener('pointerdown',e=>{if(drag||busy||e.button!==0||!data||e.target.closest('.capture-controls,.selection-actions'))return;const old=rect?{...rect}:null,inside=e.target.closest('#selection.editable');drag={pointerId:e.pointerId,kind:inside?(e.target.dataset.edge?'resize':'move'):'draw',edge:e.target.dataset.edge,x:e.clientX,y:e.clientY,old};if(drag.kind==='draw'){rect={x:e.clientX,y:e.clientY,width:0,height:0};actions.hidden=true;selection.classList.remove('editable');}e.preventDefault();paint();selection.setPointerCapture(e.pointerId);});
-document.addEventListener('pointermove',e=>{if(!drag||busy||e.pointerId!==drag.pointerId)return;pendingPoint={x:e.clientX,y:e.clientY};schedulePaint();});
+document.addEventListener('pointerdown',e=>{if(drag||busy||e.button!==0||!data||e.target.closest('.capture-controls,.selection-actions'))return;const old=rect?{...rect}:null,inside=e.target.closest('#selection.editable');drag={pointerId:e.pointerId,kind:inside?(e.target.dataset.edge?'resize':'move'):'draw',edge:e.target.dataset.edge,x:e.clientX,y:e.clientY,old};gestureTiming=PaperBridgeInteractionTiming('capture-'+drag.kind);if(drag.kind==='draw'){rect={x:e.clientX,y:e.clientY,width:0,height:0};actions.hidden=true;selection.classList.remove('editable');}e.preventDefault();paint();selection.setPointerCapture(e.pointerId);ensureFrame();});
+document.addEventListener('pointermove',e=>{if(!drag||busy||e.pointerId!==drag.pointerId)return;gestureTiming?.point(e);pendingPoint={x:e.clientX,y:e.clientY};schedulePaint();});
 document.addEventListener('pointerup',e=>{if(!drag||busy||e.button!==0||e.pointerId!==drag.pointerId)return;const previous=drag.old;updatePoint(e.clientX,e.clientY);releaseDrag();if(rect.width<8||rect.height<8||rect.width*rect.height<180){if(previous){rect=previous;actions.hidden=false;selection.classList.add('editable');paint()}else reset();return;}if(data.confirmation==='adjust'){selection.classList.add('editable');actions.hidden=false;message.textContent='拖动选区或边框调整 · Enter 或 ✓ 确认 · Esc 取消';paint();}else confirm();});
 function abortDrag(e){if(!drag||e?.pointerId!==undefined&&e.pointerId!==drag.pointerId)return;const previous=releaseDrag().old;if(previous){rect=previous;actions.hidden=data.confirmation!=='adjust';selection.classList.add('editable');paint()}else reset();}
 document.addEventListener('pointercancel',abortDrag);selection.addEventListener('lostpointercapture',abortDrag);window.addEventListener('blur',()=>abortDrag());
