@@ -17,6 +17,10 @@
 - Font, text, background and border styling; an application color picker and screen eyedropper; undo and redo for settings edits.
 - Paged terminology and history, resumable downloads and model checksums.
 
+## What is new in 0.2.0-rc.1
+
+Separate **HY-MT1.5 / HY-MT3** profiles and 1.8B / 7B HY-MT3 GGUF installation entries are available. Full-weight HY-MT3 inference remains under validation; incompatible 30B-A3B and FP8 entries are disabled. This release also improves stop/resume selection motion, keeps readable translations while replacements are pending, and refines popup styles and save choices. See [release notes](RELEASE_NOTES.md).
+
 ## Getting started
 
 Only Windows x64 has been validated. Extract the portable ZIP into a writable folder and run `PaperBridge.exe`. Microsoft Edge WebView2 Runtime is required.

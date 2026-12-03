@@ -71,7 +71,7 @@ writes are debounced in a background worker. Real 7B GPU loading was not repeate
 in this update; progress, cancellation and navigation were exercised with held
 background requests and native process-handle contention tests.
 
-## Local Hy-MT3 integration (not part of v0.1.0-rc.1)
+## HY-MT3 integration (0.2.0-rc.1)
 
 The local development catalogue also includes the official Hy-MT3 GGUF files:
 

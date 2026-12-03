@@ -46,6 +46,8 @@
 
 主要本地翻译模型基于 **HY-MT1.5**，接入腾讯官方 **1.8B／7B GGUF** 量化版本；同时保留 Argos、在线服务和自定义 API 的选择。
 
+**0.2.0-rc.1 新增：**独立的 **HY-MT3** 引擎与模型管理、1.8B／7B GGUF 安装入口，以及选框静止后继续拖动的响应优化。HY-MT3 完整模型推理仍在验证中；30B-A3B 与 FP8 暂不兼容，安装入口已禁用。详见[本版更新](docs/RELEASE_NOTES.md)。
+
 模型权重按需单独下载，不随默认便携包分发，并适用官方独立许可证。参见[模型与设备说明](HYMT-MODELS.md)、[官方 1.8B GGUF](https://huggingface.co/tencent/HY-MT1.5-1.8B-GGUF) 与[官方 7B GGUF](https://huggingface.co/tencent/HY-MT1.5-7B-GGUF)。
 
 ## 获取与使用

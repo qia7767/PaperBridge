@@ -1,51 +1,64 @@
-# PaperBridge 0.1.0-rc.1
+# PaperBridge 0.2.0-rc.1 · 2026-12-03
 
 ## 简体中文
 
-让研究跨越语言。首个 Windows x64 发布候选版，提供文字、截图、选取文字与实时区域翻译，支持本地引擎、在线服务和 API 预设。
+本版集中改善截图选框、实时翻译与小窗阅读体验，并新增独立的 HY-MT3 管理入口。
 
-- 简体中文、繁體中文、English、日本語四种界面；本轮修整 134 条三语文案，并补充窗口位置说明。
-- 术语库、翻译记忆及按小窗隔离的有限近期上下文。词库和历史记录只传输、渲染当前页。
-- 三类小窗独立工具栏、沉浸模式、命名样式预设，以及字体、背景和边框设置。颜色编辑支持撤销／重做和独立取色器。
-- 立即翻译保留当前上下文；独立的重新翻译按钮可绕过缓存与翻译记忆。
-- 修复实时翻译在工具栏重排后暂停图标消失的问题，同时修复识别区域图标的描边。
-- 实时翻译的选项可延续上次关闭状态。启用记住尺寸与位置后，保存的位置优先，不再被选区旁自动定位覆盖；所有入口统一恢复该类小窗的选项，设置页直接打开时跳过框选并使用上次关闭的区域。
-- 实时翻译可复用同一小窗重新框选，也可保留多个区域。全局立即截图翻译默认 Ctrl+Alt+Enter，可作用于最后操作或全部实时小窗；三类小窗的局部操作统一 Ctrl+Enter。
-- 刷新只清空当前窗口的近期上下文，普通翻译继续沿用；各类位置与按键状态以最后关闭窗口为准。
-- 模型加载与下载在后台执行；查看模型或设备列表不会自动加载模型。下载可暂停与续传。
+- **选框更跟手：**实时识别区域采用系统拖动／缩放；选框只绘制四条细边。左键按住期间保持帧时钟就绪，停住后继续移动时无需重新启动帧循环；静止时不重复修改界面，松开后停止。拖动期间暂停该区域的自动识别。
+- **阅读不中断：**再次识别或翻译时保留已有文字，成功后替换；只有空白编辑区显示“正在识别／翻译”。移除句子高亮说明气泡，精简小窗右键菜单。
+- **HY-MT 分代管理：**HY-MT1.5 与 HY-MT3 的设备、模型、加载状态和安装目录独立。新增官方 HY-MT3 1.8B／7B GGUF 安装项；不兼容的 30B-A3B 和 FP8 项目禁用。浏览列表与保存设置不会自动加载模型。
+- **小窗样式：**独立沉浸模式、滚动条与系统阴影开关；文字缩放 10%–200%；焦点位于小窗时可用 Ctrl+滚轮调整。工具栏按宽度逐个换行，预览宽度仅影响设置预览。
+- **保存更明确：**修改已命名样式时，可选择仅更新预设、更新预设并应用、仅应用当前样式；补充说明并统一悬浮提示外观。
+- **启动方式：**Windows 自启动改用当前用户 Startup 文件夹的快捷方式。取消勾选并保存即删除；只清理能确认属于本程序的旧版 Run 项。
+- **诊断：**最近 16 次选框操作的帧间隔与响应时长写入本地 `data/interaction-timing.json`，用于继续定位卡顿。
 
-**下载：**通常选择 **Standard**，包含 RapidOCR 和 PDF／DOCX 文档运行时；**Core** 仅含桌面程序，适合在线／API 翻译或自备配套运行时。两者均不含大型翻译模型，模型与后端按需从官方固定版本下载。原始许可、OCR 模型来源、应用源码及运行时对应源码与构建说明同批提供。PyMuPDF／MuPDF 部分适用 AGPL-3.0。
+**下载建议：**通常选择 **Standard**，包含 RapidOCR 和 PDF／DOCX 运行时；**Core** 仅含桌面程序，适合在线／API 翻译或已有运行时的用户。两者均不含大型翻译模型。解压到可写目录，运行 `PaperBridge.exe`；升级前退出托盘中的旧程序，并保留原来的 `data/`、`runtime/` 和模型目录。
 
-**验证：**原生测试与无头界面回归通过。未在本轮操作桌面、重启用户程序或加载大型翻译模型；GPU、游戏覆盖、屏幕取色、多显示器及干净系统仍需实机验收。此候选版未数字签名。
+**验证与范围：**88 项原生测试、69 个本地化界面状态和选框／小窗回归检查通过。本机反馈静止后恢复拖动已明显改善。HY-MT3 完整模型推理、多显示器及各类 GPU 组合仍需验证；不代表所有模型都能在当前显存中运行。本候选版未数字签名。
 
-- 发布前修复 Argos 缺少本地目录时离线反复请求的问题；普通浏览不再隐式联网。新增干净运行时的 PDF／DOCX 与图片 OCR 回归测试。
+应用按 GPL-3.0 提供；模型使用各自许可。Standard 的 PyMuPDF／MuPDF 部分适用 AGPL-3.0。OCR／文档运行时沿用首版已核对的构建，配套许可、模型来源、对应源码和 SHA-256 校验值随同本版提供。
 
 ## English
 
-Research beyond language barriers. This first Windows x64 release candidate supports text, screenshot, selected-text and live region translation using local engines, online services or API presets.
+This candidate improves screen-region selection and popup reading, and adds independent HY-MT3 management.
 
-Four interface languages, termbases, translation memory, bounded per-popup context, paged history, independent popup toolbars and named style presets are included. The application color picker supports undo/redo. Model browsing does not load models; loading and downloads run in the background.
+- Native OS dragging/resizing for live regions and four narrow border surfaces. During a held-button gesture, the frame clock stays active through stationary pauses; idle ticks do no DOM writes and release stops the clock. Automatic OCR waits for editing to finish.
+- Existing source text and translations remain visible while replacements are pending. Progress placeholders apply to empty editors. The reading instruction bubble is removed and popup context menus retain common editing commands.
+- Separate HY-MT1.5 / HY-MT3 profiles, devices, resident states and installation folders. Official 1.8B / 7B HY-MT3 GGUF entries are available; unsupported 30B-A3B and FP8 entries are disabled. Browsing or saving settings never loads a model automatically.
+- Per-popup immersive, scrollbar and native-shadow settings; 10%–200% text zoom and focused Ctrl+wheel. Toolbar tools wrap progressively; preview width affects only Settings.
+- Explicit named-style save choices, consistent themed tooltips and per-user Startup shortcuts instead of new Windows Run entries.
+- The latest 16 interaction timing summaries are stored locally in `data/interaction-timing.json` for troubleshooting.
 
-This update polishes English, Traditional Chinese and Japanese labels, fixes the missing pause/region icons after toolbar reordering, and gives remembered live-popup positions priority over placement beside the capture region. All entry points restore the popup type’s opening options. Opening from Settings skips selection and uses the last closed region.
+Choose **Standard** for RapidOCR and PDF/DOCX processing, or **Core** for the desktop app alone. Neither ZIP includes large translation weights. Extract into a writable folder and run `PaperBridge.exe`. Exit the old tray process before upgrading; preserve your data, runtime and model folders.
 
-The **Core ZIP excludes the Python OCR/document runtime and model weights**. Exact application and dependency sources and SHA-256 checksums are supplied separately. The **Standard ZIP** includes RapidOCR and PDF/DOCX processing; its original notices, model provenance and matching runtime sources/build materials accompany this release. PyMuPDF/MuPDF portions use AGPL-3.0. Large translation weights are separate downloads. Native tests and headless UI checks pass; hardware workflows still require manual acceptance. Unsigned release candidate.
+**Validation:** 88 native tests, 69 localized UI states and capture/popup regressions pass. Local feedback reports improved stop/resume dragging. Full-weight HY-MT3 inference and multi-monitor/GPU combinations remain under validation. Unsigned release candidate. The reviewed OCR/document runtime is unchanged from the first release. Application/dependency/runtime sources, notices and SHA-256 checksums accompany this release; PyMuPDF/MuPDF components retain AGPL-3.0 terms.
 
 ## 繁體中文
 
-讓研究跨越語言。首個 Windows x64 發布候選版，支援文字、截圖、選取文字與螢幕區域即時翻譯，可使用本機引擎、線上服務或 API 預設。
+本版改善選框、小視窗閱讀及即時翻譯，新增獨立 HY-MT3 管理。
 
-提供四種介面語言、詞庫、翻譯記憶、各小視窗獨立的有限上下文、歷史分頁、獨立工具列及具名樣式預設。取色器支援復原與重做；瀏覽模型不會自動載入，載入與下載均於背景執行。
+- 即時辨識區域由系統直接拖曳／縮放，選框改為四條細邊。按住左鍵時，停住再移動仍保持幀時鐘就緒；靜止時不重複修改介面，放開後停止，編輯期間暫停自動辨識。
+- 等待新辨識／翻譯時保留原有文字，成功後替換；空白區域才顯示進度佔位文字。移除閱讀說明氣泡，精簡右鍵選單。
+- HY-MT1.5／HY-MT3 的設定、裝置、載入狀態與安裝路徑獨立。新增官方 1.8B／7B GGUF 安裝項目；30B-A3B 與 FP8 暫不相容，已停用。瀏覽或儲存設定不會自動載入。
+- 各類小視窗可獨立設定沉浸模式、捲軸與視窗陰影；文字縮放 10%–200%，小視窗取得焦點後支援 Ctrl+滾輪。預覽寬度只影響設定預覽。
+- 具名樣式提供明確的更新／套用選項，統一懸浮提示；Windows 自動啟動改用目前使用者 Startup 資料夾的捷徑。
+- 最近 16 次選框操作的時序摘要儲存在本機 `data/interaction-timing.json`。
 
-本輪修整三語文案，修復工具列重排後暫停及辨識區域圖示消失，並讓已記住的即時翻譯視窗位置優先於選區旁自動定位。所有入口統一還原此類小視窗的開啟選項；從設定頁直接開啟時，略過框選並使用最後關閉的區域。
+通常選擇 **Standard**（RapidOCR、PDF／DOCX 執行環境），只需要桌面程式可選 **Core**。兩者均不含大型翻譯權重。解壓縮至可寫入資料夾後執行 `PaperBridge.exe`；升級前從系統匣退出舊程式，保留資料、執行環境和模型目錄。
 
-**Core 包不含 Python OCR／文件執行環境與模型權重。**原始碼、精確依賴來源與 SHA-256 校驗檔另附。**Standard 包**包含 RapidOCR 與 PDF／DOCX 執行環境；原始授權、模型來源及對應原始碼和構建材料隨版本提供。PyMuPDF／MuPDF 部分適用 AGPL-3.0，大型翻譯模型另行下載。原生與無頭介面測試通過，硬體功能仍待實機驗收；此候選版尚未數位簽章。
+88 項原生測試、69 個本地化介面狀態及選框／小視窗回歸檢查通過；本機回饋顯示停住後繼續拖曳已改善。HY-MT3 完整模型推論、多顯示器和各種 GPU 組合仍在驗證。此候選版尚未數位簽章。OCR／文件執行環境沿用首版已核對的構建，對應原始碼、授權與 SHA-256 隨版提供；PyMuPDF／MuPDF 部分適用 AGPL-3.0。
 
 ## 日本語
 
-言語の壁を越えて研究を。Windows x64 向けの初回リリース候補版です。ローカルエンジン、オンラインサービス、API プリセットで、テキスト・スクリーンショット・選択テキスト・画面範囲のリアルタイム翻訳を行えます。
+範囲選択と小窓での読みやすさを改善し、HY-MT3 を独立して管理できるようにしました。
 
-4 言語の UI、用語集、翻訳メモリ、ポップアップごとに独立した直近の文脈、履歴のページ表示、個別のツールバーと名前付きスタイルプリセットを搭載。カラーピッカーの変更は取り消し・やり直しができます。モデルの一覧を見ても読み込みは始まらず、読み込みとダウンロードはバックグラウンドで実行します。
+- リアルタイム認識範囲は OS のドラッグ・サイズ変更を使用し、枠線を細い 4 辺に分離しました。左ボタンを押している間は、途中で止めてもフレームクロックを維持します。静止中の DOM 書き換えは行わず、ボタンを離すと停止し、範囲編集中は自動 OCR を待機させます。
+- 再認識・再翻訳中も既存の文字を残し、成功後に置き換えます。待機メッセージは空の欄にだけ表示します。読書領域の説明ツールチップを削除し、右クリックメニューを一般的な編集操作に絞りました。
+- HY-MT1.5 と HY-MT3 の設定、デバイス、読み込み状態、保存先を分離。公式 1.8B / 7B GGUF のインストール項目を追加しました。未対応の 30B-A3B・FP8 は無効です。閲覧や設定保存で自動的にモデルを読み込むことはありません。
+- 小窓ごとの集中モード、スクロールバー、ウィンドウの影、10%–200% の文字サイズ、フォーカス中の Ctrl+ホイールに対応。プレビュー幅は設定画面だけに適用します。
+- 名前付きスタイルの更新・適用操作とツールチップを改善。Windows の自動起動は、現在のユーザーの Startup フォルダーに置くショートカットを使用します。
+- 直近 16 回の操作時間の概要は、ローカルの `data/interaction-timing.json` に保存します。
 
-英語・繁体字中国語・日本語の表現を調整し、ツールバーの並べ替え後に一時停止・認識範囲のアイコンが消える問題を修正しました。リアルタイム翻訳では保存済みの位置を自動配置より優先します。すべての起動方法で保存した設定を復元します。設定画面から開くと範囲選択を省略し、最後に閉じた範囲を使用します。
+通常は RapidOCR と PDF・DOCX ランタイム付きの **Standard** を選びます。**Core** はデスクトップアプリのみです。どちらにも大容量の翻訳モデルは含まれません。書き込み可能なフォルダーに展開し、`PaperBridge.exe` を実行してください。更新前にシステムトレイから旧版を終了し、データ、ランタイム、モデルのフォルダーを保持してください。
 
-**Core 版には Python の OCR・文書処理用ランタイムとモデルの重みは含まれません。**アプリと依存関係の正確なソースおよび SHA-256 を別途提供します。**Standard 版**には RapidOCR と PDF・DOCX ランタイムを同梱し、元のライセンス、モデルの出典、対応ソースとビルド手順を併せて提供します。PyMuPDF／MuPDF 部分には AGPL-3.0 が適用され、大容量の翻訳モデルは別途ダウンロードします。ネイティブテストとヘッドレス UI 検証は通過していますが、実機での最終確認は別途必要です。デジタル署名はありません。
+ネイティブテスト 88 件、ローカライズ UI 69 状態、範囲選択・小窓の回帰検証が通過しました。利用者からドラッグ再開時の改善が報告されています。HY-MT3 の実モデル推論と複数モニター・GPU の組み合わせは検証中です。デジタル署名のないリリース候補版です。OCR・文書処理ランタイムは初回リリースの検証済みビルドを継続使用し、対応ソース、ライセンス、SHA-256 を同梱・併記します。PyMuPDF／MuPDF 部分には AGPL-3.0 が適用されます。

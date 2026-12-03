@@ -164,7 +164,7 @@ def main():
         core = out / 'PaperBridge-Core'
         core.mkdir()
         shutil.copy2(args.binary, core / 'PaperBridge.exe')
-        for file in ['LICENSE', 'NOTICE.md', 'README.md']:
+        for file in ['LICENSE', 'NOTICE.md', 'README.md', 'BUILD.md', 'PORTABILITY.md', 'HYMT-MODELS.md', 'TERMINOLOGY.md']:
             shutil.copy2(ROOT / file, core / file)
         shutil.copytree(ROOT / 'docs', core / 'docs')
         (core / 'licenses').mkdir()
