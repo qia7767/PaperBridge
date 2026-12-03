@@ -47,3 +47,9 @@ This is a headless browser check; native desktop compositor latency is not measu
 readable text/selection while OCR or translation is pending, including errors,
 four interface languages and all three popup types. Native edit-menu filtering
 has a command-policy unit test; actual WebView2 menu interaction is not automated.
+
+`npm run test:region` checks native move/resize dispatch for all handles, a single
+command per gesture, no pointermove IPC backlog, retry after errors and four UI
+languages. Capture/region borders use four thin SVG edge surfaces instead of a
+full-selection transparent SVG. Desktop compositor smoothness requires a real
+user trial; headless layout counts do not measure that latency.

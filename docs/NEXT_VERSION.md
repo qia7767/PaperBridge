@@ -1,5 +1,14 @@
 # Local next-version preview
 
+Follow-up to visual drag feedback: live recognition regions now use the native OS
+move/resize loop, avoiding per-pointer IPC/geometry roundtrips. Geometry is saved
+immediately while toolbar state notifications are coalesced. Automatic OCR waits
+for drag release and settling. Both overlays use four thin SVG edge surfaces,
+avoiding large transparent SVG repaint targets during resize. Non-frozen capture
+metadata no longer clones the full screen bitmap; capture overlays disable native
+window shadows. These changes need a user trial on the actual Windows compositor;
+zero headless layout flushes alone do not establish visual smoothness.
+
 Capture selection now batches high-rate pointer updates into animation frames,
 uses transforms for movement and four flat outside shades instead of a large
 spread shadow. Resize/move/release coordinates and interrupted gestures are

@@ -225,6 +225,7 @@ fn show_for(
             WebviewWindowBuilder::new(&handle, &label, WebviewUrl::App("capture.html".into()))
                 .title(crate::localization::text("研译 · 选择截图区域"))
                 .transparent(true)
+                .shadow(false)
                 .decorations(false)
                 .always_on_top(true)
                 .skip_taskbar(true)
@@ -250,10 +251,18 @@ fn show_for(
 #[tauri::command]
 pub async fn get_capture(window: tauri::WebviewWindow) -> Result<Value, String> {
     tauri::async_runtime::spawn_blocking(move || {
-    let (frame, frozen, mode) = { let map = CAPTURES.lock().map_err(|_| "截图库锁定")?; let c = map.get(window.label()).ok_or("截图已结束")?; (c.frame.clone(), c.frozen, c.mode.clone()) };
+    let (width, height, frame, mode) = {
+        let map = CAPTURES.lock().map_err(|_| "截图库锁定")?;
+        let c = map.get(window.label()).ok_or("截图已结束")?;
+        (c.frame.width, c.frame.height, c.frozen.then(|| c.frame.clone()), c.mode.clone())
+    };
     let config = crate::config::read()?;
+    let image = match frame.as_ref() {
+        Some(frame) => format!("data:image/png;base64,{}",base64::engine::general_purpose::STANDARD.encode(frame.png()?)),
+        None => String::new(),
+    };
     Ok(
-        json!({"width":frame.width,"height":frame.height,"image":if frozen{format!("data:image/png;base64,{}",base64::engine::general_purpose::STANDARD.encode(frame.png()?))}else{String::new()},"frozen":frozen,"dim":config["dim_screen_during_ocr"].as_bool().unwrap_or(false),"dim_strength":config["ocr_dim_strength"].as_u64().unwrap_or(60),"capture_line_style":config["capture_line_style"],"capture_line_width":config["capture_line_width"],"confirmation":config["capture_confirmation"],"mode":mode,"source":config[if mode=="dynamic"{"dynamic_source_language"}else{"ocr_translate_source_language"}],"target":config[if mode=="dynamic"{"dynamic_target_language"}else{"ocr_translate_target_language"}]}),
+        json!({"width":width,"height":height,"image":image,"frozen":frame.is_some(),"dim":config["dim_screen_during_ocr"].as_bool().unwrap_or(false),"dim_strength":config["ocr_dim_strength"].as_u64().unwrap_or(60),"capture_line_style":config["capture_line_style"],"capture_line_width":config["capture_line_width"],"confirmation":config["capture_confirmation"],"mode":mode,"source":config[if mode=="dynamic"{"dynamic_source_language"}else{"ocr_translate_source_language"}],"target":config[if mode=="dynamic"{"dynamic_target_language"}else{"ocr_translate_target_language"}]}),
     )
 
     }).await.map_err(|e| e.to_string())?

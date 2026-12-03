@@ -30,6 +30,9 @@ async function fresh(p){await p.locator('.selection-actions [data-act=reset]').c
   assert.equal(await p.locator('.selection-size').textContent(),'1000 × 400');
   assert.equal(await p.locator('#selection').evaluate(e=>getComputedStyle(e).boxShadow),'none');
   assert.equal(await p.locator('.capture-shade>span').count(),4);
+  const edges=await p.locator('#selection>.capture-edge').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return{width:r.width,height:r.height,stroke:e.firstElementChild.getAttribute('stroke-width'),dash:e.firstElementChild.getAttribute('stroke-dasharray')}}));
+  assert.equal(edges.length,4);assert.ok(edges.every(e=>Math.min(e.width,e.height)===1&&e.stroke==='2'&&e.dash==='8 4 0.4 4'));
+  assert.equal(await p.locator('#selection>.capture-outline rect').count(),0,'Resizing must not raster a full-area SVG rectangle');
   // Flat shade panels must cover only the outside, never the selected pixels.
   const panels=await p.locator('.capture-shade>span').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}}));
   assert.deepEqual(panels,[{x:0,y:0,width:1200,height:230},{x:0,y:430,width:1200,height:370},{x:0,y:230,width:100,height:200},{x:600,y:230,width:600,height:200}]);

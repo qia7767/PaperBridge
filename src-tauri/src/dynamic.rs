@@ -179,6 +179,7 @@ fn current(s: &Session, ticket: u64) -> bool {
 fn stop_session(app: &tauri::AppHandle, label: &str) -> bool {
     let old = SESSIONS.lock().ok().and_then(|mut map| map.remove(label));
     if let Some(s) = old {
+        NATIVE_REGION_DRAGS.lock().unwrap().remove(&s.region_label);
         if s.confirmed.load(Ordering::Acquire) {
             remember_region(s.options.lock().unwrap().region);
         }
@@ -209,6 +210,7 @@ pub fn window_closed(app: &tauri::AppHandle, label: &str) {
     if label == s.label {
         stop_session(app, label);
     } else if label == s.region_label {
+        NATIVE_REGION_DRAGS.lock().unwrap().remove(&s.region_label);
         s.visible.store(false, Ordering::Release);
         s.ready.store(false, Ordering::Release);
         crate::result_options::patch(&s.label, &json!({"region_visible":false}));
@@ -412,6 +414,7 @@ fn monitor(app: tauri::AppHandle, s: Arc<Session>, mut first_frame: Option<crate
             || (s.paused.load(Ordering::Acquire) && !manual_pending)
             || crate::capture::selecting()
             || crate::window_geometry::dragging()
+            || native_region_dragging(&s)
         {
             std::thread::sleep(Duration::from_millis(80));
             continue;
@@ -756,15 +759,60 @@ pub fn region_geometry(window: &tauri::Window) {
         height: z.height - 2 * pad as u32,
     };
     let mut o = s.options.lock().unwrap();
-    if o.region != region {
-        o.region = region;
-        o.last_edit = Instant::now();
-        s.epoch.fetch_add(1, Ordering::AcqRel);
+    if o.region == region {
+        return;
     }
+    o.region = region;
+    o.last_edit = Instant::now();
+    s.epoch.fetch_add(1, Ordering::AcqRel);
     drop(o);
-    let _ = window
-        .app_handle()
-        .emit_to(&s.label, "dynamic-state", state(&s));
+    schedule_region_notice(window.app_handle(), s);
+}
+// Geometry is recorded immediately, but the result toolbar does not need a full
+// state/DOM update for every pixel moved by the native drag loop.
+static REGION_NOTICES: std::sync::LazyLock<Mutex<std::collections::HashSet<String>>> =
+    std::sync::LazyLock::new(|| Mutex::new(std::collections::HashSet::new()));
+static NATIVE_REGION_DRAGS: std::sync::LazyLock<Mutex<std::collections::HashSet<String>>> =
+    std::sync::LazyLock::new(|| Mutex::new(std::collections::HashSet::new()));
+fn native_region_dragging(session: &Session) -> bool {
+    let mut drags = NATIVE_REGION_DRAGS.lock().unwrap();
+    if !drags.contains(&session.region_label) {
+        return false;
+    }
+    #[cfg(windows)]
+    if unsafe {
+        windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(
+            windows::Win32::UI::Input::KeyboardAndMouse::VK_LBUTTON.0 as i32,
+        )
+    } < 0
+    {
+        return true;
+    }
+    drags.remove(&session.region_label);
+    drop(drags);
+    // Keep the normal settling delay after release, including when the pointer
+    // was held stationary: do not OCR a selection still being edited.
+    session.options.lock().unwrap().last_edit = Instant::now();
+    false
+}
+fn schedule_region_notice(app: &tauri::AppHandle, session: Arc<Session>) {
+    if !REGION_NOTICES
+        .lock()
+        .unwrap()
+        .insert(session.region_label.clone())
+    {
+        return;
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(80));
+        // Clear before sampling so an update racing this final sample schedules
+        // its own trailing notification instead of getting lost.
+        REGION_NOTICES.lock().unwrap().remove(&session.region_label);
+        if !session.stop.load(Ordering::Acquire) && session.ready.load(Ordering::Acquire) {
+            let _ = app.emit_to(&session.label, "dynamic-state", state(&session));
+        }
+    });
 }
 #[tauri::command]
 pub async fn dynamic_region_action(
@@ -775,27 +823,40 @@ pub async fn dynamic_region_action(
     if window.label() != s.region_label {
         return Err("无效区域窗口".into());
     }
-    if edge == "move" {
-        return window.start_dragging().map_err(|e| e.to_string());
+    if edge != "move" && !["n", "s", "w", "e", "nw", "ne", "sw", "se"].contains(&edge.as_str()) {
+        return Err("无效边框".into());
     }
-    let direction = match edge.as_str() {
-        "n" => "North",
-        "s" => "South",
-        "w" => "West",
-        "e" => "East",
-        "nw" => "NorthWest",
-        "ne" => "NorthEast",
-        "sw" => "SouthWest",
-        "se" => "SouthEast",
-        _ => return Err("无效边框".into()),
+    NATIVE_REGION_DRAGS
+        .lock()
+        .unwrap()
+        .insert(s.region_label.clone());
+    s.epoch.fetch_add(1, Ordering::AcqRel);
+    let result = if edge == "move" {
+        window.start_dragging().map_err(|e| e.to_string())
+    } else {
+        let direction = match edge.as_str() {
+            "n" => "North",
+            "s" => "South",
+            "w" => "West",
+            "e" => "East",
+            "nw" => "NorthWest",
+            "ne" => "NorthEast",
+            "sw" => "SouthWest",
+            "se" => "SouthEast",
+            _ => return Err("无效边框".into()),
+        };
+        let webview: &tauri::Webview = window.as_ref();
+        webview
+            .window()
+            .start_resize_dragging(
+                serde_json::from_value(json!(direction)).map_err(|_| "无法识别调整方向")?,
+            )
+            .map_err(|e| e.to_string())
     };
-    let webview: &tauri::Webview = window.as_ref();
-    webview
-        .window()
-        .start_resize_dragging(
-            serde_json::from_value(json!(direction)).map_err(|_| "无法识别调整方向")?,
-        )
-        .map_err(|e| e.to_string())
+    if result.is_err() {
+        NATIVE_REGION_DRAGS.lock().unwrap().remove(&s.region_label);
+    }
+    result
 }
 pub fn position_result(w: &tauri::WebviewWindow) {
     let Ok(s) = for_label(w.label()) else { return };

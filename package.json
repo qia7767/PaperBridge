@@ -13,7 +13,8 @@
     "test:popup": "node tests/popup-responsive.cjs",
     "test:style-save": "node tests/style-save-decisions.cjs",
     "test:capture": "node tests/capture-interaction.cjs",
-    "test:reading": "node tests/result-reading.cjs"
+    "test:reading": "node tests/result-reading.cjs",
+    "test:region": "node tests/region-native-drag.cjs"
   },
   "devDependencies": {
     "playwright-core": "1.65.1"

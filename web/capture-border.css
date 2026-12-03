@@ -1,4 +1,7 @@
 .capture-outline{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.capture-outline rect{fill:none;stroke:#3985ff;vector-effect:non-scaling-stroke}
+.capture-edge{inset:auto;will-change:transform}.capture-edge line{fill:none;stroke:#3985ff;vector-effect:non-scaling-stroke}
+.capture-edge-n,.capture-edge-s{left:0;width:100%;height:1px}.capture-edge-n{top:0}.capture-edge-s{top:100%}
+.capture-edge-w,.capture-edge-e{top:0;width:1px;height:100%}.capture-edge-w{left:0}.capture-edge-e{left:100%}
 .capture-line-settings{display:grid;gap:12px;margin:14px 0 16px}
 .capture-line-row{display:flex;align-items:center;gap:16px;min-height:34px;flex-wrap:wrap}
 .capture-line-label{width:95px;flex:none;color:#475569;font-size:14px}
