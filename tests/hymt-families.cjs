@@ -48,18 +48,19 @@ async function settle(page){await page.evaluate(()=>PaperBridgeHymtOptions.settl
    assert.equal(await p.locator('#translation-model-control .model-load-spinner').count(),1);
    // Implicit CLI inference publishes its actual configuration without replacing the selection.
    await p.evaluate(()=>{fixtureModelStates.hymt3='running';fixtureModelStates.hymt3_active={hymt_model_id:'mt3-7b-iq2',hymt_device:'Vulkan0',hymt_cpu_threads:4};emit('model-state-changed',null)});
-   const summary=host.locator('.hymt-active-summary');await p.waitForFunction(()=>document.querySelector('#settings-providers .hymt-active-summary').dataset.state==='running');
-   assert.match(await summary.locator('.hymt-active-detail').innerText(),/7B.*IQ2.*GPU.*RTX 4060/i);
+   const summary=p.locator('#translation-model-state');await p.waitForFunction(()=>document.querySelector('#translation-model-state').dataset.state==='running');
+   await p.evaluate(async()=>{cfg.translator_engine='hymt3';await refreshStatus()});assert.match(await p.locator('#status-engine').innerText(),/HY-MT3 7B.*IQ2/i);assert.equal(await p.locator('#status-network').innerText(),'GPU');
    assert.equal(await host.locator('[data-hymt=model]').inputValue(),'mt3-1.8b-q4_k_m');
-   assert.equal(await summary.evaluate(e=>e.classList.contains('selection-differs')),true);
+   assert.equal(await host.locator('.hymt-active-detail,.hymt-state-note').count(),0);assert.equal(await host.locator('.hymt-active-summary').isVisible(),false);
+   const alignment=await p.evaluate(()=>{const b=document.querySelector('#translation-model-control').getBoundingClientRect(),s=document.querySelector('#translation-model-state').getBoundingClientRect();return s.top>=b.bottom&&Math.abs(s.x+s.width/2-b.x-b.width/2)<2});assert.ok(alignment);
    if(lang==='en')assert.doesNotMatch(await summary.innerText(),/\p{Script=Han}/u);
    await p.click('#translation-model-control');await p.waitForFunction(()=>document.querySelector('#translation-model-control').dataset.state==='unloaded');
    assert.equal(await p.evaluate(()=>calls.filter(c=>c.cmd==='model_control').at(-1).args.action),'cancel');
-   assert.doesNotMatch(await summary.locator('.hymt-active-detail').innerText(),/7B/);
+   assert.doesNotMatch(await p.locator('#status-engine').innerText(),/7B/);assert.equal(await p.locator('#status-dot').getAttribute('data-state'),'unloaded');
    await p.evaluate(()=>{window.delayState=true;refreshModelControls();fixtureModelStates.hymt3='loaded';fixtureModelStates.hymt3_active={hymt_model_id:'mt3-7b-iq2',hymt_device:'Vulkan0',hymt_cpu_threads:4};emit('model-state-changed',null)});
    await p.waitForFunction(()=>document.querySelector('#translation-model-control').dataset.state==='loaded');await p.waitForTimeout(160);
    assert.equal(await summary.getAttribute('data-state'),'loaded','Stale poll must not overwrite a state event');
-   assert.match(await summary.locator('.hymt-active-detail').innerText(),/7B.*IQ2.*GPU.*RTX 4060/i);
+   assert.match(await p.locator('#status-engine').innerText(),/7B.*IQ2/i);assert.equal(await p.locator('#status-dot').getAttribute('data-state'),'loaded');
    await p.evaluate(()=>{fixtureModelStates.hymt3='unloaded';fixtureModelStates.hymt3_active=null;emit('model-state-changed',null)});
    await p.waitForFunction(()=>document.querySelector('#translation-model-control').dataset.state==='unloaded');
    // A delayed old-family response must not replace the new family's options.
@@ -67,6 +68,10 @@ async function settle(page){await page.evaluate(()=>PaperBridgeHymtOptions.settl
    assert.equal(await host.locator('[data-hymt=model]').inputValue(),'mt3-1.8b-q4_k_m');
    await p.click('#translation-model-control');await p.waitForFunction(()=>calls.some(c=>c.cmd==='model_control'));
    assert.equal(await p.evaluate(()=>calls.filter(c=>c.cmd==='model_control').at(-1).args.engine),'hymt3');
+   assert.equal(await p.locator('#model-release-policy').inputValue(),'window');
+   await pick(p,'#model-release-policy','idle');assert.equal(await p.locator('#model-idle-setting').isVisible(),true);await p.locator('#model-idle-minutes').fill('3');
+   await p.click('#settings-save');await p.waitForFunction(()=>cfg.model_release_policy==='idle'&&cfg.model_idle_minutes===3);assert.equal(await p.locator('#settings-dialog').isVisible(),true);
+   await pick(p,'#model-release-policy','window');await p.click('#settings-save');await p.waitForFunction(()=>cfg.model_release_policy==='window');
    await p.screenshot({path:path.join(output,'hymt-families-settings-'+lang+'.png')});await p.close();
   }
   const p=await browser.newPage({viewport:{width:1000,height:680}});p.on('pageerror',e=>errors.push(String(e)));await fixture(p);await p.goto(root+'models.html');await p.waitForSelector('tr[data-id="mt3-1.8b-q4_k_m"]');
@@ -75,7 +80,7 @@ async function settle(page){await page.evaluate(()=>PaperBridgeHymtOptions.settl
   assert.equal(await p.locator('.manager-hymt-options').isVisible(),true);
   await p.evaluate(()=>{fixtureModelStates.hymt3='running';fixtureModelStates.hymt3_active={hymt_model_id:'mt3-7b-iq2',hymt_device:'Vulkan0',hymt_cpu_threads:0};emit('model-state-changed',null)});
   await p.waitForFunction(()=>document.querySelector('.manager-hymt-options .hymt-active-summary').dataset.state==='running');
-  assert.match(await p.locator('.manager-hymt-options .hymt-active-detail').innerText(),/7B.*IQ2.*GPU/);
+  assert.equal(await p.locator('.manager-hymt-options .hymt-active-detail,.manager-hymt-options .hymt-state-note').count(),0);
   assert.equal(await p.locator('.manager-hymt-options [data-hymt=model]').inputValue(),'mt3-1.8b-q4_k_m');
   assert.equal(await p.locator('tr[data-id="mt3-30b-a3b-iq2"] input').isDisabled(),true);
   await p.locator('tr[data-id=cpu_runtime] input').check();await p.locator('[data-act=install]').click();await p.waitForFunction(()=>calls.some(c=>c.cmd==='model_tool'&&c.args.action==='hymt3_cpu_install'));

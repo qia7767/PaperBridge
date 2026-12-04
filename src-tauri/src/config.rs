@@ -30,7 +30,7 @@ pub fn invalidate() {
     }
 }
 pub fn defaults() -> Value {
-    json!({"translator_engine":"hymt","ocr_engine":"RapidOCR","hymt_preload":false,"hymt3_preload":false,"hymt3_model_id":"mt3-1.8b-q4_k_m","hymt3_device":"cpu","hymt3_cpu_threads":0,"hymt_model_id":"1.8b-q4_k_m","hymt_device":"cpu","hymt_cpu_threads":0,"download_threads":4,"history":false,"copy_history":false,"result_context_enabled":true,"copy_translated_text":false,"ocr_translate_source_language":"en","ocr_translate_target_language":"zh","selection_translate_source_language":"en","selection_translate_target_language":"zh","translate_hotkey":"Ctrl+Alt+T","copy_hotkey":"Ctrl+Alt+C","translate_selection_hotkey":"Ctrl+Alt+Q","translate_replace_selection_hotkey":"","fullscreen_translate_hotkey":"","game_translate_hotkey":"Ctrl+Alt+G","toggle_window_hotkey":"Ctrl+Shift+Space","api_providers":{},"api_presets":null,"interface_language":"zh","start_minimized":false,"autostart":false,"theme":"light","font_size":14,"sentence_highlight_enabled":true,"sentence_highlight_color":"#60a5fa","result_toolbar":crate::toolbar::defaults(),"result_styles":crate::popup_style::defaults(),"result_toolbar_preview_widths":crate::toolbar::preview_widths(&Value::Null),"result_open_behavior":"previous","remember_result_geometry":false,"remember_main_geometry":false,"ocr_preload":false,"close_behavior":"tray","reuse_selection_window":true,"reuse_ocr_window":true,"share_translation_window":true,"clipboard_interval":500,"dynamic_source_language":"en","dynamic_target_language":"zh","dynamic_opacity":88,"dynamic_initial_translate":false,"dynamic_pause_inactive":true,"dynamic_separate_window":false,"dynamic_show_toolbar":true,"dynamic_capture_hotkey":"Ctrl+Alt+Enter","dynamic_capture_scope":"last","reuse_dynamic_window":true,"hide_on_quick_actions":true,"freeze_screen_on_ocr":false,"capture_confirmation":"instant","capture_line_style":"solid","capture_line_width":2,"dim_screen_during_ocr":false,"ocr_dim_strength":60})
+    json!({"translator_engine":"hymt","ocr_engine":"RapidOCR","hymt_preload":false,"model_release_policy":"window","model_idle_minutes":5,"hymt3_preload":false,"hymt3_model_id":"mt3-1.8b-q4_k_m","hymt3_device":"cpu","hymt3_cpu_threads":0,"hymt_model_id":"1.8b-q4_k_m","hymt_device":"cpu","hymt_cpu_threads":0,"download_threads":4,"history":false,"copy_history":false,"result_context_enabled":true,"copy_translated_text":false,"ocr_translate_source_language":"en","ocr_translate_target_language":"zh","selection_translate_source_language":"en","selection_translate_target_language":"zh","translate_hotkey":"Ctrl+Alt+T","copy_hotkey":"Ctrl+Alt+C","translate_selection_hotkey":"Ctrl+Alt+Q","translate_replace_selection_hotkey":"","fullscreen_translate_hotkey":"","game_translate_hotkey":"Ctrl+Alt+G","toggle_window_hotkey":"Ctrl+Shift+Space","api_providers":{},"api_presets":null,"interface_language":"zh","start_minimized":false,"autostart":false,"theme":"light","font_size":14,"sentence_highlight_enabled":true,"sentence_highlight_color":"#60a5fa","result_toolbar":crate::toolbar::defaults(),"result_styles":crate::popup_style::defaults(),"result_toolbar_preview_widths":crate::toolbar::preview_widths(&Value::Null),"result_open_behavior":"previous","remember_result_geometry":false,"remember_main_geometry":false,"ocr_preload":false,"close_behavior":"tray","reuse_selection_window":true,"reuse_ocr_window":true,"share_translation_window":true,"clipboard_interval":500,"dynamic_source_language":"en","dynamic_target_language":"zh","dynamic_opacity":88,"dynamic_initial_translate":false,"dynamic_pause_inactive":true,"dynamic_separate_window":false,"dynamic_show_toolbar":true,"dynamic_capture_hotkey":"Ctrl+Alt+Enter","dynamic_capture_scope":"last","reuse_dynamic_window":true,"hide_on_quick_actions":true,"freeze_screen_on_ocr":false,"capture_confirmation":"instant","capture_line_style":"solid","capture_line_width":2,"dim_screen_during_ocr":false,"ocr_dim_strength":60})
 }
 pub fn atomic(path: &Path, value: &Value) -> Result<(), String> {
     atomic_serializable(path, value)
@@ -231,6 +231,10 @@ pub fn save(values: Value) -> Result<(), String> {
         .contains(&k.as_str())
         {
             // Validate the complete selection after all fields have been merged.
+        } else if k == "model_release_policy" {
+            if !matches!(v.as_str(), Some("window" | "idle" | "app" | "request")) { return Err("模型释放策略无效".into()); }
+        } else if k == "model_idle_minutes" {
+            if !v.as_u64().is_some_and(|n| (1..=60).contains(&n)) { return Err("模型空闲时间应为 1–60 分钟".into()); }
         } else if k == "interface_language" {
             if !v.as_str().is_some_and(crate::localization::supported) {
                 return Err("界面语言仅支持英语、简体中文、繁体中文和日语".into());
@@ -371,6 +375,7 @@ pub fn save(values: Value) -> Result<(), String> {
     }
     // Model/device/thread choices are pending settings; saving never changes residency.
     invalidate();
+    crate::model_lifecycle::wake_cleanup();
     if next["result_context_enabled"] != true {
         crate::translation_context::clear_all();
     }

@@ -10,10 +10,11 @@ function renderModelControls(){
   const caption=document.createElement('span');caption.textContent={unloaded:'加载模型',loading:'取消加载',loaded:'释放模型',running:'停止本次翻译'}[state];b.append(caption);}
   b.title={unloaded:'将当前模型加载到内存；首次使用时也会按需加载',loading:'取消本次加载并释放已分配的内存',loaded:'释放当前实际加载的模型，保留磁盘文件；随后可加载下拉框所选模型',running:'停止当前按需推理并释放内存，保留磁盘文件'}[state];
  }
+ const state=liveModelStates[localTranslationKey()]||'unloaded',caption=$('translation-model-state');caption.textContent={unloaded:'未加载',loading:'正在加载',loaded:'已加载',running:'翻译中'}[pendingModelLoads.has(localTranslationKey())?'loading':state];caption.dataset.state=state;
  $('ocr-model-controls').hidden=!localOcrKey();
  $('hymt-settings').hidden=!localTranslationKey();
 }
-function updateModelControls(states){liveModelStates=states||{};window.PaperBridgeHymtOptions?.setModelStates(liveModelStates);renderModelControls()}
+function updateModelControls(states){liveModelStates=states||{};window.dispatchEvent(new CustomEvent('model-states-updated',{detail:liveModelStates}));window.PaperBridgeHymtOptions?.setModelStates(liveModelStates);renderModelControls()}
 async function refreshModelControls(){clearTimeout(modelPollTimer);const request=++modelStateRequest;try{const states=await invoke('model_states')||{};if(request!==modelStateRequest)return;updateModelControls(states)}catch(e){if(request===modelStateRequest)renderModelControls()}finally{if(request===modelStateRequest&&settings.open&&$('tab-providers').classList.contains('active')&&document.visibilityState!=='hidden')modelPollTimer=setTimeout(refreshModelControls,1500)}}
 async function controlModel(kind){
  if(kind==='translation')await window.PaperBridgeHymtOptions?.settled();const key=kind==='translation'?localTranslationKey():localOcrKey();if(!key)return;
@@ -42,7 +43,7 @@ $('settings-reset-page').onclick=async()=>{
  try{
   const d=await invoke('default_settings'),tab=document.querySelector('#settings-dialog .settings-tab.active')?.id;
   if(tab==='tab-general')for(const[id,key]of [['interface-language','interface_language'],['ocr-source','ocr_translate_source_language'],['ocr-target','ocr_translate_target_language'],['selection-source','selection_translate_source_language'],['selection-target','selection_translate_target_language'],['dynamic-source','dynamic_source_language'],['dynamic-target','dynamic_target_language'],['result-context-enabled','result_context_enabled'],['auto-copy','copy_translated_text'],['save-history','history'],['save-copy-history','copy_history']])setControl(id,d[key]);
-  if(tab==='tab-providers'){setControl('provider-select',d.translator_engine);setControl('ocr-engine',d.ocr_engine);setControl('hymt-preload',d.hymt_preload);setControl('hymt3-preload',d.hymt3_preload);setControl('ocr-preload',d.ocr_preload);providerForm()}
+  if(tab==='tab-providers'){setControl('provider-select',d.translator_engine);setControl('ocr-engine',d.ocr_engine);setControl('hymt-preload',d.hymt_preload);setControl('hymt3-preload',d.hymt3_preload);setControl('ocr-preload',d.ocr_preload);setControl('model-release-policy',d.model_release_policy||'window');setControl('model-idle-minutes',d.model_idle_minutes||5);providerForm()}
   if(tab==='tab-shortcuts')for(const[key,id]of Object.entries(keyFields))setControl(id,d[key]);
   if(tab==='tab-windows')window.PaperBridgeToolbarSettings?.resetCurrent(d);
   if(tab==='tab-dynamic')window.PaperBridgeDynamic?.read(d);

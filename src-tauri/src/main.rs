@@ -361,6 +361,7 @@ fn main() {
                 }
             });
             inference::sync_preload(&crate::config::read().unwrap_or_default());
+            model_lifecycle::start_cleanup();
             use tauri::{
                 menu::MenuBuilder,
                 tray::{MouseButton, TrayIconBuilder, TrayIconEvent},

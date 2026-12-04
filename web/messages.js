@@ -7134,5 +7134,60 @@ window.PAPERBRIDGE_MESSAGES={
     "en": "This translation was stopped",
     "zht": "已停止本次翻譯",
     "ja": "今回の翻訳を停止しました"
+  },
+  "自动释放模型": {
+    "en": "Release automatic models",
+    "zht": "自動釋放模型",
+    "ja": "自動読み込みモデルの解放"
+  },
+  "相关小窗全部关闭后": {
+    "en": "After all related popups close",
+    "zht": "相關小窗全部關閉後",
+    "ja": "関連する小窓をすべて閉じた後"
+  },
+  "空闲后释放": {
+    "en": "After an idle timeout",
+    "zht": "閒置後釋放",
+    "ja": "アイドル時間後"
+  },
+  "程序退出时": {
+    "en": "When the app exits",
+    "zht": "程式結束時",
+    "ja": "アプリ終了時"
+  },
+  "每次翻译完成后": {
+    "en": "After each translation",
+    "zht": "每次翻譯完成後",
+    "ja": "各翻訳の完了後"
+  },
+  "空闲时间（分钟）": {
+    "en": "Idle timeout (minutes)",
+    "zht": "閒置時間（分鐘）",
+    "ja": "アイドル時間（分）"
+  },
+  "仅影响自动加载的 HY-MT 模型；手动加载及启动时预加载的模型保持常驻。关闭小窗后：使用该模型的最后一个小窗关闭且任务完成时释放；主页面和文档翻译按空闲时间释放。": {
+    "en": "Applies only to automatically loaded HY-MT models. Manually loaded and startup-preloaded models stay resident. The popup option releases the model after its last popup closes and pending tasks finish; main-page and document translations use the idle timeout.",
+    "zht": "僅影響自動載入的 HY-MT 模型；手動載入及啟動時預先載入的模型保持常駐。關閉小窗後：使用該模型的最後一個小窗關閉且工作完成時釋放；主頁面與文件翻譯依閒置時間釋放。",
+    "ja": "自動読み込みの HY-MT モデルにのみ適用します。手動・起動時に読み込んだモデルは常駐します。小窓の場合は関連する最後の小窓を閉じ、処理が完了すると解放します。メイン画面と文書の翻訳にはアイドル時間を適用します。"
+  },
+  "模型释放策略无效": {
+    "en": "Invalid model release policy",
+    "zht": "模型釋放策略無效",
+    "ja": "モデルの解放方法が無効です"
+  },
+  "模型空闲时间应为 1–60 分钟": {
+    "en": "Model idle timeout must be 1–60 minutes",
+    "zht": "模型閒置時間應為 1–60 分鐘",
+    "ja": "モデルのアイドル時間は1～60分で指定してください"
+  },
+  "正在加载": {
+    "en": "Loading",
+    "zht": "正在載入",
+    "ja": "読み込み中"
+  },
+  "翻译中": {
+    "en": "Translating",
+    "zht": "翻譯中",
+    "ja": "翻訳中"
   }
 };

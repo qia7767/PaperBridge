@@ -5,18 +5,7 @@ html[data-theme=dark] .hymt-options select,html[data-theme=dark] .hymt-options i
 .hymt-options [data-hymt=model][data-installed=false],.hymt-options [data-hymt=model] option[data-installed=false]{color:#94a3b8}
 html[data-theme=dark] .hymt-options [data-hymt=model][data-installed=true],html[data-theme=dark] .hymt-options [data-hymt=model] option[data-installed=true]{color:#93c5fd}
 
-.hymt-active-summary{flex-basis:100%;font-size:14px;color:#476c9e}.hymt-active-summary[hidden]{display:none}
-.hymt-active-summary{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;line-height:1.5;min-width:0}
-.hymt-state-label{flex:none;border-radius:6px;padding:2px 8px;background:#f1f5f9;color:#64748b;font-size:13px}
-.hymt-active-detail{overflow-wrap:anywhere;min-width:0}
-.hymt-state-note{flex-basis:100%;color:#64748b;font-size:13px}.hymt-state-note:empty{display:none}
-.hymt-active-summary[data-state=loaded] .hymt-state-label{background:#ecfdf5;color:#047857}
-.hymt-active-summary:is([data-state=loading],[data-state=running]) .hymt-state-label{background:#eff6ff;color:#2563eb}
-html[data-theme=dark] .hymt-active-summary{color:var(--pb-text)}
-html[data-theme=dark] .hymt-state-note{color:var(--pb-text-secondary)}
-html[data-theme=dark] .hymt-state-label{background:var(--pb-field);color:var(--pb-text-secondary)}
-html[data-theme=dark] .hymt-active-summary[data-state=loaded] .hymt-state-label{background:#153f35;color:#86efac}
-html[data-theme=dark] .hymt-active-summary:is([data-state=loading],[data-state=running]) .hymt-state-label{background:#243c5c;color:#93c5fd}
+.hymt-active-summary{font-size:13px;color:#64748b}.hymt-active-summary[hidden]{display:none}
 .model-controls label[hidden]{display:none!important}
 .hymt-options label:has([data-hymt=model]){width:230px;max-width:100%}
 .hymt-options label:has([data-hymt=device]){width:180px;max-width:100%}

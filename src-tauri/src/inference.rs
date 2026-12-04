@@ -184,6 +184,17 @@ fn local_slot(engine: &str) -> (&'static Mutex<Option<Server>>, &'static AtomicB
         (&HYMT, &HYMT_UPDATING)
     }
 }
+pub fn release_automatic_models() {
+    let Ok(config) = crate::config::read() else { return };
+    for engine in ["hymt", "hymt3"] {
+        let (slot, _) = local_slot(engine);
+        if let Ok(mut slot) = slot.try_lock() {
+            if crate::model_lifecycle::claim_automatic_release(engine, &config) {
+                if let Some(server) = slot.take() { crate::model_lifecycle::stop(&server.child); }
+            }
+        }
+    }
+}
 static ARGOS_UPDATING: AtomicBool = AtomicBool::new(false);
 pub struct ModelUpdate(&'static AtomicBool);
 impl Drop for ModelUpdate {
@@ -528,9 +539,9 @@ fn hymt(
     preload: bool,
     selection: &Value,
     terminology: &str,
+    ticket: u64,
 ) -> Result<String, String> {
     let engine = crate::hymt_models::engine_for_config(selection);
-    let ticket = crate::model_lifecycle::epoch(engine);
     let resident = preload || crate::model_lifecycle::resident(engine);
     let result = hymt_inner(
         text,
@@ -609,6 +620,7 @@ pub fn sync_preload(c: &Value) {
                 .to_owned();
             let ticket = crate::model_lifecycle::epoch(&key);
             let _ = crate::model_lifecycle::loading(&key, ticket);
+            crate::model_lifecycle::pin(&key, ticket);
             std::thread::spawn(move || {
                 let _ = crate::model_lifecycle::warm(&key, &source, &target, ticket);
             });
@@ -766,6 +778,9 @@ pub fn translate_with_session(
         if src == dst {
             output = input.clone()
         } else {
+            let _model_use = if crate::hymt_models::is_local(id) {
+                Some(crate::model_lifecycle::begin_use(id, session)?)
+            } else { None };
             let chunks = split_chunks(
                 &input,
                 match id {
@@ -781,9 +796,10 @@ pub fn translate_with_session(
                         &part,
                         src,
                         dst,
-                        c["hymt_preload"].as_bool().unwrap_or(false),
+                        c["hymt_preload"].as_bool().unwrap_or(false) || c["model_release_policy"] != "request",
                         &c,
                         &reference,
+                        _model_use.as_ref().unwrap().ticket(),
                     )?,
                     "argos" => runtime(
                         "argos",

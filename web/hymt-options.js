@@ -9,22 +9,14 @@
  function mount(host,data,engine){
   if(host._hymtOptions){host._hymtOptions.select(engine||data?.engine||host.dataset.hymtEngine,data);return host._hymtOptions;}
   host.classList.add('hymt-options');
-  host.innerHTML='<label><span data-hymt="model-label"></span><select data-hymt="model"></select></label><label><span>运行设备</span><select data-hymt="device" aria-label="运行设备"></select></label><label class="hymt-threads"><span>CPU 线程</span><input data-hymt="threads" type="number" min="0" max="256" title="0 表示自动；CPU 线程也用于 GPU 推理时的辅助计算" aria-label="CPU 线程数"></label><button type="button" class="plain-action" data-hymt="gpu-install" hidden>安装 GPU 引擎</button><div class="hymt-active-summary" role="status"><span class="hymt-state-label"></span><span class="hymt-active-detail"></span><span class="hymt-state-note"></span></div><span class="hymt-option-message" role="status"></span>';
+  host.innerHTML='<label><span data-hymt="model-label"></span><select data-hymt="model"></select></label><label><span>运行设备</span><select data-hymt="device" aria-label="运行设备"></select></label><label class="hymt-threads"><span>CPU 线程</span><input data-hymt="threads" type="number" min="0" max="256" title="0 表示自动；CPU 线程也用于 GPU 推理时的辅助计算" aria-label="CPU 线程数"></label><button type="button" class="plain-action" data-hymt="gpu-install" hidden>安装 GPU 引擎</button><span class="hymt-active-summary" role="status"></span><span class="hymt-option-message" role="status"></span>';
   const model=host.querySelector('[data-hymt=model]'),device=host.querySelector('[data-hymt=device]'),threads=host.querySelector('[data-hymt=threads]'),message=host.querySelector('.hymt-option-message'),summary=host.querySelector('.hymt-active-summary'),gpuInstall=host.querySelector('[data-hymt=gpu-install]');let family=localEngine(engine||data?.engine),ready=false,busy=false,active=null,request=0,options=null;
   function renderState(){
    if(!ready)return;
    const state=modelStates?.[family]||(options?.active?'loaded':'unloaded');active=state==='unloaded'?null:(modelStates?modelStates[family+'_active']:options?.active);
-   const selected={hymt_model_id:model.value,hymt_device:device.value,hymt_cpu_threads:Number(threads.value)},actual=active||selected;
-   const name=options.models.find(m=>m.id===actual.hymt_model_id)?.name||actual.hymt_model_id;
-   const gpu=(options.devices||[]).find(d=>d.id===actual.hymt_device)?.name?.replace(/\s*\([^)]*MiB[^)]*\)\s*$/,'')||actual.hymt_device;
-   const deviceName=actual.hymt_device==='cpu'?'CPU':'GPU · '+gpu;
-   const different=active&&Object.keys(selected).some(key=>selected[key]!==active[key]);
-   const note=state==='unloaded'?'首次翻译时按所选模型和设备运行，也可手动加载':different?(state==='running'?'本次仍使用上面的配置；下次按需运行使用所选配置':'待用配置与当前模型不同；释放后再加载才能切换'):state==='running'?'本次按需运行，完成后自动释放':'';
-   const translate=value=>window.PaperBridgeI18n?.t(value)||value;
-   const texts=[{unloaded:'未加载',loading:'正在加载',loaded:'已常驻',running:'按需运行中'}[state]||'未加载',(active?'实际使用：{0} · {1}':'待用配置：{0} · {1}'),note];
-   texts[1]=translate(texts[1]).replace('{0}',()=>name||'').replace('{1}',()=>deviceName||'');
-   for(const [index,selector]of ['.hymt-state-label','.hymt-active-detail','.hymt-state-note'].entries()){const element=summary.querySelector(selector),text=index===1?texts[index]:translate(texts[index]);if(element.textContent!==text)element.textContent=text;}
-   if(summary.hidden)summary.hidden=false;if(summary.dataset.state!==state)summary.dataset.state=state;summary.classList.toggle('selection-differs',Boolean(different));
+   const text=window.PaperBridgeI18n?.t({unloaded:'未加载',loading:'正在加载',loaded:'已加载',running:'翻译中'}[state]||'未加载')||'未加载';
+   if(summary.textContent!==text)summary.textContent=text;
+   summary.dataset.state=state;summary.hidden=Boolean(host.closest('#settings-providers'));
   }
   function lock(value){for(const element of [model,device,threads])element.disabled=value;}
   function update(value){if(!value?.models||(value.engine&&value.engine!==family))return;options=value;ready=true;gpuInstall.hidden=value.gpu_installed!==false;

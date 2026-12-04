@@ -153,6 +153,7 @@ pub fn enqueue_at(mut payload: serde_json::Value) -> Result<(String, u64), Strin
     if !valid_payload(&id, &payload) {
         return Err("翻译结果无效".into());
     }
+    crate::model_lifecycle::session_opened(&id);
     let options = if existing.is_some() {
         crate::result_options::current(&id)
     } else {
@@ -520,6 +521,7 @@ pub fn geometry_changed(window: &tauri::Window) {
     }
 }
 pub fn forget(label: &str) {
+    crate::model_lifecycle::session_closed(label);
     crate::result_options::closed(label);
     crate::result_inputs::closed(label);
     if let Ok(mut values) = RESULTS.lock() {
@@ -609,6 +611,7 @@ fn schedule_open(app: &tauri::AppHandle, id: &str) {
                     .build();
             match result {
                 Ok(w) => {
+                    crate::model_lifecycle::session_opened(&label);
                     #[cfg(windows)]
                     crate::edit_menu::install(&w);
                     let restored = crate::config::read()

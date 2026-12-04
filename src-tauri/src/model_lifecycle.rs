@@ -1,19 +1,97 @@
 use serde_json::{json, Value};
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     process::Child,
     sync::{Arc, LazyLock, Mutex},
+    time::{Duration, Instant},
 };
 #[derive(Default)]
 struct State {
     epoch: u64,
     phase: u8,
     selection: Option<Value>,
+    pinned: bool,
+    users: HashSet<String>,
+    in_flight: usize,
+    last_used: Option<Instant>,
+    had_window: bool,
+    last_unscoped: Option<Instant>,
 }
 static STATES: LazyLock<Mutex<HashMap<String, State>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 static CHILDREN: LazyLock<Mutex<HashMap<String, Arc<Mutex<Child>>>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
+static OPEN_SESSIONS: LazyLock<Mutex<HashSet<String>>> = LazyLock::new(|| Mutex::new(HashSet::new()));
+static CLEANUP: (Mutex<()>, std::sync::Condvar) = (Mutex::new(()), std::sync::Condvar::new());
+pub fn wake_cleanup() { CLEANUP.1.notify_one(); }
+pub fn start_cleanup() {
+    std::thread::spawn(|| loop {
+        crate::inference::release_automatic_models();
+        let guard = CLEANUP.0.lock().unwrap();
+        let _waited = CLEANUP.1.wait_timeout(guard, Duration::from_secs(5));
+    });
+}
+pub fn session_opened(label: &str) {
+    OPEN_SESSIONS.lock().unwrap().insert(label.into());
+}
+pub fn session_closed(label: &str) {
+    let mut sessions = OPEN_SESSIONS.lock().unwrap();
+    sessions.remove(label);
+    for state in STATES.lock().unwrap().values_mut() { state.users.remove(label); }
+    drop(sessions);
+    wake_cleanup();
+}
+pub struct Use<'a> { key: &'a str, ticket: u64, unscoped: bool }
+impl Use<'_> { pub fn ticket(&self) -> u64 { self.ticket } }
+pub fn begin_use<'a>(key: &'a str, session: Option<&str>) -> Result<Use<'a>, String> {
+    let sessions = OPEN_SESSIONS.lock().map_err(|_| "模型状态锁定")?;
+    if session.is_some_and(|label| !sessions.contains(label)) { return Err("翻译小窗已关闭".into()); }
+    let mut states = STATES.lock().map_err(|_| "模型状态锁定")?;
+    let state = states.entry(key.into()).or_default();
+    state.in_flight += 1;
+    state.last_used = Some(Instant::now());
+    if let Some(label) = session { state.users.insert(label.into()); state.had_window = true; }
+    Ok(Use { key, ticket: state.epoch, unscoped: session.is_none() })
+}
+impl Drop for Use<'_> {
+    fn drop(&mut self) {
+        if let Ok(mut states) = STATES.lock() {
+            if let Some(state) = states.get_mut(self.key).filter(|s| s.epoch == self.ticket) {
+                state.in_flight = state.in_flight.saturating_sub(1);
+                state.last_used = Some(Instant::now());
+                if self.unscoped { state.last_unscoped = state.last_used; }
+            }
+        }
+        wake_cleanup();
+    }
+}
+pub fn pin(key: &str, ticket: u64) {
+    if let Ok(mut states) = STATES.lock() {
+        let state = states.entry(key.into()).or_default();
+        if state.epoch == ticket { state.pinned = true; }
+    }
+}
+fn release_due(state: &State, policy: &str, idle: Duration, now: Instant) -> bool {
+    if state.pinned || state.in_flight != 0 || state.phase != 2 || state.last_used.is_none() { return false; }
+    match policy {
+        "app" => false,
+        "request" => true,
+        "window" if state.had_window => state.users.is_empty() && state.last_unscoped.is_none_or(|last| now.saturating_duration_since(last) >= idle),
+        _ => state.last_used.is_some_and(|last| now.saturating_duration_since(last) >= idle),
+    }
+}
+// The inference slot is held by the caller: a newly started request cannot reuse a server being stopped.
+pub fn claim_automatic_release(key: &str, config: &Value) -> bool {
+    let mut states = STATES.lock().unwrap();
+    let Some(state) = states.get_mut(key) else { return false };
+    let idle = Duration::from_secs(config["model_idle_minutes"].as_u64().unwrap_or(5).clamp(1,60) * 60);
+    if !release_due(state, config["model_release_policy"].as_str().unwrap_or("window"), idle, Instant::now()) { return false; }
+    let next = state.epoch + 1;
+    *state = State { epoch: next, ..State::default() };
+    drop(states);
+    changed();
+    true
+}
 fn changed() {
     use tauri::Emitter;
     if let Some(app) = crate::system::APP.get() {
@@ -123,6 +201,12 @@ pub fn cancel(key: &str) {
         s.epoch += 1;
         s.phase = 0;
         s.selection = None;
+        s.pinned = false;
+        s.users.clear();
+        s.in_flight = 0;
+        s.last_used = None;
+        s.had_window = false;
+        s.last_unscoped = None;
     }
     let child = CHILDREN.lock().ok().and_then(|c| c.get(key).cloned());
     if let Some(child) = child {
@@ -268,6 +352,7 @@ fn model_control_blocking(
         None
     };
     loading(&engine, ticket)?;
+    pin(&engine, ticket);
     {
         if let Some(selection) = selection {
             let result = crate::inference::warm_hymt_selection(ticket, &selection);
@@ -281,6 +366,56 @@ fn model_control_blocking(
 }
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn release_policies_protect_busy_pinned_and_shared_models() {
+        use super::*;
+        let now=Instant::now();let idle=Duration::from_secs(300);
+        let mut state=State { phase:2,last_used:Some(now-idle),had_window:true,..State::default() };
+        for policy in ["window","idle","request"] { assert!(release_due(&state,policy,idle,now)); }
+        assert!(!release_due(&state,"app",idle,now));
+        state.users.insert("result-one".into());
+        assert!(!release_due(&state,"window",idle,now));
+        state.last_used=Some(now);
+        assert!(!release_due(&state,"idle",idle,now));
+        state.in_flight=1;
+        assert!(!release_due(&state,"request",idle,now));
+        state.in_flight=0;state.pinned=true;
+        for policy in ["window","idle","request","app"] { assert!(!release_due(&state,policy,idle,now)); }
+    }
+    #[test]
+    fn last_window_release_waits_for_the_final_inference() {
+        use super::*;
+        let key="test-retained-shared";let config=serde_json::json!({"model_release_policy":"window"});
+        session_opened("retained-window-a");session_opened("retained-window-b");
+        let a=begin_use(key,Some("retained-window-a")).unwrap();
+        finish(key,a.ticket(),true);drop(a);
+        let b=begin_use(key,Some("retained-window-b")).unwrap();
+        session_closed("retained-window-a");
+        assert!(!claim_automatic_release(key,&config));
+        session_closed("retained-window-b");
+        assert!(!claim_automatic_release(key,&config));
+        assert!(begin_use(key,Some("retained-window-a")).is_err());
+        drop(b);
+        assert!(claim_automatic_release(key,&config));
+        assert!(!resident(key));
+    }
+    #[test]
+    fn main_page_use_gets_an_idle_grace_even_after_a_popup_closes() {
+        use super::*;
+        let now=Instant::now();let idle=Duration::from_secs(300);
+        let state=State {phase:2,had_window:true,last_used:Some(now),last_unscoped:Some(now),..State::default()};
+        assert!(!release_due(&state,"window",idle,now));
+        assert!(release_due(&state,"window",idle,now+idle));
+    }
+    #[test]
+    fn manual_load_is_exempt_and_a_canceled_lease_cannot_own_the_next_load() {
+        use super::*;
+        let key="test-retained-pinned";let old=begin_use(key,None).unwrap();
+        cancel(key);let next=begin_use(key,None).unwrap();finish(key,next.ticket(),true);
+        drop(old);drop(next);pin(key,epoch(key));
+        assert!(!claim_automatic_release(key,&serde_json::json!({"model_release_policy":"request"})));
+        cancel(key);assert!(!resident(key));
+    }
     #[test]
     fn on_demand_selection_is_visible_without_becoming_resident() {
         let key = "test-on-demand-selection";
