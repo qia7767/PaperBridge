@@ -83,7 +83,7 @@ pub fn runtime(kind: &str, mut request: Value) -> Result<Value, String> {
     let resident = ["argos", "ocr", "easyocr"].contains(&kind)
         && ["warmup", "ocr", "argos_translate"].contains(&request["action"].as_str().unwrap_or(""))
         && (kind != "ocr" || request["engine"] == "RapidOCR" || request["action"] == "warmup");
-    let _activity = resident.then_some(crate::model_lifecycle::Activity { key: kind, ticket });
+    let _activity = resident.then_some(crate::model_lifecycle::Activity { key: kind, ticket, phase: 1 });
     let handle = {
         let mut map = RUNTIMES.lock().map_err(|_| "运行时锁定")?;
         map.entry(kind.into())
@@ -342,6 +342,7 @@ fn hymt_inner(
     };
     let limit = (text.chars().count() * 3 + 96).clamp(128, 2048);
     if !preload {
+        let _activity = crate::model_lifecycle::on_demand(engine, ticket, selection)?;
         let temp = crate::root()?
             .join("data/temp")
             .join(format!("hymt-{}.txt", crate::id()));
@@ -548,9 +549,11 @@ fn hymt(
 }
 pub fn effective_hymt_config_for(selected: &Value, engine: &str) -> Value {
     let mut effective = crate::hymt_models::profile(selected, engine);
-    if let Some(active) = crate::model_lifecycle::active_selection(engine) {
-        for key in ["hymt_model_id", "hymt_device", "hymt_cpu_threads"] {
-            effective[key] = active[key].clone();
+    if crate::model_lifecycle::resident(engine) {
+        if let Some(active) = crate::model_lifecycle::active_selection(engine) {
+            for key in ["hymt_model_id", "hymt_device", "hymt_cpu_threads"] {
+                effective[key] = active[key].clone();
+            }
         }
     }
     effective
@@ -1043,6 +1046,29 @@ pub fn restart_runtime(kind: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn only_resident_models_override_the_next_selected_profile() {
+        let c = crate::config::defaults();
+        let mut running = crate::hymt_models::profile(&c, "hymt3");
+        running["hymt_model_id"] = json!("mt3-7b-iq2");
+        running["hymt_device"] = json!("Vulkan0");
+        let ticket = crate::model_lifecycle::epoch("hymt3");
+        {
+            let _activity = crate::model_lifecycle::on_demand("hymt3", ticket, &running).unwrap();
+            let states = crate::model_lifecycle::snapshot();
+            assert_eq!(states["hymt3"], "running");
+            assert_eq!(states["hymt3_active"]["hymt_device"], "Vulkan0");
+            let next = effective_hymt_config_for(&c, "hymt3");
+            assert_eq!(next["hymt_model_id"], c["hymt3_model_id"]);
+            assert_eq!(next["hymt_device"], c["hymt3_device"]);
+        }
+        assert_eq!(crate::model_lifecycle::snapshot()["hymt3"], "unloaded");
+        crate::model_lifecycle::loading("hymt3", ticket).unwrap();
+        crate::model_lifecycle::set_selection("hymt3", ticket, &running).unwrap();
+        assert_eq!(effective_hymt_config_for(&c, "hymt3")["hymt_model_id"], "mt3-7b-iq2");
+        assert_eq!(effective_hymt_config_for(&c, "hymt3")["hymt_device"], "Vulkan0");
+        crate::model_lifecycle::cancel("hymt3");
+    }
     #[test]
     fn contextual_hymt_prompt_translates_only_the_current_segment() {
         let p = hymt_prompt_with_references(

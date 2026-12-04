@@ -22,7 +22,7 @@ html[data-theme=dark] :is(td,th,.model-table tr,.model-row){border-color:var(--p
 html[data-theme=dark] :is(.status-installed,.installed,.badge.installed,[data-state=loaded]){background:#203e35;color:var(--pb-success);border-color:#426b5b}
 html[data-theme=dark] :is(.status-missing,.not-installed,.badge.missing){background:#29384c;color:var(--pb-subtle)}
 html[data-theme=dark] :is(.danger,.error,.block-error,.status-error,.model-control[data-state=loaded]){color:var(--pb-danger);background-color:#402a38;border-color:#80515f}
-html[data-theme=dark] :is(.model-control[data-state=loading],.status-loading){background:#243c5c;color:var(--pb-accent)}
+html[data-theme=dark] :is(.model-control[data-state=loading],.model-control[data-state=running],.status-loading){background:#243c5c;color:var(--pb-accent)}
 html[data-theme=dark] :is(.result-toast,.main-message,.toast,.toast-card,.notification){background:var(--pb-field);color:var(--pb-text);border-color:var(--pb-border);box-shadow:0 8px 26px #0005}
 html[data-theme=dark] :is(pre,.diagnostic-item,.block-columns textarea){background:var(--pb-field);color:var(--pb-text);border-color:var(--pb-border)}
 html[data-theme=dark] .pin-shape{fill:var(--pb-field)}

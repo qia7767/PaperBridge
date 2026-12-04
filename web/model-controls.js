@@ -6,18 +6,19 @@ function renderModelControls(){
   const b=$(id);if(!b)continue;
   const state=pendingModelLoads.has(key)?'loading':liveModelStates[key]||'unloaded';
   b.dataset.state=state;if(b.dataset.renderedState!==state){b.dataset.renderedState=state;b.replaceChildren();
-  if(state==='loading'){const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.classList.add('model-load-spinner');const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');circle.setAttribute('cx','12');circle.setAttribute('cy','12');circle.setAttribute('r','8');icon.append(circle);b.append(icon);b.setAttribute('aria-busy','true');}else b.removeAttribute('aria-busy');
-  const caption=document.createElement('span');caption.textContent={unloaded:'加载模型',loading:'取消加载',loaded:'释放模型'}[state];b.append(caption);}
-  b.title={unloaded:'将当前模型加载到内存；首次使用时也会按需加载',loading:'取消本次加载并释放已分配的内存',loaded:'释放当前实际加载的模型，保留磁盘文件；随后可加载下拉框所选模型'}[state];
+  if(['loading','running'].includes(state)){const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.classList.add('model-load-spinner');const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');circle.setAttribute('cx','12');circle.setAttribute('cy','12');circle.setAttribute('r','8');icon.append(circle);b.append(icon);b.setAttribute('aria-busy','true');}else b.removeAttribute('aria-busy');
+  const caption=document.createElement('span');caption.textContent={unloaded:'加载模型',loading:'取消加载',loaded:'释放模型',running:'停止本次翻译'}[state];b.append(caption);}
+  b.title={unloaded:'将当前模型加载到内存；首次使用时也会按需加载',loading:'取消本次加载并释放已分配的内存',loaded:'释放当前实际加载的模型，保留磁盘文件；随后可加载下拉框所选模型',running:'停止当前按需推理并释放内存，保留磁盘文件'}[state];
  }
  $('ocr-model-controls').hidden=!localOcrKey();
  $('hymt-settings').hidden=!localTranslationKey();
 }
-async function refreshModelControls(){const request=++modelStateRequest;try{const states=await invoke('model_states')||{};if(request!==modelStateRequest)return;liveModelStates=states;renderModelControls()}catch(e){if(request===modelStateRequest)renderModelControls()}}
+function updateModelControls(states){liveModelStates=states||{};window.PaperBridgeHymtOptions?.setModelStates(liveModelStates);renderModelControls()}
+async function refreshModelControls(){clearTimeout(modelPollTimer);const request=++modelStateRequest;try{const states=await invoke('model_states')||{};if(request!==modelStateRequest)return;updateModelControls(states)}catch(e){if(request===modelStateRequest)renderModelControls()}finally{if(request===modelStateRequest&&settings.open&&$('tab-providers').classList.contains('active')&&document.visibilityState!=='hidden')modelPollTimer=setTimeout(refreshModelControls,1500)}}
 async function controlModel(kind){
  if(kind==='translation')await window.PaperBridgeHymtOptions?.settled();const key=kind==='translation'?localTranslationKey():localOcrKey();if(!key)return;
  const id=kind==='translation'?'translation-model-control':'ocr-model-control',b=$(id),state=b.dataset.state;
- const action=state==='loading'?'cancel':state==='loaded'?'unload':'load',version=(modelButtonVersions.get(key)||0)+1;modelButtonVersions.set(key,version);modelStateRequest++;
+ const action=['loading','running'].includes(state)?'cancel':state==='loaded'?'unload':'load',version=(modelButtonVersions.get(key)||0)+1;modelButtonVersions.set(key,version);modelStateRequest++;
  if(action==='load'){pendingModelLoads.set(key,version);liveModelStates[key]='loading'}else{pendingModelLoads.delete(key);b.disabled=true}
  renderModelControls();
  const noticeKey='model-loading-'+key;const selected=document.querySelector('#settings-providers [data-hymt=model]'),device=document.querySelector('#settings-providers [data-hymt=device]');const detail=['hymt','hymt3'].includes(key)?[selected?.selectedOptions[0]?.textContent||(key==='hymt3'?'HY-MT3':'HY-MT1.5'),device?.selectedOptions[0]?.textContent||''].filter(Boolean).join(' · '):key==='ocr'?'RapidOCR':key==='easyocr'?'EasyOCR':'Argos';if(action==='load')window.notifyUser?.('正在后台加载模型',{key:noticeKey,detail,loading:true,duration:0});else window.dismissUserNotice?.(noticeKey);
@@ -25,14 +26,15 @@ async function controlModel(kind){
   const source=kind==='translation'?$('source').value:$('ocr-source').value,target=kind==='translation'?$('target').value:$('ocr-target').value;
   const states=await invoke('model_control',{engine:key,action,source:source==='auto'?'en':source,target});
   if(modelButtonVersions.get(key)!==version)return;
-  modelStateRequest++;liveModelStates=states||{};window.dispatchEvent(new Event('hymt-model-state-changed'));window.dispatchEvent(new Event('hymt-selection-changed'));
-  window.notifyUser?.({load:'模型已加载',cancel:'已取消加载',unload:'模型已释放'}[action],{key:noticeKey,level:action==='load'?'success':'info',detail:action==='unload'?'已释放内存，模型文件保留':''});
+  modelStateRequest++;updateModelControls(states);window.dispatchEvent(new Event('hymt-model-state-changed'));window.dispatchEvent(new Event('hymt-selection-changed'));
+  window.notifyUser?.(state==='running'?'已停止本次翻译':{load:'模型已加载',cancel:'已取消加载',unload:'模型已释放'}[action],{key:noticeKey,level:action==='load'?'success':'info',detail:action==='unload'?'已释放内存，模型文件保留':''});
  }catch(e){if(modelButtonVersions.get(key)===version&&!String(e).includes('已取消加载'))window.notifyUser?.('模型操作失败',{key:noticeKey,level:'error',detail:String(e)})}
  finally{if(pendingModelLoads.get(key)===version)pendingModelLoads.delete(key);b.disabled=false;await refreshModelControls()}
 }
 $('translation-model-control').onclick=()=>controlModel('translation');$('ocr-model-control').onclick=()=>controlModel('ocr');
-$('ocr-engine').addEventListener('change',refreshModelControls);$('settings-dialog').addEventListener('close',()=>{clearInterval(modelPollTimer)});
-$('settings').addEventListener('click',()=>{clearInterval(modelPollTimer);refreshModelControls();modelPollTimer=setInterval(()=>{if(settings.open)refreshModelControls();else clearInterval(modelPollTimer)},1000)});
+$('ocr-engine').addEventListener('change',refreshModelControls);$('settings-dialog').addEventListener('close',()=>clearTimeout(modelPollTimer));
+$('tab-providers').addEventListener('click',refreshModelControls);
+document.addEventListener('visibilitychange',()=>{if(settings.open)refreshModelControls()});
 for(const [id,kind]of [['reset-main-geometry','main'],['reset-result-geometry','result'],['reset-window-positions','positions']])$(id).onclick=async()=>{if(!await window.PaperBridgeConfirm.ask(kind==='positions'?'将所有窗口移回屏幕中央？窗口尺寸保持不变。':'重置此类窗口的尺寸与位置？'))return;try{await invoke('reset_window_geometry',{kind});window.notifyUser?.(kind==='positions'?'所有窗口已居中':'窗口尺寸与位置已重置',{level:'success'})}catch(e){window.notifyUser?.('重置失败',{level:'error',detail:String(e)})}};
 function setControl(id,value){const el=$(id);if(!el)return;if(el.type==='checkbox'){el.checked=value===true;el.dispatchEvent(new Event('change',{bubbles:true}));}else{el.value=value??'';el.dispatchEvent(new Event('change',{bubbles:true}))}}
 $('settings-reset-page').onclick=async()=>{

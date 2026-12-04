@@ -7069,5 +7069,70 @@ window.PAPERBRIDGE_MESSAGES={
     "en": "Administrator permission is required to remove the legacy system-wide startup entry",
     "zht": "舊版系統層級自動啟動項目需要管理員權限才能移除",
     "ja": "旧バージョンのシステム全体の自動起動項目を削除するには、管理者権限が必要です"
+  },
+  "已常驻": {
+    "en": "Resident",
+    "zht": "已常駐",
+    "ja": "常駐中"
+  },
+  "按需运行中": {
+    "en": "Running on demand",
+    "zht": "按需執行中",
+    "ja": "オンデマンド実行中"
+  },
+  "实际使用：{0} · {1}": {
+    "en": "In use: {0} · {1}",
+    "zht": "實際使用：{0} · {1}",
+    "ja": "使用中：{0} · {1}"
+  },
+  "待用配置：{0} · {1}": {
+    "en": "Selected: {0} · {1}",
+    "zht": "待用設定：{0} · {1}",
+    "ja": "次回の設定：{0} · {1}"
+  },
+  "首次翻译时按所选模型和设备运行，也可手动加载": {
+    "en": "The first translation uses the selected model and device; you can also load it manually",
+    "zht": "首次翻譯時依所選模型及裝置執行，也可手動載入",
+    "ja": "初回の翻訳で選択したモデルとデバイスを使用します。手動での読み込みも可能です"
+  },
+  "本次按需运行，完成后自动释放": {
+    "en": "This on-demand process releases the model when finished",
+    "zht": "本次按需執行，完成後自動釋放",
+    "ja": "今回の処理が完了するとモデルを自動的に解放します"
+  },
+  "本次仍使用上面的配置；下次按需运行使用所选配置": {
+    "en": "This run keeps the configuration above; the next on-demand run uses your selection",
+    "zht": "本次仍使用上述設定；下次按需執行時使用所選設定",
+    "ja": "今回は上記の設定を使用します。次回のオンデマンド実行では選択した設定を使用します"
+  },
+  "待用配置与当前模型不同；释放后再加载才能切换": {
+    "en": "The selection differs from the resident model; release it and load the selection to switch",
+    "zht": "待用設定與目前模型不同；釋放後重新載入才能切換",
+    "ja": "選択した設定は常駐中のモデルと異なります。解放してから再度読み込むと切り替わります"
+  },
+  "停止本次翻译": {
+    "en": "Stop this translation",
+    "zht": "停止本次翻譯",
+    "ja": "今回の翻訳を停止"
+  },
+  "停止当前按需推理并释放内存，保留磁盘文件": {
+    "en": "Stop this on-demand inference and release memory; keep model files",
+    "zht": "停止目前的按需推理並釋放記憶體，保留磁碟檔案",
+    "ja": "今回のオンデマンド推論を停止してメモリを解放します。モデルファイルは保持されます"
+  },
+  "未自动加载；首次翻译时会按需运行，也可手动加载": {
+    "en": "Not loaded automatically; the first translation runs on demand, or you can load it manually",
+    "zht": "未自動載入；首次翻譯時會按需執行，也可手動載入",
+    "ja": "自動では読み込みません。初回の翻訳時にオンデマンドで実行するか、手動で読み込めます"
+  },
+  "仅控制程序启动时是否提前加载；未加载时，首次翻译仍会按所选配置运行": {
+    "en": "Controls preloading at app startup only; if not loaded, the first translation still uses the selected configuration",
+    "zht": "僅控制程式啟動時是否預先載入；尚未載入時，首次翻譯仍會使用所選設定",
+    "ja": "アプリ起動時の事前読み込みのみを制御します。未読み込みでも初回の翻訳では選択した設定を使用します"
+  },
+  "已停止本次翻译": {
+    "en": "This translation was stopped",
+    "zht": "已停止本次翻譯",
+    "ja": "今回の翻訳を停止しました"
   }
 };

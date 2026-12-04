@@ -12,6 +12,7 @@
 .model-control{border:1px solid #d5dee9;border-radius:8px;background:#f1f5f9;color:#64748b;padding:8px 14px;cursor:pointer;font:inherit;min-width:100px;transition:background .15s}
 .model-control:hover{border-color:#93a5bd;background:#e8eef6}
 .model-control[data-state=loading]{background:#eff6ff;color:#2563eb;border-color:#bfdbfe}
+.model-control[data-state=running]{background:#eff6ff;color:#2563eb;border-color:#bfdbfe}
 .model-control[data-state=loaded]{background:#fff5f5;color:#c53d49;border-color:#f3c9ce}
 .model-control[data-state=loaded]:hover{background:#fee2e2}
 .model-control:disabled{opacity:.55;cursor:wait}

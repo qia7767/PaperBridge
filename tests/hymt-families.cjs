@@ -10,14 +10,14 @@ async function fixture(page,lang='zh'){
  await prepare(page,lang);
  await page.addInitScript(catalogue=>{
   Object.assign(cfg,{translator_engine:'hymt',hymt_model_id:'1.8b-q4_k_m',hymt_device:'Vulkan0',hymt_cpu_threads:2,hymt_preload:true,hymt3_model_id:'mt3-1.8b-q4_k_m',hymt3_device:'cpu',hymt3_cpu_threads:3,hymt3_preload:false});
-  const state={hymt:'loaded',hymt3:'unloaded'},old=__TAURI__.core.invoke;
+  const state=window.fixtureModelStates={hymt:'loaded',hymt3:'unloaded',hymt_active:{hymt_model_id:'1.8b-q4_k_m',hymt_device:'Vulkan0',hymt_cpu_threads:2},hymt3_active:null},old=__TAURI__.core.invoke;
   window.optionsFor=engine=>({engine,models:catalogue.filter(m=>m.family===(engine==='hymt3'?'3':'1.5')).map(m=>({...m,installed:m.available!==false})),cpu_installed:engine==='hymt',gpu_installed:engine==='hymt',selected_model:cfg[engine+'_model_id'],selected_device:cfg[engine+'_device'],cpu_threads:cfg[engine+'_cpu_threads'],devices:[{id:'cpu',name:'CPU'},{id:'Vulkan0',name:'NVIDIA GeForce RTX 4060 Laptop GPU (7957 MiB, 7181 MiB free)'}],active:engine==='hymt'?{hymt_model_id:'1.8b-q4_k_m',hymt_device:'Vulkan0',hymt_cpu_threads:2}:null});
   __TAURI__.core.invoke=async(cmd,args)=>{
    if(cmd==='model_inventory'){calls.push({cmd,args});return{platform:'windows',hymt_info:optionsFor('hymt'),hymt3_info:optionsFor('hymt3'),api_presets:[]};}
    if(cmd==='hymt_options'){calls.push({cmd,args});const value=structuredClone(optionsFor(args.engine));if(window.delayOld&&args.engine==='hymt')await new Promise(r=>setTimeout(r,160));return value;}
    if(cmd==='model_manager_view')return{category:'translation',engine:'hymt3'};
-   if(cmd==='model_states')return structuredClone(state);
-   if(cmd==='model_control'){calls.push({cmd,args});state[args.engine]=args.action==='load'?'loaded':'unloaded';return structuredClone(state);}
+   if(cmd==='model_states'){const snapshot=structuredClone(state);if(window.delayState){window.delayState=false;await new Promise(r=>setTimeout(r,120));}return snapshot;}
+   if(cmd==='model_control'){calls.push({cmd,args});state[args.engine]=args.action==='load'?'loaded':'unloaded';state[args.engine+'_active']=args.action==='load'?{hymt_model_id:cfg[args.engine+'_model_id'],hymt_device:cfg[args.engine+'_device'],hymt_cpu_threads:cfg[args.engine+'_cpu_threads']}:null;return structuredClone(state);}
    return old(cmd,args);
   };
  },catalogue);
@@ -43,17 +43,40 @@ async function settle(page){await page.evaluate(()=>PaperBridgeHymtOptions.settl
    const painted=await select.locator('..').locator('.language-current>span').evaluate(e=>{const style=getComputedStyle(e),r=e.getBoundingClientRect();return{height:r.height,line:parseFloat(style.lineHeight)||parseFloat(style.fontSize)*1.6,whiteSpace:style.whiteSpace,ellipsis:style.textOverflow}});
    assert.equal(painted.whiteSpace,'nowrap');assert.equal(painted.ellipsis,'ellipsis');assert.ok(painted.height<=Math.max(28,painted.line+1),JSON.stringify(painted));
    assert.match(await select.locator('..').locator('.language-trigger').getAttribute('title'),/7181 MiB free/);
+   await p.evaluate(()=>{fixtureModelStates.hymt3='loading';fixtureModelStates.hymt3_active={hymt_model_id:'mt3-1.8b-q4_k_m',hymt_device:'Vulkan0',hymt_cpu_threads:3};emit('model-state-changed',null)});
+   await p.waitForFunction(()=>document.querySelector('#translation-model-control').dataset.state==='loading');
+   assert.equal(await p.locator('#translation-model-control .model-load-spinner').count(),1);
+   // Implicit CLI inference publishes its actual configuration without replacing the selection.
+   await p.evaluate(()=>{fixtureModelStates.hymt3='running';fixtureModelStates.hymt3_active={hymt_model_id:'mt3-7b-iq2',hymt_device:'Vulkan0',hymt_cpu_threads:4};emit('model-state-changed',null)});
+   const summary=host.locator('.hymt-active-summary');await p.waitForFunction(()=>document.querySelector('#settings-providers .hymt-active-summary').dataset.state==='running');
+   assert.match(await summary.locator('.hymt-active-detail').innerText(),/7B.*IQ2.*GPU.*RTX 4060/i);
+   assert.equal(await host.locator('[data-hymt=model]').inputValue(),'mt3-1.8b-q4_k_m');
+   assert.equal(await summary.evaluate(e=>e.classList.contains('selection-differs')),true);
+   if(lang==='en')assert.doesNotMatch(await summary.innerText(),/\p{Script=Han}/u);
+   await p.click('#translation-model-control');await p.waitForFunction(()=>document.querySelector('#translation-model-control').dataset.state==='unloaded');
+   assert.equal(await p.evaluate(()=>calls.filter(c=>c.cmd==='model_control').at(-1).args.action),'cancel');
+   assert.doesNotMatch(await summary.locator('.hymt-active-detail').innerText(),/7B/);
+   await p.evaluate(()=>{window.delayState=true;refreshModelControls();fixtureModelStates.hymt3='loaded';fixtureModelStates.hymt3_active={hymt_model_id:'mt3-7b-iq2',hymt_device:'Vulkan0',hymt_cpu_threads:4};emit('model-state-changed',null)});
+   await p.waitForFunction(()=>document.querySelector('#translation-model-control').dataset.state==='loaded');await p.waitForTimeout(160);
+   assert.equal(await summary.getAttribute('data-state'),'loaded','Stale poll must not overwrite a state event');
+   assert.match(await summary.locator('.hymt-active-detail').innerText(),/7B.*IQ2.*GPU.*RTX 4060/i);
+   await p.evaluate(()=>{fixtureModelStates.hymt3='unloaded';fixtureModelStates.hymt3_active=null;emit('model-state-changed',null)});
+   await p.waitForFunction(()=>document.querySelector('#translation-model-control').dataset.state==='unloaded');
    // A delayed old-family response must not replace the new family's options.
    await pick(p,'#provider-select','hymt');await settle(p);await p.evaluate(()=>{window.delayOld=true;document.querySelector('#settings-providers .hymt-options')._hymtOptions.refresh()});await pick(p,'#provider-select','hymt3');await settle(p);await p.waitForTimeout(200);
    assert.equal(await host.locator('[data-hymt=model]').inputValue(),'mt3-1.8b-q4_k_m');
    await p.click('#translation-model-control');await p.waitForFunction(()=>calls.some(c=>c.cmd==='model_control'));
-   assert.equal(await p.evaluate(()=>calls.find(c=>c.cmd==='model_control').args.engine),'hymt3');
+   assert.equal(await p.evaluate(()=>calls.filter(c=>c.cmd==='model_control').at(-1).args.engine),'hymt3');
    await p.screenshot({path:path.join(output,'hymt-families-settings-'+lang+'.png')});await p.close();
   }
   const p=await browser.newPage({viewport:{width:1000,height:680}});p.on('pageerror',e=>errors.push(String(e)));await fixture(p);await p.goto(root+'models.html');await p.waitForSelector('tr[data-id="mt3-1.8b-q4_k_m"]');
   assert.deepEqual(await p.locator('.manager-engines button').allTextContents(),['HY-MT1.5','HY-MT3','Argos']);
   assert.equal(await p.locator('tr[data-id="1.8b-q4_k_m"]').count(),0);
   assert.equal(await p.locator('.manager-hymt-options').isVisible(),true);
+  await p.evaluate(()=>{fixtureModelStates.hymt3='running';fixtureModelStates.hymt3_active={hymt_model_id:'mt3-7b-iq2',hymt_device:'Vulkan0',hymt_cpu_threads:0};emit('model-state-changed',null)});
+  await p.waitForFunction(()=>document.querySelector('.manager-hymt-options .hymt-active-summary').dataset.state==='running');
+  assert.match(await p.locator('.manager-hymt-options .hymt-active-detail').innerText(),/7B.*IQ2.*GPU/);
+  assert.equal(await p.locator('.manager-hymt-options [data-hymt=model]').inputValue(),'mt3-1.8b-q4_k_m');
   assert.equal(await p.locator('tr[data-id="mt3-30b-a3b-iq2"] input').isDisabled(),true);
   await p.locator('tr[data-id=cpu_runtime] input').check();await p.locator('[data-act=install]').click();await p.waitForFunction(()=>calls.some(c=>c.cmd==='model_tool'&&c.args.action==='hymt3_cpu_install'));
   await p.waitForFunction(()=>!document.querySelector('[data-act=install]').disabled);
@@ -66,6 +89,6 @@ async function settle(page){await page.evaluate(()=>PaperBridgeHymtOptions.settl
    const p=await browser.newPage();p.on('pageerror',e=>errors.push(String(e)));await fixture(p);await p.addInitScript(mode=>{job.mode=mode;job.engine='hymt3'},mode);await p.goto(root+'result.html');await p.waitForSelector('body[data-result-mode]');
    assert.deepEqual(await p.locator('#engine option').evaluateAll(options=>options.filter(o=>['hymt','hymt3'].includes(o.value)).map(o=>o.textContent)),['HY-MT1.5','HY-MT3']);await p.close();
   }
-  assert.deepEqual(errors,[]);console.log('PASS: independent HY-MT1.5/HY-MT3 settings, stale-response isolation, explicit loading, separate catalogues/install routes, compact GPU names and four-language UI.');
+  assert.deepEqual(errors,[]);console.log('PASS: independent HY-MT profiles, on-demand and resident state events, actual model/device vs selection, cancellation and stale-poll isolation, separate install routes, compact GPU names and four-language UI.');
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

@@ -1412,3 +1412,16 @@ HY-MT3 模型	HY-MT3 model	HY-MT3 模型	HY-MT3 モデル
 找不到启动文件夹	Cannot locate the Startup folder	找不到啟動資料夾	スタートアップフォルダーが見つかりません
 更新启动设置失败	Cannot update startup settings	更新啟動設定失敗	起動設定を更新できません
 旧版系统级自启动项需要管理员权限才能移除	Administrator permission is required to remove the legacy system-wide startup entry	舊版系統層級自動啟動項目需要管理員權限才能移除	旧バージョンのシステム全体の自動起動項目を削除するには、管理者権限が必要です
+已常驻	Resident	已常駐	常駐中
+按需运行中	Running on demand	按需執行中	オンデマンド実行中
+实际使用：{0} · {1}	In use: {0} · {1}	實際使用：{0} · {1}	使用中：{0} · {1}
+待用配置：{0} · {1}	Selected: {0} · {1}	待用設定：{0} · {1}	次回の設定：{0} · {1}
+首次翻译时按所选模型和设备运行，也可手动加载	The first translation uses the selected model and device; you can also load it manually	首次翻譯時依所選模型及裝置執行，也可手動載入	初回の翻訳で選択したモデルとデバイスを使用します。手動での読み込みも可能です
+本次按需运行，完成后自动释放	This on-demand process releases the model when finished	本次按需執行，完成後自動釋放	今回の処理が完了するとモデルを自動的に解放します
+本次仍使用上面的配置；下次按需运行使用所选配置	This run keeps the configuration above; the next on-demand run uses your selection	本次仍使用上述設定；下次按需執行時使用所選設定	今回は上記の設定を使用します。次回のオンデマンド実行では選択した設定を使用します
+待用配置与当前模型不同；释放后再加载才能切换	The selection differs from the resident model; release it and load the selection to switch	待用設定與目前模型不同；釋放後重新載入才能切換	選択した設定は常駐中のモデルと異なります。解放してから再度読み込むと切り替わります
+停止本次翻译	Stop this translation	停止本次翻譯	今回の翻訳を停止
+停止当前按需推理并释放内存，保留磁盘文件	Stop this on-demand inference and release memory; keep model files	停止目前的按需推理並釋放記憶體，保留磁碟檔案	今回のオンデマンド推論を停止してメモリを解放します。モデルファイルは保持されます
+未自动加载；首次翻译时会按需运行，也可手动加载	Not loaded automatically; the first translation runs on demand, or you can load it manually	未自動載入；首次翻譯時會按需執行，也可手動載入	自動では読み込みません。初回の翻訳時にオンデマンドで実行するか、手動で読み込めます
+仅控制程序启动时是否提前加载；未加载时，首次翻译仍会按所选配置运行	Controls preloading at app startup only; if not loaded, the first translation still uses the selected configuration	僅控制程式啟動時是否預先載入；尚未載入時，首次翻譯仍會使用所選設定	アプリ起動時の事前読み込みのみを制御します。未読み込みでも初回の翻訳では選択した設定を使用します
+已停止本次翻译	This translation was stopped	已停止本次翻譯	今回の翻訳を停止しました

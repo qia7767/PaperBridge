@@ -14,6 +14,12 @@ static STATES: LazyLock<Mutex<HashMap<String, State>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 static CHILDREN: LazyLock<Mutex<HashMap<String, Arc<Mutex<Child>>>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
+fn changed() {
+    use tauri::Emitter;
+    if let Some(app) = crate::system::APP.get() {
+        let _ = app.emit("model-state-changed", ());
+    }
+}
 pub fn epoch(key: &str) -> u64 {
     STATES.lock().unwrap().entry(key.into()).or_default().epoch
 }
@@ -26,39 +32,71 @@ pub fn loading(key: &str, ticket: u64) -> Result<(), String> {
     if state.epoch != ticket {
         return Err("已取消加载".into());
     }
+    let updated = state.phase != 2 && state.phase != 1;
     if state.phase != 2 {
         state.phase = 1;
+    }
+    drop(states);
+    if updated {
+        changed();
     }
     Ok(())
 }
 pub fn finish(key: &str, ticket: u64, success: bool) {
+    let mut updated = false;
     if let Ok(mut states) = STATES.lock() {
         let state = states.entry(key.into()).or_default();
         if state.epoch == ticket {
-            state.phase = if success { 2 } else { 0 };
+            let phase = if success { 2 } else { 0 };
+            updated = state.phase != phase;
+            state.phase = phase;
         }
+    }
+    if updated {
+        changed();
     }
 }
 pub struct Activity<'a> {
     pub key: &'a str,
     pub ticket: u64,
+    pub phase: u8,
 }
 impl Drop for Activity<'_> {
     fn drop(&mut self) {
+        let mut updated = false;
         if let Ok(mut states) = STATES.lock() {
             if let Some(s) = states.get_mut(self.key) {
-                if s.epoch == self.ticket && s.phase == 1 {
+                if s.epoch == self.ticket && s.phase == self.phase {
                     s.phase = 0;
+                    s.selection = None;
+                    updated = true;
                 }
             }
         }
+        if updated {
+            changed();
+        }
     }
+}
+// Temporary CLI inference is observable, but must never count as a resident server.
+pub fn on_demand<'a>(key: &'a str, ticket: u64, config: &Value) -> Result<Activity<'a>, String> {
+    {
+        let mut states = STATES.lock().map_err(|_| "模型状态锁定")?;
+        let state = states.entry(key.into()).or_default();
+        if state.epoch != ticket {
+            return Err("已取消加载".into());
+        }
+        state.phase = 3;
+        state.selection = Some(selection_metadata(config));
+    }
+    changed();
+    Ok(Activity { key, ticket, phase: 3 })
 }
 pub fn resident(key: &str) -> bool {
     STATES
         .lock()
         .ok()
-        .and_then(|s| s.get(key).map(|s| s.phase != 0))
+        .and_then(|s| s.get(key).map(|s| matches!(s.phase, 1 | 2)))
         .unwrap_or(false)
 }
 pub fn track(key: &str, child: Child, ticket: u64) -> Result<Arc<Mutex<Child>>, String> {
@@ -90,6 +128,7 @@ pub fn cancel(key: &str) {
     if let Some(child) = child {
         stop(&child);
     }
+    changed();
 }
 pub fn cancel_all() {
     let keys = CHILDREN
@@ -118,7 +157,9 @@ pub fn snapshot() -> Value {
                         .map(|mut c| c.try_wait().ok().flatten().is_none())
                         .unwrap_or(true)
                 });
-        result[key] = json!(if phase == 1 {
+        result[key] = json!(if phase == 3 {
+            "running"
+        } else if phase == 1 {
             "loading"
         } else if phase == 2 && alive {
             "loaded"
@@ -136,10 +177,17 @@ pub fn set_selection(key: &str, ticket: u64, config: &Value) -> Result<(), Strin
     if state.epoch != ticket {
         return Err("已取消加载".into());
     }
-    state.selection = Some(
-        json!({"hymt_model_id":config["hymt_model_id"],"hymt_device":config["hymt_device"],"hymt_cpu_threads":config["hymt_cpu_threads"]}),
-    );
+    let selected = selection_metadata(config);
+    let updated = state.selection.as_ref() != Some(&selected);
+    state.selection = Some(selected);
+    drop(states);
+    if updated {
+        changed();
+    }
     Ok(())
+}
+fn selection_metadata(config: &Value) -> Value {
+    json!({"hymt_model_id":config["hymt_model_id"],"hymt_device":config["hymt_device"],"hymt_cpu_threads":config["hymt_cpu_threads"]})
 }
 pub fn active_selection(key: &str) -> Option<Value> {
     let (phase, selection) = STATES
@@ -233,6 +281,40 @@ fn model_control_blocking(
 }
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn on_demand_selection_is_visible_without_becoming_resident() {
+        let key = "test-on-demand-selection";
+        let ticket = super::epoch(key);
+        let mut c = crate::config::defaults();
+        c["hymt_model_id"] = serde_json::json!("mt3-7b-iq2");
+        c["hymt_device"] = serde_json::json!("Vulkan0");
+        {
+            let _activity = super::on_demand(key, ticket, &c).unwrap();
+            assert!(!super::resident(key));
+            let active = super::active_selection(key).unwrap();
+            assert_eq!(active["hymt_device"], "Vulkan0");
+            assert_eq!(active["hymt_model_id"], "mt3-7b-iq2");
+            assert_eq!(active.as_object().unwrap().len(), 3);
+        }
+        assert!(super::active_selection(key).is_none());
+        assert!(!super::resident(key));
+    }
+    #[test]
+    fn canceled_on_demand_guard_cannot_clear_a_new_load() {
+        let key = "test-on-demand-cancel";
+        let c = crate::config::defaults();
+        let old_ticket = super::epoch(key);
+        let activity = super::on_demand(key, old_ticket, &c).unwrap();
+        super::cancel(key);
+        let new_ticket = super::epoch(key);
+        super::loading(key, new_ticket).unwrap();
+        super::set_selection(key, new_ticket, &c).unwrap();
+        drop(activity);
+        assert!(super::resident(key));
+        assert!(super::active_selection(key).is_some());
+        assert!(super::on_demand(key, old_ticket, &c).is_err());
+        super::cancel(key);
+    }
     #[test]
     fn status_does_not_wait_for_a_busy_process_handle() {
         use crate::system::DesktopCommandExt;
