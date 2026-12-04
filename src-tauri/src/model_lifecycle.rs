@@ -16,6 +16,10 @@ struct State {
     last_used: Option<Instant>,
     had_window: bool,
     last_unscoped: Option<Instant>,
+    recent_gap: Option<Duration>,
+    recent_uses: u8,
+    load_started: Option<Instant>,
+    load_cost: Duration,
 }
 static STATES: LazyLock<Mutex<HashMap<String, State>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
@@ -48,6 +52,7 @@ pub fn begin_use<'a>(key: &'a str, session: Option<&str>) -> Result<Use<'a>, Str
     if session.is_some_and(|label| !sessions.contains(label)) { return Err("翻译小窗已关闭".into()); }
     let mut states = STATES.lock().map_err(|_| "模型状态锁定")?;
     let state = states.entry(key.into()).or_default();
+    observe_use(state, Instant::now());
     state.in_flight += 1;
     state.last_used = Some(Instant::now());
     if let Some(label) = session { state.users.insert(label.into()); state.had_window = true; }
@@ -71,6 +76,32 @@ pub fn pin(key: &str, ticket: u64) {
         if state.epoch == ticket { state.pinned = true; }
     }
 }
+fn observe_use(state: &mut State, now: Instant) {
+    if state.in_flight != 0 { return; }
+    let gap = state.last_used.map(|last| now.saturating_duration_since(last));
+    if gap.is_none_or(|gap| gap > Duration::from_secs(600)) {
+        state.recent_uses = 1;
+        state.recent_gap = None;
+    } else if let Some(gap) = gap {
+        state.recent_uses = state.recent_uses.saturating_add(1);
+        state.recent_gap = Some(Duration::from_secs(state.recent_gap.map(|old| (old.as_secs()*3+gap.as_secs())/4).unwrap_or(gap.as_secs())));
+    }
+}
+// O(1), process-local history only. Fixed minute values never use this heuristic.
+fn automatic_idle(state: &State, memory: Option<(u64,u64)>) -> Duration {
+    let mut seconds = 300u64;
+    if let Some(gap) = state.recent_gap {
+        if state.recent_uses >= 3 && gap.as_secs() <= 120 { seconds = 600; }
+        if (120..=600).contains(&gap.as_secs()) { seconds = seconds.max(gap.as_secs()*2); }
+    }
+    seconds = seconds.max(state.load_cost.as_secs().min(150)*6).clamp(30,900);
+    if let Some((total,available)) = memory.filter(|(total,_)|*total>0) {
+        let mib=available/1024/1024;
+        let percent=(available as f64/total as f64)*100.;
+        seconds=if mib<512 || percent<5. {30} else if mib<1024 || percent<15. {60} else if mib<2048 || percent<25. {seconds.min(180)} else {seconds};
+    }
+    Duration::from_secs(seconds)
+}
 fn release_due(state: &State, policy: &str, idle: Duration, now: Instant) -> bool {
     if state.pinned || state.in_flight != 0 || state.phase != 2 || state.last_used.is_none() { return false; }
     match policy {
@@ -85,10 +116,10 @@ pub fn claim_automatic_release(key: &str, config: &Value) -> bool {
     let mut states = STATES.lock().unwrap();
     let Some(state) = states.get_mut(key) else { return false };
     let (policy, minutes) = release_settings(key, config);
-    let idle = Duration::from_secs(minutes * 60);
+    let idle = if minutes == 0 {automatic_idle(state,crate::hymt_models::physical_memory())} else {Duration::from_secs(minutes*60)};
     if !release_due(state, policy, idle, Instant::now()) { return false; }
     let next = state.epoch + 1;
-    *state = State { epoch: next, ..State::default() };
+    *state = State { epoch: next, recent_gap:state.recent_gap, recent_uses:state.recent_uses, load_cost:state.load_cost, last_used:state.last_used, ..State::default() };
     drop(states);
     changed();
     true
@@ -97,7 +128,7 @@ fn release_settings<'a>(key: &str, config: &'a Value) -> (&'a str, u64) {
     let ocr = matches!(key, "ocr" | "easyocr" | "windowsocr" | "tesseract");
     let policy = if ocr { "ocr_model_release_policy" } else { "model_release_policy" };
     let minutes = if ocr { "ocr_model_idle_minutes" } else { "model_idle_minutes" };
-    (config[policy].as_str().unwrap_or("window"), config[minutes].as_u64().unwrap_or(5).clamp(1,60))
+    (config[policy].as_str().unwrap_or("window"), config[minutes].as_u64().unwrap_or(5).min(60))
 }
 fn changed() {
     use tauri::Emitter;
@@ -118,6 +149,7 @@ pub fn loading(key: &str, ticket: u64) -> Result<(), String> {
         return Err("已取消加载".into());
     }
     let updated = state.phase != 2 && state.phase != 1;
+    if updated { state.load_started = Some(Instant::now()); }
     if state.phase != 2 {
         state.phase = 1;
     }
@@ -132,6 +164,12 @@ pub fn finish(key: &str, ticket: u64, success: bool) {
     if let Ok(mut states) = STATES.lock() {
         let state = states.entry(key.into()).or_default();
         if state.epoch == ticket {
+            if let Some(started) = state.load_started.take() {
+                if success {
+                    let cost=started.elapsed().min(Duration::from_secs(150));
+                    state.load_cost=if state.load_cost.is_zero(){cost}else{Duration::from_secs((state.load_cost.as_secs()*3+cost.as_secs())/4)};
+                }
+            }
             let phase = if success { 2 } else { 0 };
             updated = state.phase != phase;
             state.phase = phase;
@@ -154,6 +192,7 @@ impl Drop for Activity<'_> {
                 if s.epoch == self.ticket && s.phase == self.phase {
                     s.phase = 0;
                     s.selection = None;
+                    s.load_started = None;
                     updated = true;
                 }
             }
@@ -214,6 +253,10 @@ pub fn cancel(key: &str) {
         s.last_used = None;
         s.had_window = false;
         s.last_unscoped = None;
+        s.recent_gap = None;
+        s.recent_uses = 0;
+        s.load_started = None;
+        s.load_cost = Duration::ZERO;
     }
     let child = CHILDREN.lock().ok().and_then(|c| c.get(key).cloned());
     if let Some(child) = child {
@@ -376,6 +419,41 @@ fn model_control_blocking(
 }
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn automatic_idle_adapts_to_usage_cost_and_memory_with_bounds() {
+        use super::*;
+        let healthy=Some((16*1024u64.pow(3),8*1024u64.pow(3)));
+        let mut state=State::default();
+        assert_eq!(automatic_idle(&state,None),Duration::from_secs(300));
+        state.recent_uses=4;state.recent_gap=Some(Duration::from_secs(20));
+        assert_eq!(automatic_idle(&state,healthy),Duration::from_secs(600));
+        state.recent_uses=2;state.recent_gap=Some(Duration::from_secs(480));
+        assert_eq!(automatic_idle(&state,healthy),Duration::from_secs(900));
+        state.recent_gap=None;state.load_cost=Duration::from_secs(120);
+        assert_eq!(automatic_idle(&state,healthy),Duration::from_secs(720));
+        assert_eq!(automatic_idle(&state,Some((16*1024u64.pow(3),128*1024u64.pow(2)))),Duration::from_secs(30));
+        assert_eq!(automatic_idle(&state,Some((16*1024u64.pow(3),1024u64.pow(3)))),Duration::from_secs(60));
+        assert_eq!(automatic_idle(&state,Some((16*1024u64.pow(3),3*1024u64.pow(3)))),Duration::from_secs(180));
+        state.pinned=true;state.phase=2;state.last_used=Some(Instant::now()-Duration::from_secs(1000));
+        assert!(!release_due(&state,"idle",automatic_idle(&state,healthy),Instant::now()));
+    }
+    #[test]
+    fn automatic_history_counts_bursts_and_survives_a_soft_release() {
+        use super::*;
+        let now=Instant::now();let mut state=State::default();
+        observe_use(&mut state,now);state.last_used=Some(now);
+        observe_use(&mut state,now+Duration::from_secs(10));
+        state.in_flight=1;observe_use(&mut state,now+Duration::from_secs(11));
+        assert_eq!(state.recent_uses,2);
+        state.in_flight=0;observe_use(&mut state,now+Duration::from_secs(700));assert_eq!(state.recent_uses,1);
+        let key="test-automatic-idle-zero";let usage=begin_use(key,None).unwrap();finish(key,usage.ticket(),true);drop(usage);
+        assert!(!claim_automatic_release(key,&serde_json::json!({"model_release_policy":"idle","model_idle_minutes":0})),"Zero selects automatic timing, not immediate eviction");
+        assert!(claim_automatic_release(key,&serde_json::json!({"model_release_policy":"request"})));
+        assert_eq!(STATES.lock().unwrap()[key].recent_uses,1);
+        assert!(STATES.lock().unwrap()[key].last_used.is_some());
+        assert_eq!(release_settings("ocr",&serde_json::json!({"ocr_model_idle_minutes":0})),("window",0));
+        cancel(key);
+    }
     #[test]
     fn translation_and_ocr_policies_are_independent() {
         use super::*;

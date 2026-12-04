@@ -140,7 +140,7 @@ pub fn fingerprint(c: &Value) -> String {
         c["hymt_cpu_threads"].as_u64().unwrap_or(0)
     )
 }
-fn physical_memory() -> Option<(u64, u64)> {
+pub(crate) fn physical_memory() -> Option<(u64, u64)> {
     #[cfg(windows)]
     {
         use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};

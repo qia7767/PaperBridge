@@ -119,3 +119,7 @@ html[data-theme=dark] #settings-tools>.settings-card+.settings-card,html[data-th
 html[data-theme=dark] .model-release-settings label{color:var(--pb-text)}
 #status-dot[data-state=unloaded]{background:#94a3b8}#status-dot[data-state=loaded]{background:#22c55e}
 #status-dot[data-state=loading]{background:#f59e0b}#status-dot:is([data-state=running],[data-state=online]){background:#3b82f6}
+
+.model-release-settings .number-control{width:80px;height:36px}
+.model-release-settings .number-control input[type=number]{border:1px solid #d7e0eb;border-radius:7px;background:#fff;color:#243650;font:inherit}
+html[data-theme=dark] .model-release-settings .number-control input[type=number]{background:var(--pb-field);color:var(--pb-text);border-color:var(--pb-border)}

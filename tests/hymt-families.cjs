@@ -81,6 +81,11 @@ async function settle(page){await page.evaluate(()=>PaperBridgeHymtOptions.settl
    await p.evaluate(()=>{currentSettings.platform.tesseract_resident=false;syncModelReleasePolicy()});assert.equal(await p.locator('#ocr-model-release-policy').isDisabled(),true);assert.equal(await p.locator('#ocr-model-release-policy').inputValue(),'request');
    await save(p);await p.waitForFunction(()=>!document.querySelector('#settings-save').disabled);assert.equal(await p.evaluate(()=>cfg.ocr_model_release_policy),'idle');
    await p.evaluate(()=>{currentSettings.platform.tesseract_resident=true;syncModelReleasePolicy()});await pick(p,'#ocr-engine','RapidOCR');assert.equal(await p.locator('#ocr-model-release-policy').inputValue(),'idle');await save(p);await p.waitForFunction(()=>!document.querySelector('#settings-save').disabled);
+   await pick(p,'#model-release-policy','idle');
+   for(const id of ['model-idle-minutes','ocr-model-idle-minutes']){const input=p.locator('#'+id),wrapper=input.locator('..');assert.equal(await wrapper.getAttribute('class'),'number-control');assert.equal(await input.getAttribute('min'),'0');await input.fill('0');assert.equal(await wrapper.locator('[data-step="-1"]').isDisabled(),true);await wrapper.locator('[data-step="1"]').click();assert.equal(await input.inputValue(),'1');await wrapper.locator('[data-step="-1"]').click();assert.equal(await input.inputValue(),'0');}
+   await save(p);await p.waitForFunction(()=>cfg.model_idle_minutes===0&&cfg.ocr_model_idle_minutes===0);
+   await p.click('#settings-close');await p.click('#settings');await p.click('#tab-providers');
+   for(const id of ['model-idle-minutes','ocr-model-idle-minutes']){assert.equal(await p.locator('#'+id).inputValue(),'0');assert.equal(await p.locator('#'+id).locator('..').locator('[data-step="-1"]').isDisabled(),true);}
    await p.screenshot({path:path.join(output,'hymt-families-settings-'+lang+'.png')});await p.close();
   }
   const p=await browser.newPage({viewport:{width:1000,height:680}});p.on('pageerror',e=>errors.push(String(e)));await fixture(p);await p.goto(root+'models.html');await p.waitForSelector('tr[data-id="mt3-1.8b-q4_k_m"]');

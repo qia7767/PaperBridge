@@ -7213,5 +7213,15 @@
     "en": "This Tesseract executable has no library interface; its model is released after each recognition",
     "zht": "此 Tesseract 程式缺少函式庫介面，每次辨識完成後自動釋放模型",
     "ja": "この Tesseract プログラムにはライブラリAPIがないため、認識処理ごとにモデルを解放します"
+  },
+  "0 表示自动：根据近期使用频率、首次加载耗时与系统内存余量，在 30 秒至 15 分钟之间调整；正在使用或手动加载的模型不会自动释放。": {
+    "en": "0 = automatic: adjusts between 30 seconds and 15 minutes using recent usage, first-load time and available system memory. Models in use or loaded manually are not automatically released.",
+    "zht": "0 表示自動：依近期使用頻率、首次載入耗時與系統可用記憶體，在 30 秒至 15 分鐘間調整；使用中或手動載入的模型不會自動釋放。",
+    "ja": "0 は自動：最近の使用頻度、初回読み込み時間、システムの空きメモリに応じて30秒～15分の間で調整します。処理中や手動読み込みのモデルは自動解放しません。"
+  },
+  "模型空闲时间应为 0–60 分钟，0 表示自动": {
+    "en": "Model idle timeout must be 0–60 minutes; 0 means automatic",
+    "zht": "模型閒置時間應為 0–60 分鐘，0 表示自動",
+    "ja": "モデルのアイドル時間は0～60分で指定してください。0は自動です"
   }
 }

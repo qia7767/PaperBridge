@@ -234,7 +234,7 @@ pub fn save(values: Value) -> Result<(), String> {
         } else if ["model_release_policy", "ocr_model_release_policy"].contains(&k.as_str()) {
             if !matches!(v.as_str(), Some("window" | "idle" | "app" | "request")) { return Err("模型释放策略无效".into()); }
         } else if ["model_idle_minutes", "ocr_model_idle_minutes"].contains(&k.as_str()) {
-            if !v.as_u64().is_some_and(|n| (1..=60).contains(&n)) { return Err("模型空闲时间应为 1–60 分钟".into()); }
+            if !v.as_u64().is_some_and(|n| n <= 60) { return Err("模型空闲时间应为 0–60 分钟，0 表示自动".into()); }
         } else if k == "interface_language" {
             if !v.as_str().is_some_and(crate::localization::supported) {
                 return Err("界面语言仅支持英语、简体中文、繁体中文和日语".into());
