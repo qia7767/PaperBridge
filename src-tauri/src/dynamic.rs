@@ -497,11 +497,12 @@ fn monitor(app: tauri::AppHandle, s: Arc<Session>, mut first_frame: Option<crate
                         let _ = cached;
                         return Ok(text.clone());
                     }
-                    let text = crate::capture::recognize(
+                    let text = crate::capture::recognize_for(
                         &frame,
                         &crate::result_inputs::ocr_engine_for(&s.label, &c),
                         &source,
                         &target,
+                        Some(&s.label),
                     )
                     .map(|v| v["text"].as_str().unwrap_or("").to_owned())?;
                     cached_ocr = Some((hash, text.clone()));

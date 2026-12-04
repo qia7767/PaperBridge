@@ -24,6 +24,7 @@ mod localization;
 mod model_lifecycle;
 mod model_manager;
 mod model_tools;
+mod native_ocr;
 mod popup_style;
 mod providers;
 mod result_inputs;
@@ -75,7 +76,7 @@ fn read_settings() -> Result<Value, String> {
     {
         let mut v = config::public()?;
         v["runtime_hotkeys"] = system::hotkey_status();
-        v["platform"] = json!({"os":std::env::consts::OS,"windows_ocr":cfg!(windows),"screenshot":"xcap","hotkeys":"tauri-global-shortcut","clipboard":"arboard"});
+        v["platform"] = json!({"os":std::env::consts::OS,"windows_ocr":cfg!(windows),"tesseract_resident":native_ocr::tesseract_available(),"screenshot":"xcap","hotkeys":"tauri-global-shortcut","clipboard":"arboard"});
         Ok(v)
     }
 }

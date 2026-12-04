@@ -285,13 +285,22 @@ pub fn forget(label: &str) {
     }
 }
 pub fn recognize(frame: &Frame, engine: &str, source: &str, target: &str) -> Result<Value, String> {
+    recognize_for(frame, engine, source, target, None)
+}
+pub fn recognize_for(frame: &Frame, engine: &str, source: &str, target: &str, session: Option<&str>) -> Result<Value, String> {
+    let native = match engine { "Windows" if cfg!(windows) => Some("windowsocr"), "Tesseract" if crate::native_ocr::tesseract_available() => Some("tesseract"), _ => None };
+    let usage = native.map(|key|crate::model_lifecycle::begin_use(key,session)).transpose()?;
+    let _activity = native.zip(usage.as_ref()).map(|(key,usage)|crate::model_lifecycle::Activity{key,ticket:usage.ticket(),phase:1});
+    if let (Some(key),Some(usage))=(native,usage.as_ref()) {crate::model_lifecycle::loading(key,usage.ticket())?;}
     let temp = crate::root()?
         .join("data/temp")
         .join(format!("ocr-{}.png", crate::id()));
     std::fs::create_dir_all(temp.parent().unwrap()).map_err(|e| e.to_string())?;
     let png = frame.png()?;
     std::fs::write(&temp, &png).map_err(|e| e.to_string())?;
-    let result = if engine == "Windows" {
+    let result = if native == Some("tesseract") {
+        crate::native_ocr::recognize(frame,source)
+    } else if engine == "Windows" {
         crate::system::windows_ocr(&temp, source)
     } else if engine.starts_with("preset:")
         || matches!(
@@ -323,10 +332,15 @@ pub fn recognize(frame: &Frame, engine: &str, source: &str, target: &str) -> Res
             } else {
                 "ocr"
             },
-            json!({"action":"ocr","path":temp,"engine":engine,"language":source,"executable":crate::model_tools::tesseract_path()}),
+            json!({"action":"ocr","path":temp,"engine":engine,"language":source,"executable":crate::model_tools::tesseract_path(),"session":session}),
         )
     };
     let _ = std::fs::remove_file(temp);
+    if let (Some(key),Some(usage))=(native,usage.as_ref()) {
+        if result.is_err() && crate::model_lifecycle::valid(key,usage.ticket()){crate::native_ocr::unload(key);}
+        crate::model_lifecycle::finish(key,usage.ticket(),result.is_ok());
+        if !crate::model_lifecycle::valid(key,usage.ticket()){return Err("已取消加载".into());}
+    }
     result
 }
 #[tauri::command]
@@ -447,7 +461,7 @@ pub fn process_frame(
     }
     let result = (|| {
         if ocr_only {
-            let data = recognize(&frame, &engine, source, target)?;
+            let data = recognize_for(&frame, &engine, source, target, Some(&job))?;
             let text = data["text"].as_str().unwrap_or("");
             if text.trim().is_empty() {
                 return Err("选区中没有识别到文字".into());
@@ -488,7 +502,7 @@ pub fn process_frame(
                 json!({"source":data["source"],"translated":data["translated"],"ocr_pending":false,"pending":false}),
             )?;
         } else {
-            let data = recognize(&frame, &engine, source, target)?;
+            let data = recognize_for(&frame, &engine, source, target, Some(&job))?;
             let text = data["text"].as_str().unwrap_or("");
             if text.trim().is_empty() {
                 return Err("选区中没有识别到文字".into());

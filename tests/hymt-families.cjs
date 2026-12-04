@@ -9,7 +9,7 @@ const output=path.resolve(__dirname,'../test-results');fs.mkdirSync(output,{recu
 async function fixture(page,lang='zh'){
  await prepare(page,lang);
  await page.addInitScript(catalogue=>{
-  Object.assign(cfg,{translator_engine:'hymt',hymt_model_id:'1.8b-q4_k_m',hymt_device:'Vulkan0',hymt_cpu_threads:2,hymt_preload:true,hymt3_model_id:'mt3-1.8b-q4_k_m',hymt3_device:'cpu',hymt3_cpu_threads:3,hymt3_preload:false});
+  Object.assign(cfg.platform,{tesseract_resident:true});Object.assign(cfg,{translator_engine:'hymt',hymt_model_id:'1.8b-q4_k_m',hymt_device:'Vulkan0',hymt_cpu_threads:2,hymt_preload:true,hymt3_model_id:'mt3-1.8b-q4_k_m',hymt3_device:'cpu',hymt3_cpu_threads:3,hymt3_preload:false});
   const state=window.fixtureModelStates={hymt:'loaded',hymt3:'unloaded',hymt_active:{hymt_model_id:'1.8b-q4_k_m',hymt_device:'Vulkan0',hymt_cpu_threads:2},hymt3_active:null},old=__TAURI__.core.invoke;
   window.optionsFor=engine=>({engine,models:catalogue.filter(m=>m.family===(engine==='hymt3'?'3':'1.5')).map(m=>({...m,installed:m.available!==false})),cpu_installed:engine==='hymt',gpu_installed:engine==='hymt',selected_model:cfg[engine+'_model_id'],selected_device:cfg[engine+'_device'],cpu_threads:cfg[engine+'_cpu_threads'],devices:[{id:'cpu',name:'CPU'},{id:'Vulkan0',name:'NVIDIA GeForce RTX 4060 Laptop GPU (7957 MiB, 7181 MiB free)'}],active:engine==='hymt'?{hymt_model_id:'1.8b-q4_k_m',hymt_device:'Vulkan0',hymt_cpu_threads:2}:null});
   __TAURI__.core.invoke=async(cmd,args)=>{
@@ -23,6 +23,7 @@ async function fixture(page,lang='zh'){
  },catalogue);
 }
 async function pick(page,id,value){const wrapper=page.locator(id).locator('..');await wrapper.locator('.language-trigger').click();await wrapper.locator('.language-option[data-value="'+value+'"]').click();}
+async function save(page){await page.locator('#toastDock .toast-close').evaluateAll(buttons=>buttons.forEach(b=>b.click()));await page.click('#settings-save');}
 async function settle(page){await page.evaluate(()=>PaperBridgeHymtOptions.settled());await page.waitForFunction(()=>![...document.querySelectorAll('.hymt-options:not([hidden]) [data-hymt=device]')].some(e=>e.disabled));}
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_BROWSER||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true}),errors=[];
@@ -48,11 +49,11 @@ async function settle(page){await page.evaluate(()=>PaperBridgeHymtOptions.settl
    assert.equal(await p.locator('#translation-model-control .model-load-spinner').count(),1);
    // Implicit CLI inference publishes its actual configuration without replacing the selection.
    await p.evaluate(()=>{fixtureModelStates.hymt3='running';fixtureModelStates.hymt3_active={hymt_model_id:'mt3-7b-iq2',hymt_device:'Vulkan0',hymt_cpu_threads:4};emit('model-state-changed',null)});
-   const summary=p.locator('#translation-model-state');await p.waitForFunction(()=>document.querySelector('#translation-model-state').dataset.state==='running');
+   const summary=p.locator('#translation-model-control');await p.waitForFunction(()=>document.querySelector('#translation-model-control').dataset.state==='running');
    await p.evaluate(async()=>{cfg.translator_engine='hymt3';await refreshStatus()});assert.match(await p.locator('#status-engine').innerText(),/HY-MT3 7B.*IQ2/i);assert.equal(await p.locator('#status-network').innerText(),'GPU');
    assert.equal(await host.locator('[data-hymt=model]').inputValue(),'mt3-1.8b-q4_k_m');
    assert.equal(await host.locator('.hymt-active-detail,.hymt-state-note').count(),0);assert.equal(await host.locator('.hymt-active-summary').isVisible(),false);
-   const alignment=await p.evaluate(()=>{const b=document.querySelector('#translation-model-control').getBoundingClientRect(),s=document.querySelector('#translation-model-state').getBoundingClientRect();return s.top>=b.bottom&&Math.abs(s.x+s.width/2-b.x-b.width/2)<2});assert.ok(alignment);
+   assert.equal(await p.locator('#translation-model-state').count(),0);
    if(lang==='en')assert.doesNotMatch(await summary.innerText(),/\p{Script=Han}/u);
    await p.click('#translation-model-control');await p.waitForFunction(()=>document.querySelector('#translation-model-control').dataset.state==='unloaded');
    assert.equal(await p.evaluate(()=>calls.filter(c=>c.cmd==='model_control').at(-1).args.action),'cancel');
@@ -70,8 +71,16 @@ async function settle(page){await page.evaluate(()=>PaperBridgeHymtOptions.settl
    assert.equal(await p.evaluate(()=>calls.filter(c=>c.cmd==='model_control').at(-1).args.engine),'hymt3');
    assert.equal(await p.locator('#model-release-policy').inputValue(),'window');
    await pick(p,'#model-release-policy','idle');assert.equal(await p.locator('#model-idle-setting').isVisible(),true);await p.locator('#model-idle-minutes').fill('3');
-   await p.click('#settings-save');await p.waitForFunction(()=>cfg.model_release_policy==='idle'&&cfg.model_idle_minutes===3);assert.equal(await p.locator('#settings-dialog').isVisible(),true);
-   await pick(p,'#model-release-policy','window');await p.click('#settings-save');await p.waitForFunction(()=>cfg.model_release_policy==='window');
+   await save(p);await p.waitForFunction(()=>cfg.model_release_policy==='idle'&&cfg.model_idle_minutes===3);assert.equal(await p.locator('#settings-dialog').isVisible(),true);
+   await pick(p,'#model-release-policy','window');await save(p);await p.waitForFunction(()=>cfg.model_release_policy==='window');
+   await pick(p,'#provider-select','argos');assert.equal(await p.locator('#model-release-settings').isVisible(),true);
+   await pick(p,'#provider-select','hymt3');
+   for(const engine of ['RapidOCR','EasyOCR','Windows','Tesseract']){await pick(p,'#ocr-engine',engine);assert.equal(await p.locator('#ocr-model-release-settings').isVisible(),true);assert.equal(await p.locator('#ocr-model-release-policy').isEnabled(),true);}
+   await pick(p,'#ocr-model-release-policy','idle');await p.locator('#ocr-model-idle-minutes').fill('2');
+   await save(p);await p.waitForFunction(()=>cfg.ocr_model_release_policy==='idle'&&cfg.ocr_model_idle_minutes===2);assert.equal(await p.locator('#model-release-policy').inputValue(),'window');
+   await p.evaluate(()=>{currentSettings.platform.tesseract_resident=false;syncModelReleasePolicy()});assert.equal(await p.locator('#ocr-model-release-policy').isDisabled(),true);assert.equal(await p.locator('#ocr-model-release-policy').inputValue(),'request');
+   await save(p);await p.waitForFunction(()=>!document.querySelector('#settings-save').disabled);assert.equal(await p.evaluate(()=>cfg.ocr_model_release_policy),'idle');
+   await p.evaluate(()=>{currentSettings.platform.tesseract_resident=true;syncModelReleasePolicy()});await pick(p,'#ocr-engine','RapidOCR');assert.equal(await p.locator('#ocr-model-release-policy').inputValue(),'idle');await save(p);await p.waitForFunction(()=>!document.querySelector('#settings-save').disabled);
    await p.screenshot({path:path.join(output,'hymt-families-settings-'+lang+'.png')});await p.close();
   }
   const p=await browser.newPage({viewport:{width:1000,height:680}});p.on('pageerror',e=>errors.push(String(e)));await fixture(p);await p.goto(root+'models.html');await p.waitForSelector('tr[data-id="mt3-1.8b-q4_k_m"]');

@@ -1,6 +1,6 @@
 let liveModelStates={},modelPollTimer,modelStateRequest=0;const pendingModelLoads=new Map(),modelButtonVersions=new Map();
 function localTranslationKey(){return ['hymt','hymt3','argos'].includes($('provider-select').value)?$('provider-select').value:null}
-function localOcrKey(){return {RapidOCR:'ocr',EasyOCR:'easyocr'}[$('ocr-engine').value]||null}
+function localOcrKey(){return {RapidOCR:'ocr',EasyOCR:'easyocr',Windows:'windowsocr',...(currentSettings?.platform?.tesseract_resident?{Tesseract:'tesseract'}:{})}[$('ocr-engine').value]||null}
 function renderModelControls(){
  for(const [id,key]of [['translation-model-control',localTranslationKey()],['ocr-model-control',localOcrKey()]]){
   const b=$(id);if(!b)continue;
@@ -10,7 +10,6 @@ function renderModelControls(){
   const caption=document.createElement('span');caption.textContent={unloaded:'加载模型',loading:'取消加载',loaded:'释放模型',running:'停止本次翻译'}[state];b.append(caption);}
   b.title={unloaded:'将当前模型加载到内存；首次使用时也会按需加载',loading:'取消本次加载并释放已分配的内存',loaded:'释放当前实际加载的模型，保留磁盘文件；随后可加载下拉框所选模型',running:'停止当前按需推理并释放内存，保留磁盘文件'}[state];
  }
- const state=liveModelStates[localTranslationKey()]||'unloaded',caption=$('translation-model-state');caption.textContent={unloaded:'未加载',loading:'正在加载',loaded:'已加载',running:'翻译中'}[pendingModelLoads.has(localTranslationKey())?'loading':state];caption.dataset.state=state;
  $('ocr-model-controls').hidden=!localOcrKey();
  $('hymt-settings').hidden=!localTranslationKey();
 }
@@ -22,7 +21,7 @@ async function controlModel(kind){
  const action=['loading','running'].includes(state)?'cancel':state==='loaded'?'unload':'load',version=(modelButtonVersions.get(key)||0)+1;modelButtonVersions.set(key,version);modelStateRequest++;
  if(action==='load'){pendingModelLoads.set(key,version);liveModelStates[key]='loading'}else{pendingModelLoads.delete(key);b.disabled=true}
  renderModelControls();
- const noticeKey='model-loading-'+key;const selected=document.querySelector('#settings-providers [data-hymt=model]'),device=document.querySelector('#settings-providers [data-hymt=device]');const detail=['hymt','hymt3'].includes(key)?[selected?.selectedOptions[0]?.textContent||(key==='hymt3'?'HY-MT3':'HY-MT1.5'),device?.selectedOptions[0]?.textContent||''].filter(Boolean).join(' · '):key==='ocr'?'RapidOCR':key==='easyocr'?'EasyOCR':'Argos';if(action==='load')window.notifyUser?.('正在后台加载模型',{key:noticeKey,detail,loading:true,duration:0});else window.dismissUserNotice?.(noticeKey);
+ const noticeKey='model-loading-'+key;const selected=document.querySelector('#settings-providers [data-hymt=model]'),device=document.querySelector('#settings-providers [data-hymt=device]');const detail=['hymt','hymt3'].includes(key)?[selected?.selectedOptions[0]?.textContent||(key==='hymt3'?'HY-MT3':'HY-MT1.5'),device?.selectedOptions[0]?.textContent||''].filter(Boolean).join(' · '):key==='ocr'?'RapidOCR':key==='easyocr'?'EasyOCR':key==='windowsocr'?'Windows OCR':key==='tesseract'?'Tesseract':'Argos';if(action==='load')window.notifyUser?.('正在后台加载模型',{key:noticeKey,detail,loading:true,duration:0});else window.dismissUserNotice?.(noticeKey);
  try{
   const source=kind==='translation'?$('source').value:$('ocr-source').value,target=kind==='translation'?$('target').value:$('ocr-target').value;
   const states=await invoke('model_control',{engine:key,action,source:source==='auto'?'en':source,target});
@@ -37,13 +36,13 @@ $('ocr-engine').addEventListener('change',refreshModelControls);$('settings-dial
 $('tab-providers').addEventListener('click',refreshModelControls);
 document.addEventListener('visibilitychange',()=>{if(settings.open)refreshModelControls()});
 for(const [id,kind]of [['reset-main-geometry','main'],['reset-result-geometry','result'],['reset-window-positions','positions']])$(id).onclick=async()=>{if(!await window.PaperBridgeConfirm.ask(kind==='positions'?'将所有窗口移回屏幕中央？窗口尺寸保持不变。':'重置此类窗口的尺寸与位置？'))return;try{await invoke('reset_window_geometry',{kind});window.notifyUser?.(kind==='positions'?'所有窗口已居中':'窗口尺寸与位置已重置',{level:'success'})}catch(e){window.notifyUser?.('重置失败',{level:'error',detail:String(e)})}};
-function setControl(id,value){const el=$(id);if(!el)return;if(el.type==='checkbox'){el.checked=value===true;el.dispatchEvent(new Event('change',{bubbles:true}));}else{el.value=value??'';el.dispatchEvent(new Event('change',{bubbles:true}))}}
+function setControl(id,value){const el=$(id);if(!el)return;if(el.type==='checkbox'){el.checked=value===true;el.dispatchEvent(new Event('change',{bubbles:true}));}else{if(id==='ocr-model-release-policy')delete el.dataset.residentPolicy;el.value=value??'';el.dispatchEvent(new Event('change',{bubbles:true}))}}
 $('settings-reset-page').onclick=async()=>{
  const toolbarPage=document.querySelector('#settings-dialog .settings-tab.active')?.id==='tab-windows';if(!await window.PaperBridgeConfirm.ask(toolbarPage?'恢复当前类型小窗的默认布局和预览宽度？保存设置后生效。':'恢复当前设置页的默认选项？保存设置后生效，不会删除模型或历史记录。'))return;
  try{
   const d=await invoke('default_settings'),tab=document.querySelector('#settings-dialog .settings-tab.active')?.id;
   if(tab==='tab-general')for(const[id,key]of [['interface-language','interface_language'],['ocr-source','ocr_translate_source_language'],['ocr-target','ocr_translate_target_language'],['selection-source','selection_translate_source_language'],['selection-target','selection_translate_target_language'],['dynamic-source','dynamic_source_language'],['dynamic-target','dynamic_target_language'],['result-context-enabled','result_context_enabled'],['auto-copy','copy_translated_text'],['save-history','history'],['save-copy-history','copy_history']])setControl(id,d[key]);
-  if(tab==='tab-providers'){setControl('provider-select',d.translator_engine);setControl('ocr-engine',d.ocr_engine);setControl('hymt-preload',d.hymt_preload);setControl('hymt3-preload',d.hymt3_preload);setControl('ocr-preload',d.ocr_preload);setControl('model-release-policy',d.model_release_policy||'window');setControl('model-idle-minutes',d.model_idle_minutes||5);providerForm()}
+  if(tab==='tab-providers'){setControl('provider-select',d.translator_engine);setControl('ocr-engine',d.ocr_engine);setControl('hymt-preload',d.hymt_preload);setControl('hymt3-preload',d.hymt3_preload);setControl('ocr-preload',d.ocr_preload);setControl('model-release-policy',d.model_release_policy||'window');setControl('model-idle-minutes',d.model_idle_minutes||5);setControl('ocr-model-release-policy',d.ocr_model_release_policy||'window');setControl('ocr-model-idle-minutes',d.ocr_model_idle_minutes||5);providerForm()}
   if(tab==='tab-shortcuts')for(const[key,id]of Object.entries(keyFields))setControl(id,d[key]);
   if(tab==='tab-windows')window.PaperBridgeToolbarSettings?.resetCurrent(d);
   if(tab==='tab-dynamic')window.PaperBridgeDynamic?.read(d);

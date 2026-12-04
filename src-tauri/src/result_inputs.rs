@@ -163,7 +163,7 @@ fn run_image(id: &str, job: ImageJob) {
             .as_str()
             .map(str::to_owned)
             .unwrap_or_else(|| ocr_engine_for(id, &c));
-        let value = crate::capture::recognize(
+        let value = crate::capture::recognize_for(
             &job.frame,
             if job.payload["mode"] == "ocr_only" {
                 job.payload["engine"].as_str().unwrap_or("RapidOCR")
@@ -172,6 +172,7 @@ fn run_image(id: &str, job: ImageJob) {
             },
             source,
             job.payload["target_code"].as_str().unwrap_or("zh"),
+            Some(id),
         )?;
         let text = value["text"].as_str().unwrap_or("");
         if text.trim().is_empty() {

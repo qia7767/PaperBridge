@@ -7188,5 +7188,30 @@
     "en": "Translating",
     "zht": "翻譯中",
     "ja": "翻訳中"
+  },
+  "每次识别完成后": {
+    "en": "After each recognition",
+    "zht": "每次辨識完成後",
+    "ja": "各認識の完了後"
+  },
+  "此引擎不常驻，每次识别完成后自动释放模型": {
+    "en": "This engine is not resident; its model is released after each recognition",
+    "zht": "此引擎不常駐，每次辨識完成後自動釋放模型",
+    "ja": "このエンジンは常駐せず、認識処理が完了するたびにモデルを解放します"
+  },
+  "仅影响自动加载的本地翻译模型；手动加载及启动时预加载的模型保持常驻。关闭小窗后：使用该模型的最后一个小窗关闭且任务完成时释放；主页面和文档翻译按空闲时间释放。": {
+    "en": "Applies to automatically loaded local translation models. Manual and startup loads stay resident. The popup option releases the model after its last popup closes and pending tasks finish; main-page and document translations use the idle timeout.",
+    "zht": "僅影響自動載入的本機翻譯模型；手動載入及啟動時預先載入的模型保持常駐。關閉小窗後：使用該模型的最後一個小窗關閉且工作完成時釋放；主頁面與文件翻譯依閒置時間釋放。",
+    "ja": "自動読み込みのローカル翻訳モデルに適用します。手動・起動時の読み込みは常駐します。関連する最後の小窓を閉じ、処理が完了すると解放します。メイン画面と文書の翻訳にはアイドル時間を適用します。"
+  },
+  "仅影响自动加载的文字识别模型；手动加载及启动时预加载的模型保持常驻。关闭小窗后：使用该模型的最后一个小窗关闭且任务完成时释放；主页面和文档翻译按空闲时间释放。": {
+    "en": "Applies to automatically loaded OCR models. Manual and startup loads stay resident. The popup option releases the model after its last popup closes and pending tasks finish; main-page and document tasks use the idle timeout.",
+    "zht": "僅影響自動載入的文字辨識模型；手動載入及啟動時預先載入的模型保持常駐。關閉小窗後：使用該模型的最後一個小窗關閉且工作完成時釋放；主頁面與文件翻譯依閒置時間釋放。",
+    "ja": "自動読み込みの文字認識モデルに適用します。手動・起動時の読み込みは常駐します。関連する最後の小窓を閉じ、処理が完了すると解放します。メイン画面と文書の処理にはアイドル時間を適用します。"
+  },
+  "此 Tesseract 程序缺少库接口，每次识别完成后自动释放模型": {
+    "en": "This Tesseract executable has no library interface; its model is released after each recognition",
+    "zht": "此 Tesseract 程式缺少函式庫介面，每次辨識完成後自動釋放模型",
+    "ja": "この Tesseract プログラムにはライブラリAPIがないため、認識処理ごとにモデルを解放します"
   }
 }

@@ -77,12 +77,14 @@ pub fn runtime(kind: &str, mut request: Value) -> Result<Value, String> {
     request["download_threads"] = crate::install_jobs::thread_count()
         .map(|n| json!(n))
         .unwrap_or(crate::config::read()?["download_threads"].clone());
-    let ticket = request["load_epoch"]
-        .as_u64()
-        .unwrap_or_else(|| crate::model_lifecycle::epoch(kind));
     let resident = ["argos", "ocr", "easyocr"].contains(&kind)
         && ["warmup", "ocr", "argos_translate"].contains(&request["action"].as_str().unwrap_or(""))
         && (kind != "ocr" || request["engine"] == "RapidOCR" || request["action"] == "warmup");
+    let _model_use = if resident && request["action"] != "warmup" {
+        Some(crate::model_lifecycle::begin_use(kind, request["session"].as_str())?)
+    } else { None };
+    let ticket = request["load_epoch"].as_u64().or_else(|| _model_use.as_ref().map(|u| u.ticket()))
+        .unwrap_or_else(|| crate::model_lifecycle::epoch(kind));
     let _activity = resident.then_some(crate::model_lifecycle::Activity { key: kind, ticket, phase: 1 });
     let handle = {
         let mut map = RUNTIMES.lock().map_err(|_| "运行时锁定")?;
@@ -162,7 +164,9 @@ pub fn runtime(kind: &str, mut request: Value) -> Result<Value, String> {
             return Err("已取消加载".into());
         }
         if v["ok"].as_bool() != Some(true) {
-            return Err(v["error"].as_str().unwrap_or("模型运行失败").into());
+            let error = v["error"].as_str().unwrap_or("模型运行失败").to_owned();
+            if resident { crate::model_lifecycle::stop(&r.child); *guard = None; }
+            return Err(error);
         }
         return Ok(v["result"].clone());
     }
@@ -186,12 +190,23 @@ fn local_slot(engine: &str) -> (&'static Mutex<Option<Server>>, &'static AtomicB
 }
 pub fn release_automatic_models() {
     let Ok(config) = crate::config::read() else { return };
+    crate::native_ocr::release(&config);
     for engine in ["hymt", "hymt3"] {
         let (slot, _) = local_slot(engine);
         if let Ok(mut slot) = slot.try_lock() {
             if crate::model_lifecycle::claim_automatic_release(engine, &config) {
                 if let Some(server) = slot.take() { crate::model_lifecycle::stop(&server.child); }
             }
+        }
+    }
+    for engine in ["argos", "ocr", "easyocr"] {
+        let handle = RUNTIMES.lock().ok().and_then(|r| r.get(engine).cloned());
+        if let Some(handle) = handle {
+            if let Ok(mut slot) = handle.try_lock() {
+                if crate::model_lifecycle::claim_automatic_release(engine, &config) {
+                    if let Some(runtime) = slot.take() { crate::model_lifecycle::stop(&runtime.child); }
+                }
+            };
         }
     }
 }
@@ -600,6 +615,8 @@ pub fn sync_preload(c: &Value) {
         match c["ocr_engine"].as_str() {
             Some("RapidOCR") => engines.push("ocr".into()),
             Some("EasyOCR") => engines.push("easyocr".into()),
+            Some("Windows") if cfg!(windows) => engines.push("windowsocr".into()),
+            Some("Tesseract") if crate::native_ocr::tesseract_available() => engines.push("tesseract".into()),
             _ => {}
         }
     }
@@ -778,7 +795,7 @@ pub fn translate_with_session(
         if src == dst {
             output = input.clone()
         } else {
-            let _model_use = if crate::hymt_models::is_local(id) {
+            let _model_use = if crate::hymt_models::is_local(id) || id == "argos" {
                 Some(crate::model_lifecycle::begin_use(id, session)?)
             } else { None };
             let chunks = split_chunks(
@@ -803,7 +820,7 @@ pub fn translate_with_session(
                     )?,
                     "argos" => runtime(
                         "argos",
-                        json!({"action":"argos_translate","text":part,"source":src,"target":dst}),
+                        json!({"action":"argos_translate","text":part,"source":src,"target":dst,"session":session,"load_epoch":_model_use.as_ref().unwrap().ticket()}),
                     )?["text"]
                         .as_str()
                         .ok_or("Argos 未返回译文")?

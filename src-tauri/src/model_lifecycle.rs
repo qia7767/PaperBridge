@@ -84,13 +84,20 @@ fn release_due(state: &State, policy: &str, idle: Duration, now: Instant) -> boo
 pub fn claim_automatic_release(key: &str, config: &Value) -> bool {
     let mut states = STATES.lock().unwrap();
     let Some(state) = states.get_mut(key) else { return false };
-    let idle = Duration::from_secs(config["model_idle_minutes"].as_u64().unwrap_or(5).clamp(1,60) * 60);
-    if !release_due(state, config["model_release_policy"].as_str().unwrap_or("window"), idle, Instant::now()) { return false; }
+    let (policy, minutes) = release_settings(key, config);
+    let idle = Duration::from_secs(minutes * 60);
+    if !release_due(state, policy, idle, Instant::now()) { return false; }
     let next = state.epoch + 1;
     *state = State { epoch: next, ..State::default() };
     drop(states);
     changed();
     true
+}
+fn release_settings<'a>(key: &str, config: &'a Value) -> (&'a str, u64) {
+    let ocr = matches!(key, "ocr" | "easyocr" | "windowsocr" | "tesseract");
+    let policy = if ocr { "ocr_model_release_policy" } else { "model_release_policy" };
+    let minutes = if ocr { "ocr_model_idle_minutes" } else { "model_idle_minutes" };
+    (config[policy].as_str().unwrap_or("window"), config[minutes].as_u64().unwrap_or(5).clamp(1,60))
 }
 fn changed() {
     use tauri::Emitter;
@@ -212,6 +219,7 @@ pub fn cancel(key: &str) {
     if let Some(child) = child {
         stop(&child);
     }
+    crate::native_ocr::unload(key);
     changed();
 }
 pub fn cancel_all() {
@@ -219,20 +227,20 @@ pub fn cancel_all() {
         .lock()
         .map(|c| c.keys().cloned().collect::<Vec<_>>())
         .unwrap_or_default();
-    for key in keys {
+    for key in keys.into_iter().chain(["windowsocr".into(), "tesseract".into()]) {
         cancel(&key);
     }
 }
 pub fn snapshot() -> Value {
     let mut result = json!({});
-    for key in ["hymt", "hymt3", "argos", "ocr", "easyocr"] {
+    for key in ["hymt", "hymt3", "argos", "ocr", "easyocr", "windowsocr", "tesseract"] {
         let phase = STATES
             .lock()
             .ok()
             .and_then(|s| s.get(key).map(|s| s.phase))
             .unwrap_or(0);
         let alive = phase == 2
-            && CHILDREN
+            && (crate::native_ocr::loaded(key) || CHILDREN
                 .lock()
                 .ok()
                 .and_then(|c| c.get(key).cloned())
@@ -240,7 +248,7 @@ pub fn snapshot() -> Value {
                     c.try_lock()
                         .map(|mut c| c.try_wait().ok().flatten().is_none())
                         .unwrap_or(true)
-                });
+                }));
         result[key] = json!(if phase == 3 {
             "running"
         } else if phase == 1 {
@@ -295,6 +303,8 @@ pub fn warm(key: &str, source: &str, target: &str, ticket: u64) -> Result<(), St
     loading(key, ticket)?;
     let result = if crate::hymt_models::is_local(key) {
         crate::inference::warm_hymt_for(key, ticket)
+    } else if ["windowsocr", "tesseract"].contains(&key) {
+        crate::native_ocr::warm(key, source, ticket)
     } else {
         crate::inference::runtime(key, json!({"action":"warmup","engine":key,"source":source,"target":target,"load_epoch":ticket})).map(|_| ())
     };
@@ -326,7 +336,7 @@ fn model_control_blocking(
     source: String,
     target: String,
 ) -> Result<Value, String> {
-    if !["hymt", "hymt3", "argos", "ocr", "easyocr"].contains(&engine.as_str()) {
+    if !["hymt", "hymt3", "argos", "ocr", "easyocr", "windowsocr", "tesseract"].contains(&engine.as_str()) {
         return Err("此引擎无需常驻模型".into());
     }
     if action == "unload" || action == "cancel" {
@@ -366,6 +376,19 @@ fn model_control_blocking(
 }
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn translation_and_ocr_policies_are_independent() {
+        use super::*;
+        let config=serde_json::json!({"model_release_policy":"app","model_idle_minutes":7,"ocr_model_release_policy":"request","ocr_model_idle_minutes":2});
+        for key in ["hymt","hymt3","argos"] { assert_eq!(release_settings(key,&config),("app",7)); }
+        for key in ["ocr","easyocr","windowsocr","tesseract"] { assert_eq!(release_settings(key,&config),("request",2)); }
+        let translation=begin_use("argos",None).unwrap();let ocr=begin_use("ocr",None).unwrap();
+        finish("argos",translation.ticket(),true);finish("ocr",ocr.ticket(),true);
+        drop(translation);drop(ocr);
+        assert!(claim_automatic_release("ocr",&config));
+        assert!(!claim_automatic_release("argos",&config));
+        assert!(resident("argos"));cancel("argos");
+    }
     #[test]
     fn release_policies_protect_busy_pinned_and_shared_models() {
         use super::*;

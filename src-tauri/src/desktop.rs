@@ -13,7 +13,7 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutEvent, S
 mod windows_compat;
 #[cfg(windows)]
 #[path = "platform/windows_ocr.rs"]
-mod windows_ocr_backend;
+pub(crate) mod windows_ocr_backend;
 pub static APP: OnceLock<tauri::AppHandle> = OnceLock::new();
 pub struct CaptureExclusion {
     #[cfg(windows)]
