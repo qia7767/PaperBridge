@@ -48,7 +48,7 @@ function syncModelReleasePolicy(){
  enhanceModelIdleFields();
  $('model-release-settings').hidden=!['hymt','hymt3','argos'].includes($('provider-select').value);
  $('model-idle-setting').hidden=$('model-release-policy').value!=='idle';
- const engine=$('ocr-engine').value,local=['RapidOCR','EasyOCR','Windows','Tesseract'].includes(engine),oneShot=engine==='Tesseract'&&currentSettings?.platform?.tesseract_resident!==true,select=$('ocr-model-release-policy');
+ const engine=$('ocr-engine').value,local=['RapidOCR','EasyOCR','Windows','Tesseract','PaddleOCR-VL-1.8'].includes(engine),oneShot=engine==='Tesseract'&&currentSettings?.platform?.tesseract_resident!==true,select=$('ocr-model-release-policy');
  $('ocr-model-release-settings').hidden=!local;select.disabled=oneShot;
  // Legacy custom Tesseract executables without a matching DLL retain their one-shot fallback.
  if(oneShot){select.dataset.residentPolicy=select.dataset.residentPolicy||select.value||'window';select.value='request';select.title='此 Tesseract 程序缺少库接口，每次识别完成后自动释放模型';}

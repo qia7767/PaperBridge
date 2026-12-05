@@ -1,6 +1,6 @@
 let liveModelStates={},modelPollTimer,modelStateRequest=0;const pendingModelLoads=new Map(),modelButtonVersions=new Map();
 function localTranslationKey(){return ['hymt','hymt3','argos'].includes($('provider-select').value)?$('provider-select').value:null}
-function localOcrKey(){return {RapidOCR:'ocr',EasyOCR:'easyocr',Windows:'windowsocr',...(currentSettings?.platform?.tesseract_resident?{Tesseract:'tesseract'}:{})}[$('ocr-engine').value]||null}
+function localOcrKey(){return {RapidOCR:'ocr',EasyOCR:'easyocr','PaddleOCR-VL-1.8':'paddleocr',Windows:'windowsocr',...(currentSettings?.platform?.tesseract_resident?{Tesseract:'tesseract'}:{})}[$('ocr-engine').value]||null}
 function renderModelControls(){
  for(const [id,key]of [['translation-model-control',localTranslationKey()],['ocr-model-control',localOcrKey()]]){
   const b=$(id);if(!b)continue;
@@ -21,7 +21,7 @@ async function controlModel(kind){
  const action=['loading','running'].includes(state)?'cancel':state==='loaded'?'unload':'load',version=(modelButtonVersions.get(key)||0)+1;modelButtonVersions.set(key,version);modelStateRequest++;
  if(action==='load'){pendingModelLoads.set(key,version);liveModelStates[key]='loading'}else{pendingModelLoads.delete(key);b.disabled=true}
  renderModelControls();
- const noticeKey='model-loading-'+key;const selected=document.querySelector('#settings-providers [data-hymt=model]'),device=document.querySelector('#settings-providers [data-hymt=device]');const detail=['hymt','hymt3'].includes(key)?[selected?.selectedOptions[0]?.textContent||(key==='hymt3'?'HY-MT3':'HY-MT1.5'),device?.selectedOptions[0]?.textContent||''].filter(Boolean).join(' · '):key==='ocr'?'RapidOCR':key==='easyocr'?'EasyOCR':key==='windowsocr'?'Windows OCR':key==='tesseract'?'Tesseract':'Argos';if(action==='load')window.notifyUser?.('正在后台加载模型',{key:noticeKey,detail,loading:true,duration:0});else window.dismissUserNotice?.(noticeKey);
+ const noticeKey='model-loading-'+key;const selected=document.querySelector('#settings-providers [data-hymt=model]'),device=document.querySelector('#settings-providers [data-hymt=device]');const detail=['hymt','hymt3'].includes(key)?[selected?.selectedOptions[0]?.textContent||(key==='hymt3'?'HY-MT3':'HY-MT1.5'),device?.selectedOptions[0]?.textContent||''].filter(Boolean).join(' · '):key==='paddleocr'?'PaddleOCR-VL-1.8':key==='ocr'?'RapidOCR':key==='easyocr'?'EasyOCR':key==='windowsocr'?'Windows OCR':key==='tesseract'?'Tesseract':'Argos';if(action==='load')window.notifyUser?.('正在后台加载模型',{key:noticeKey,detail,loading:true,duration:0});else window.dismissUserNotice?.(noticeKey);
  try{
   const source=kind==='translation'?$('source').value:$('ocr-source').value,target=kind==='translation'?$('target').value:$('ocr-target').value;
   const states=await invoke('model_control',{engine:key,action,source:source==='auto'?'en':source,target});

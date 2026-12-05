@@ -35,7 +35,7 @@ impl ManagerView {
         let engines: &[&str] = if self.category == "translation" {
             &["hymt", "hymt3", "argos"]
         } else {
-            &["rapidocr", "tesseract", "easyocr", "windows"]
+            &["rapidocr", "tesseract", "easyocr", "paddleocr", "windows"]
         };
         if !engines.contains(&self.engine.as_str()) {
             self.engine = engines[0].into();
@@ -245,6 +245,7 @@ pub async fn remove_model(engine: String, component: String) -> Result<(), Strin
                     remove_file(&crate::hymt_models::model_path(&component)?)?;
                 }
             }
+            "paddleocr" if component == "model" => crate::paddleocr_vl::remove_model()?,
             "tesseract" => {
                 let code = match component.as_str() {
                     "en" => "eng",

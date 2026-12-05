@@ -1,0 +1,57 @@
+{
+  "repository": "PaddlePaddle/PaddleOCR-VL-1.8",
+  "revision": "ca6cbfe01cd8f7a226fdc4d0fcfed35f81695e0f",
+  "license": "Apache-2.0",
+  "files": [
+    {
+      "name": "added_tokens.json",
+      "size": 25435,
+      "sha256": "d6c4f5455c5a5f4fe27fc12fcb48e1823829ace3cf43c64fd9f08199e0c91a73"
+    },
+    {
+      "name": "chat_template.jinja",
+      "size": 1474,
+      "sha256": "2f27812dab7f333e471884e0c803d807f11953d5453140dfb1aaba234f872bc8"
+    },
+    {
+      "name": "config.json",
+      "size": 2059,
+      "sha256": "42782b69dc7472529b587092206886bee34a46dfa20f26310d66a2d9e66090d8"
+    },
+    {
+      "name": "generation_config.json",
+      "size": 133,
+      "sha256": "f688e88f7f102d267e2d4b774b521f019f92ad279ad4b9cfbf7d1fd9f6abd28c"
+    },
+    {
+      "name": "preprocessor_config.json",
+      "size": 641,
+      "sha256": "111872ab1e8bb7fd040ac5087bfced7ab8f011f02139b088cba294964c3b1d0e"
+    },
+    {
+      "name": "processor_config.json",
+      "size": 137,
+      "sha256": "1568858960a9760c54431dae693a6152e601ff55cdf6d2eab97a4a99958faea0"
+    },
+    {
+      "name": "special_tokens_map.json",
+      "size": 1152,
+      "sha256": "215bf3a1b155fafe3497f8790bedf280af92d29c2f0286c2f87a5c78baff8f7c"
+    },
+    {
+      "name": "tokenizer.json",
+      "size": 11189060,
+      "sha256": "c8a215a59183d0d0781adc33bacd3ce6162716f7fd568fb30234a74d69803a7d"
+    },
+    {
+      "name": "tokenizer_config.json",
+      "size": 186948,
+      "sha256": "60a639c9e6933f4b4f14fa53a57bc15eb3d14ea6909637577582c27975d37c23"
+    },
+    {
+      "name": "model.safetensors",
+      "size": 1917255968,
+      "sha256": "f81de9c1db9fa5efcc0e7b330ae139303293706c071bbaeea2b0e8cd21c66b61"
+    }
+  ]
+}

@@ -20,7 +20,10 @@ static RUNTIMES: LazyLock<Mutex<HashMap<String, Arc<Mutex<Option<Runtime>>>>>> =
 fn spawn_runtime(kind: &str, ticket: u64) -> Result<Runtime, String> {
     let root = crate::root()?;
     let easy = kind == "easyocr";
-    let path = if easy {
+    let paddle = ["paddleocr", "paddleocr-setup"].contains(&kind);
+    let path = if paddle {
+        crate::paddleocr_vl::python(kind == "paddleocr-setup")?
+    } else if easy {
         crate::system::easy_python()?
     } else {
         crate::system::runtime_path()?
@@ -31,7 +34,8 @@ fn spawn_runtime(kind: &str, ticket: u64) -> Result<Runtime, String> {
     let temp = root.join("data/temp");
     std::fs::create_dir_all(&temp).map_err(|e| e.to_string())?;
     let mut command = Command::new(&path);
-    if easy {
+    if paddle { command.arg(crate::paddleocr_vl::script()?); command.env("PAPERBRIDGE_PADDLE_DEVICE",crate::paddleocr_vl::device()?); }
+    else if easy {
         command.arg(root.join("runtime/runtime.py"));
     }
     let mut child = command
@@ -77,7 +81,7 @@ pub fn runtime(kind: &str, mut request: Value) -> Result<Value, String> {
     request["download_threads"] = crate::install_jobs::thread_count()
         .map(|n| json!(n))
         .unwrap_or(crate::config::read()?["download_threads"].clone());
-    let resident = ["argos", "ocr", "easyocr"].contains(&kind)
+    let resident = ["argos", "ocr", "easyocr", "paddleocr"].contains(&kind)
         && ["warmup", "ocr", "argos_translate"].contains(&request["action"].as_str().unwrap_or(""))
         && (kind != "ocr" || request["engine"] == "RapidOCR" || request["action"] == "warmup");
     let _model_use = if resident && request["action"] != "warmup" {
@@ -128,7 +132,7 @@ pub fn runtime(kind: &str, mut request: Value) -> Result<Value, String> {
         return Err("模型进程已退出，请重试".into());
     }
     let deadline = std::time::Instant::now()
-        + Duration::from_secs(if ["installer", "model-manager"].contains(&kind) {
+        + Duration::from_secs(if ["installer", "model-manager", "paddleocr-setup"].contains(&kind) {
             3600
         } else {
             600
@@ -199,7 +203,7 @@ pub fn release_automatic_models() {
             }
         }
     }
-    for engine in ["argos", "ocr", "easyocr"] {
+    for engine in ["argos", "ocr", "easyocr", "paddleocr"] {
         let handle = RUNTIMES.lock().ok().and_then(|r| r.get(engine).cloned());
         if let Some(handle) = handle {
             if let Ok(mut slot) = handle.try_lock() {
@@ -615,6 +619,7 @@ pub fn sync_preload(c: &Value) {
         match c["ocr_engine"].as_str() {
             Some("RapidOCR") => engines.push("ocr".into()),
             Some("EasyOCR") => engines.push("easyocr".into()),
+            Some("PaddleOCR-VL-1.8") => engines.push("paddleocr".into()),
             Some("Windows") if cfg!(windows) => engines.push("windowsocr".into()),
             Some("Tesseract") if crate::native_ocr::tesseract_available() => engines.push("tesseract".into()),
             _ => {}

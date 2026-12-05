@@ -25,6 +25,7 @@ mod model_lifecycle;
 mod model_manager;
 mod model_tools;
 mod native_ocr;
+mod paddleocr_vl;
 mod popup_style;
 mod providers;
 mod result_inputs;

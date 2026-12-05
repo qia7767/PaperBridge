@@ -43,6 +43,7 @@ pub fn ocr_exists(engine: &str, c: &Value) -> bool {
     matches!(
         engine,
         "RapidOCR"
+            | "PaddleOCR-VL-1.8"
             | "EasyOCR"
             | "Tesseract"
             | "OpenAI API"

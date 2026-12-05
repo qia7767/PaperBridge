@@ -125,7 +125,7 @@ pub fn claim_automatic_release(key: &str, config: &Value) -> bool {
     true
 }
 fn release_settings<'a>(key: &str, config: &'a Value) -> (&'a str, u64) {
-    let ocr = matches!(key, "ocr" | "easyocr" | "windowsocr" | "tesseract");
+    let ocr = matches!(key, "ocr" | "easyocr" | "windowsocr" | "tesseract" | "paddleocr");
     let policy = if ocr { "ocr_model_release_policy" } else { "model_release_policy" };
     let minutes = if ocr { "ocr_model_idle_minutes" } else { "model_idle_minutes" };
     (config[policy].as_str().unwrap_or("window"), config[minutes].as_u64().unwrap_or(5).min(60))
@@ -276,7 +276,7 @@ pub fn cancel_all() {
 }
 pub fn snapshot() -> Value {
     let mut result = json!({});
-    for key in ["hymt", "hymt3", "argos", "ocr", "easyocr", "windowsocr", "tesseract"] {
+    for key in ["hymt", "hymt3", "argos", "ocr", "easyocr", "windowsocr", "tesseract", "paddleocr"] {
         let phase = STATES
             .lock()
             .ok()
@@ -379,7 +379,7 @@ fn model_control_blocking(
     source: String,
     target: String,
 ) -> Result<Value, String> {
-    if !["hymt", "hymt3", "argos", "ocr", "easyocr", "windowsocr", "tesseract"].contains(&engine.as_str()) {
+    if !["hymt", "hymt3", "argos", "ocr", "easyocr", "windowsocr", "tesseract", "paddleocr"].contains(&engine.as_str()) {
         return Err("此引擎无需常驻模型".into());
     }
     if action == "unload" || action == "cancel" {
@@ -459,7 +459,7 @@ mod tests {
         use super::*;
         let config=serde_json::json!({"model_release_policy":"app","model_idle_minutes":7,"ocr_model_release_policy":"request","ocr_model_idle_minutes":2});
         for key in ["hymt","hymt3","argos"] { assert_eq!(release_settings(key,&config),("app",7)); }
-        for key in ["ocr","easyocr","windowsocr","tesseract"] { assert_eq!(release_settings(key,&config),("request",2)); }
+        for key in ["ocr","easyocr","windowsocr","tesseract","paddleocr"] { assert_eq!(release_settings(key,&config),("request",2)); }
         let translation=begin_use("argos",None).unwrap();let ocr=begin_use("ocr",None).unwrap();
         finish("argos",translation.ticket(),true);finish("ocr",ocr.ticket(),true);
         drop(translation);drop(ocr);

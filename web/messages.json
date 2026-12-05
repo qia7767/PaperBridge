@@ -7223,5 +7223,85 @@
     "en": "Model idle timeout must be 0–60 minutes; 0 means automatic",
     "zht": "模型閒置時間應為 0–60 分鐘，0 表示自動",
     "ja": "モデルのアイドル時間は0～60分で指定してください。0は自動です"
+  },
+  "选择已有 Python 程序": {
+    "en": "Select existing Python executable",
+    "zht": "選擇現有 Python 程式",
+    "ja": "既存の Python 実行ファイルを選択"
+  },
+  "PaddleOCR-VL 设备无效": {
+    "en": "Invalid PaddleOCR-VL device",
+    "zht": "PaddleOCR-VL 裝置無效",
+    "ja": "PaddleOCR-VL のデバイスが無効です"
+  },
+  "请先在模型管理中安装 PaddleOCR-VL 引擎或选择已有 Python 程序": {
+    "en": "Install the PaddleOCR-VL engine or select an existing Python executable in Model management first",
+    "zht": "請先在模型管理中安裝 PaddleOCR-VL 引擎或選擇現有 Python 程式",
+    "ja": "まずモデル管理で PaddleOCR-VL エンジンをインストールするか、既存の Python 実行ファイルを選択してください"
+  },
+  "请先安装 Python 3.11 或更新版本，或在模型管理中选择已有 Python 程序": {
+    "en": "Install Python 3.11 or later, or select an existing Python executable in Model management",
+    "zht": "請先安裝 Python 3.11 或更新版本，或在模型管理中選擇現有 Python 程式",
+    "ja": "Python 3.11 以降をインストールするか、モデル管理で既存の Python 実行ファイルを選択してください"
+  },
+  "请选择 Python 3.11 或更新版本的程序": {
+    "en": "Select a Python 3.11 or later executable",
+    "zht": "請選擇 Python 3.11 或更新版本的程式",
+    "ja": "Python 3.11 以降の実行ファイルを選択してください"
+  },
+  "PaddleOCR-VL 组件无效": {
+    "en": "Invalid PaddleOCR-VL component",
+    "zht": "PaddleOCR-VL 元件無效",
+    "ja": "PaddleOCR-VL のコンポーネントが無効です"
+  },
+  "PaddleOCR-VL 环境校验失败，请检查 PyTorch、Transformers 5.25.0 和所选设备": {
+    "en": "PaddleOCR-VL environment check failed. Check PyTorch, Transformers 5.25.0 and the selected device",
+    "zht": "PaddleOCR-VL 環境驗證失敗，請檢查 PyTorch、Transformers 5.25.0 和所選裝置",
+    "ja": "PaddleOCR-VL 環境の確認に失敗しました。PyTorch、Transformers 5.25.0 と選択したデバイスを確認してください"
+  },
+  "PaddleOCR-VL 依赖安装失败，请检查 data/downloads/paddleocr-vl-install.log": {
+    "en": "PaddleOCR-VL dependency installation failed. Check data/downloads/paddleocr-vl-install.log",
+    "zht": "PaddleOCR-VL 相依套件安裝失敗，請檢查 data/downloads/paddleocr-vl-install.log",
+    "ja": "PaddleOCR-VL の依存パッケージのインストールに失敗しました。data/downloads/paddleocr-vl-install.log を確認してください"
+  },
+  "正在启用 PaddleOCR-VL 引擎": {
+    "en": "Activating the PaddleOCR-VL engine",
+    "zht": "正在啟用 PaddleOCR-VL 引擎",
+    "ja": "PaddleOCR-VL エンジンを有効にしています"
+  },
+  "正在启用 PaddleOCR-VL 模型": {
+    "en": "Activating the PaddleOCR-VL model",
+    "zht": "正在啟用 PaddleOCR-VL 模型",
+    "ja": "PaddleOCR-VL モデルを有効にしています"
+  },
+  "请先在模型管理中安装 PaddleOCR-VL-1.8 模型": {
+    "en": "Install the PaddleOCR-VL-1.8 model in Model management first",
+    "zht": "請先在模型管理中安裝 PaddleOCR-VL-1.8 模型",
+    "ja": "まずモデル管理で PaddleOCR-VL-1.8 モデルをインストールしてください"
+  },
+  "NVIDIA GPU 不可用，请检查驱动或选择 CPU": {
+    "en": "NVIDIA GPU is unavailable. Check the driver or select CPU",
+    "zht": "NVIDIA GPU 無法使用，請檢查驅動程式或選擇 CPU",
+    "ja": "NVIDIA GPU を使用できません。ドライバーを確認するか CPU を選択してください"
+  },
+  "显存不足，请释放其他 GPU 模型、缩小识别区域或将 PaddleOCR-VL 切换到 CPU": {
+    "en": "Insufficient VRAM. Release other GPU models, reduce the capture area, or switch PaddleOCR-VL to CPU",
+    "zht": "顯示記憶體不足，請釋放其他 GPU 模型、縮小辨識區域或將 PaddleOCR-VL 切換至 CPU",
+    "ja": "VRAM が不足しています。他の GPU モデルを解放するか、認識領域を小さくするか、PaddleOCR-VL を CPU に切り替えてください"
+  },
+  "PaddleOCR-VL 操作无效": {
+    "en": "Invalid PaddleOCR-VL operation",
+    "zht": "PaddleOCR-VL 操作無效",
+    "ja": "PaddleOCR-VL の操作が無効です"
+  },
+  "运行时正在准备": {
+    "en": "Preparing the runtime",
+    "zht": "正在準備執行環境",
+    "ja": "ランタイムを準備しています"
+  },
+  "此平台请安装 Transformers 5.25.0 和 PyTorch，然后选择已有 Python 程序": {
+    "en": "On this platform, install Transformers 5.25.0 and PyTorch, then select the Python executable",
+    "zht": "此平台請安裝 Transformers 5.25.0 和 PyTorch，然後選擇現有 Python 程式",
+    "ja": "このプラットフォームでは Transformers 5.25.0 と PyTorch をインストールし、その Python 実行ファイルを選択してください"
   }
 }

@@ -327,7 +327,9 @@ pub fn recognize_for(frame: &Frame, engine: &str, source: &str, target: &str, se
         Ok(json!({"text":text,"items":[]}))
     } else {
         crate::inference::runtime(
-            if engine == "EasyOCR" {
+            if engine == crate::paddleocr_vl::ENGINE {
+                "paddleocr"
+            } else if engine == "EasyOCR" {
                 "easyocr"
             } else {
                 "ocr"

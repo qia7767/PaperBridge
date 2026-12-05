@@ -14,7 +14,8 @@
     "test:style-save": "node tests/style-save-decisions.cjs",
     "test:capture": "node tests/capture-interaction.cjs",
     "test:reading": "node tests/result-reading.cjs",
-    "test:region": "node tests/region-native-drag.cjs"
+    "test:region": "node tests/region-native-drag.cjs",
+    "test:ocr": "python -m unittest discover -s engine/tests -p test_paddleocr_vl.py && node tests/paddleocr-vl.cjs"
   },
   "devDependencies": {
     "playwright-core": "1.65.1"
