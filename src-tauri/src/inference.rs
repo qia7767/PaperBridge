@@ -34,7 +34,7 @@ fn spawn_runtime(kind: &str, ticket: u64) -> Result<Runtime, String> {
     let temp = root.join("data/temp");
     std::fs::create_dir_all(&temp).map_err(|e| e.to_string())?;
     let mut command = Command::new(&path);
-    if paddle { command.arg(crate::paddleocr_vl::script()?); command.env("PAPERBRIDGE_PADDLE_DEVICE",crate::paddleocr_vl::device()?); }
+    if paddle { command.arg(crate::paddleocr_vl::script()?); command.env("PAPERBRIDGE_PADDLE_DEVICE",crate::paddleocr_vl::device()?); command.env("PAPERBRIDGE_PADDLE_THREADS",crate::config::read()?["paddleocr_vl_cpu_threads"].as_u64().unwrap_or(0).to_string()); }
     else if easy {
         command.arg(root.join("runtime/runtime.py"));
     }
@@ -195,6 +195,7 @@ fn local_slot(engine: &str) -> (&'static Mutex<Option<Server>>, &'static AtomicB
 pub fn release_automatic_models() {
     let Ok(config) = crate::config::read() else { return };
     crate::native_ocr::release(&config);
+    crate::paddleocr_gguf::release(&config);
     for engine in ["hymt", "hymt3"] {
         let (slot, _) = local_slot(engine);
         if let Ok(mut slot) = slot.try_lock() {
@@ -207,7 +208,8 @@ pub fn release_automatic_models() {
         let handle = RUNTIMES.lock().ok().and_then(|r| r.get(engine).cloned());
         if let Some(handle) = handle {
             if let Ok(mut slot) = handle.try_lock() {
-                if crate::model_lifecycle::claim_automatic_release(engine, &config) {
+                if engine=="paddleocr" && slot.as_ref().is_some_and(|r|!crate::model_lifecycle::owns(engine,&r.child)) { *slot=None; }
+                if slot.is_some() && crate::model_lifecycle::claim_automatic_release(engine, &config) {
                     if let Some(runtime) = slot.take() { crate::model_lifecycle::stop(&runtime.child); }
                 }
             };

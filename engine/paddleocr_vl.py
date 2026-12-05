@@ -142,7 +142,8 @@ def load(device):
     if device == 'cuda' and not torch.cuda.is_available():
         raise RuntimeError('NVIDIA GPU 不可用，请检查驱动或选择 CPU')
     # A single resident model and one image per request. All inputs are local.
-    torch.set_num_threads(max(1, min(4, (os.cpu_count() or 4) // 2)))
+    threads=int(os.environ.get("PAPERBRIDGE_PADDLE_THREADS", "0"))
+    torch.set_num_threads(threads if 1<=threads<=256 else max(1, min(4, (os.cpu_count() or 4) // 2)))
     dtype = (torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16) if device == 'cuda' else torch.float32
     _processor = AutoProcessor.from_pretrained(folder, local_files_only=True, trust_remote_code=False)
     try:

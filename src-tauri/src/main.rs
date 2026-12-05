@@ -26,6 +26,7 @@ mod model_manager;
 mod model_tools;
 mod native_ocr;
 mod paddleocr_vl;
+mod paddleocr_gguf;
 mod popup_style;
 mod providers;
 mod result_inputs;

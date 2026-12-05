@@ -68,7 +68,9 @@ pub fn profile(c: &Value, engine: &str) -> Value {
     value
 }
 pub fn relative_folder(engine: &str) -> &'static str {
-    if engine == "hymt3" {
+    if engine == "paddleocr" {
+        "engines/paddleocr-vl/llama"
+    } else if engine == "hymt3" {
         "translators/hymt3"
     } else {
         "translators/hymt"
@@ -305,9 +307,12 @@ fn parse_devices(text: &str) -> Vec<Value> {
         })
         .collect()
 }
+static DEVICES_PADDLE: Mutex<Option<(Instant, bool, Vec<Value>)>> = Mutex::new(None);
 static DEVICES3: Mutex<Option<(Instant, bool, Vec<Value>)>> = Mutex::new(None);
 fn device_cache(engine: &str) -> &'static Mutex<Option<(Instant, bool, Vec<Value>)>> {
-    if engine == "hymt3" {
+    if engine == "paddleocr" {
+        &DEVICES_PADDLE
+    } else if engine == "hymt3" {
         &DEVICES3
     } else {
         &DEVICES

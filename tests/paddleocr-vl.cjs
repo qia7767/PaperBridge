@@ -2,22 +2,24 @@
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const {pathToFileURL}=require('node:url'),{chromium}=require('playwright-core');
 const {prepare}=require('./fixtures/mock-tauri.cjs');
+const quantData=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../engine/paddleocr-vl-gguf.json'),'utf8'));
 const root=pathToFileURL(path.resolve(__dirname,'../web')+path.sep).href;
 async function fixture(p,lang,mode='text'){
  await prepare(p,lang,mode);
- await p.addInitScript(()=>{
-  cfg.paddleocr_vl_device='cpu';cfg.ocr_model_release_policy='window';cfg.ocr_model_idle_minutes=0;
+ await p.addInitScript(quant=>{
+  cfg.paddleocr_vl_device='cpu';cfg.paddleocr_vl_model_id='bf16';cfg.paddleocr_vl_cpu_threads=0;cfg.ocr_model_release_policy='window';cfg.ocr_model_idle_minutes=0;
   let state={paddleocr:'unloaded'},inventory={platform:'windows',paddleocr_device:'cpu',paddleocr_cpu:false,paddleocr_cuda:false,paddleocr_model:false,paddleocr_size:1928663007};
+  const catalogue=[{id:'bf16',name:'PaddleOCR-VL-1.8 · BF16',format:'Safetensors',size:1928663007},...quant.models.map(m=>({...m,format:'GGUF',size:m.size+quant.projector.size}))];let installed=new Set();
   const original=__TAURI__.core.invoke;
   __TAURI__.core.invoke=async(cmd,args)=>{
-   if(cmd==='model_inventory')return {...inventory,api_presets:[]};
+   if(cmd==='model_inventory')return {...inventory,api_presets:[],paddleocr_info:{models:catalogue.map(m=>({...m,installed:installed.has(m.id),available:true})),devices:[{id:'cpu',name:'CPU'},{id:'Vulkan0',name:'NVIDIA Test GPU'}],selected_model:cfg.paddleocr_vl_model_id,selected_device:cfg.paddleocr_vl_device,cpu_threads:cfg.paddleocr_vl_cpu_threads,gguf_cpu_installed:inventory.gguf_cpu,gguf_gpu_installed:inventory.gguf_gpu}};
    if(cmd==='model_manager_view')return{category:'ocr',engine:'paddleocr'};
    if(cmd==='model_states')return structuredClone(state);
    if(cmd==='model_control'){calls.push({cmd,args});state[args.engine]=args.action==='load'?'loaded':'unloaded';return structuredClone(state);}
-   if(cmd==='model_tool'){calls.push({cmd,args});if(args.action==='paddleocr_cpu_install')inventory.paddleocr_cpu=true;if(args.action==='paddleocr_model_install')inventory.paddleocr_model=true;return inventory;}
+   if(cmd==='model_tool'){calls.push({cmd,args});if(args.action==='paddleocr_cpu_install')inventory.paddleocr_cpu=true;if(args.action==='paddleocr_model_install'){inventory.paddleocr_model=true;installed.add(args.language);}if(args.action==='paddleocr_gguf_gpu_install')inventory.gguf_gpu=true;return inventory;}
    return original(cmd,args);
   };
- });
+ },quantData);
 }
 async function choose(p,id,value){const picker=p.locator(id).locator('..');await picker.locator('.language-trigger').click();await picker.locator(`.language-option[data-value="${value}"]`).click();}
 (async()=>{
@@ -36,14 +38,22 @@ async function choose(p,id,value){const picker=p.locator(id).locator('..');await
    assert.equal(await p.evaluate(()=>calls.filter(c=>c.cmd==='model_tool').length),0); // Selecting an engine never installs it.
    await p.close();
    const manager=await browser.newPage({viewport:{width:1100,height:800}});manager.on('pageerror',e=>errors.push(String(e)));await fixture(manager,lang);await manager.goto(root+'models.html');
-   await manager.locator('tr[data-id=cpu] input').check();await manager.locator('tr[data-id=model] input').check();await manager.click('[data-act=install]');
+   await manager.waitForFunction(()=>document.querySelectorAll('tbody tr[data-kind=model]').length===19);
+   await manager.locator('tr[data-id=cpu] input').check();await manager.locator('tr[data-id=bf16] input').check();await manager.click('[data-act=install]');
    await manager.waitForFunction(()=>calls.some(c=>c.cmd==='model_tool'&&c.args.action==='paddleocr_model_install'));
    assert.deepEqual(await manager.evaluate(()=>calls.filter(c=>c.cmd==='model_tool').map(c=>c.args.action)),['paddleocr_cpu_install','paddleocr_model_install']);
-   await choose(manager,'.manager-paddle-device select','cuda');
+   await choose(manager,'[data-paddle=device]','cuda');
    await manager.waitForFunction(()=>cfg.paddleocr_vl_device==='cuda');
    assert.equal(await manager.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
    if(lang==='zh'){fs.mkdirSync('test-results',{recursive:true});await manager.screenshot({path:'test-results/paddleocr-model-manager-zh.png'});}
    assert.equal(await manager.evaluate(()=>calls.filter(c=>c.cmd==='model_control').length),0);
+   await manager.locator('tr[data-id=gguf-q4_k_m] input').check();await manager.locator('tr[data-id=gguf_gpu] input').check();await manager.click('[data-act=install]');
+   await manager.waitForFunction(()=>calls.some(c=>c.cmd==='model_tool'&&c.args.language==='gguf-q4_k_m'));
+   await manager.waitForFunction(()=>document.querySelector('[data-paddle=model] option[value=gguf-q4_k_m]')?.disabled===false);
+   await choose(manager,'[data-paddle=model]','gguf-q4_k_m');await manager.waitForFunction(()=>cfg.paddleocr_vl_model_id==='gguf-q4_k_m'&&cfg.paddleocr_vl_device==='Vulkan0');
+   await manager.locator('[data-paddle=threads]').fill('3');await manager.locator('[data-paddle=threads]').dispatchEvent('change');await manager.waitForFunction(()=>cfg.paddleocr_vl_cpu_threads===3);
+   assert.equal(await manager.evaluate(()=>calls.filter(c=>c.cmd==='model_control').length),0);
+   if(lang==='zh')await manager.screenshot({path:'test-results/paddleocr-model-manager-zh.png'});
    await manager.close();
   }
   for(const mode of ['text','ocr_only','dynamic']){

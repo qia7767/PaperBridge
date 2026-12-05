@@ -1459,3 +1459,17 @@ NVIDIA GPU 不可用，请检查驱动或选择 CPU	NVIDIA GPU is unavailable. C
 PaddleOCR-VL 操作无效	Invalid PaddleOCR-VL operation	PaddleOCR-VL 操作無效	PaddleOCR-VL の操作が無効です
 运行时正在准备	Preparing the runtime	正在準備執行環境	ランタイムを準備しています
 此平台请安装 Transformers 5.25.0 和 PyTorch，然后选择已有 Python 程序	On this platform, install Transformers 5.25.0 and PyTorch, then select the Python executable	此平台請安裝 Transformers 5.25.0 和 PyTorch，然後選擇現有 Python 程式	このプラットフォームでは Transformers 5.25.0 と PyTorch をインストールし、その Python 実行ファイルを選択してください
+PaddleOCR-VL-1.8 模型	PaddleOCR-VL-1.8 model	PaddleOCR-VL-1.8 模型	PaddleOCR-VL-1.8 モデル
+PaddleOCR-VL 模型无效	Invalid PaddleOCR-VL model	PaddleOCR-VL 模型無效	PaddleOCR-VL モデルが無効です
+CPU 推理引擎 · GGUF	CPU inference engine · GGUF	CPU 推論引擎 · GGUF	CPU 推論エンジン · GGUF
+GPU 推理引擎 · GGUF	GPU inference engine · GGUF	GPU 推論引擎 · GGUF	GPU 推論エンジン · GGUF
+CPU 推理引擎 · BF16	CPU inference engine · BF16	CPU 推論引擎 · BF16	CPU 推論エンジン · BF16
+GPU 推理引擎 · BF16	GPU inference engine · BF16	GPU 推論引擎 · BF16	GPU 推論エンジン · BF16
+识别中	Recognizing	辨識中	認識中
+请先安装所选 GGUF 模型及视觉组件	Install the selected GGUF model and its vision component first	請先安裝所選 GGUF 模型與視覺元件	まず選択した GGUF モデルと画像処理コンポーネントをインストールしてください
+请先安装对应的 PaddleOCR GGUF 推理引擎	Install the matching PaddleOCR GGUF inference engine first	請先安裝對應的 PaddleOCR GGUF 推論引擎	まず対応する PaddleOCR GGUF 推論エンジンをインストールしてください
+PaddleOCR GGUF 推理进程已退出，请检查模型与引擎	PaddleOCR GGUF process exited. Check the model and engine	PaddleOCR GGUF 推論程序已結束，請檢查模型與引擎	PaddleOCR GGUF の処理が終了しました。モデルとエンジンを確認してください
+PaddleOCR 模型加载超时	PaddleOCR model loading timed out	PaddleOCR 模型載入逾時	PaddleOCR モデルの読み込みがタイムアウトしました
+PaddleOCR 返回格式无效	Invalid PaddleOCR response format	PaddleOCR 傳回格式無效	PaddleOCR の応答形式が無効です
+此平台请手动安装匹配的 llama.cpp 引擎	Install the matching llama.cpp engine manually on this platform	此平台請手動安裝對應的 llama.cpp 引擎	このプラットフォームでは対応する llama.cpp エンジンを手動でインストールしてください
+CPU 线程数应为 0–256	CPU thread count must be 0–256	CPU 執行緒數應為 0–256	CPU スレッド数は0～256で指定してください

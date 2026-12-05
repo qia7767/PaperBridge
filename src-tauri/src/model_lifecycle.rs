@@ -241,6 +241,9 @@ pub fn stop(child: &Arc<Mutex<Child>>) {
         let _ = c.wait();
     }
 }
+pub fn owns(key:&str,child:&Arc<Mutex<Child>>)->bool {
+    CHILDREN.lock().ok().and_then(|map|map.get(key).cloned()).is_some_and(|current|Arc::ptr_eq(&current,child))
+}
 pub fn cancel(key: &str) {
     if let Ok(mut states) = STATES.lock() {
         let s = states.entry(key.into()).or_default();
@@ -304,15 +307,18 @@ pub fn snapshot() -> Value {
     }
     result["hymt_active"] = active_selection("hymt").unwrap_or(Value::Null);
     result["hymt3_active"] = active_selection("hymt3").unwrap_or(Value::Null);
+    result["paddleocr_active"] = active_selection("paddleocr").unwrap_or(Value::Null);
     result
 }
 pub fn set_selection(key: &str, ticket: u64, config: &Value) -> Result<(), String> {
+    set_profile(key,ticket,selection_metadata(config))
+}
+pub fn set_profile(key: &str, ticket: u64, selected: Value) -> Result<(), String> {
     let mut states = STATES.lock().map_err(|_| "模型状态锁定")?;
     let state = states.entry(key.into()).or_default();
     if state.epoch != ticket {
         return Err("已取消加载".into());
     }
-    let selected = selection_metadata(config);
     let updated = state.selection.as_ref() != Some(&selected);
     state.selection = Some(selected);
     drop(states);
@@ -346,6 +352,8 @@ pub fn warm(key: &str, source: &str, target: &str, ticket: u64) -> Result<(), St
     loading(key, ticket)?;
     let result = if crate::hymt_models::is_local(key) {
         crate::inference::warm_hymt_for(key, ticket)
+    } else if key=="paddleocr" {
+        crate::paddleocr_vl::run(json!({"action":"warmup","load_epoch":ticket})).map(|_|())
     } else if ["windowsocr", "tesseract"].contains(&key) {
         crate::native_ocr::warm(key, source, ticket)
     } else {

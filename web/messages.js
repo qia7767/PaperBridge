@@ -7304,5 +7304,75 @@ window.PAPERBRIDGE_MESSAGES={
     "en": "On this platform, install Transformers 5.25.0 and PyTorch, then select the Python executable",
     "zht": "此平台請安裝 Transformers 5.25.0 和 PyTorch，然後選擇現有 Python 程式",
     "ja": "このプラットフォームでは Transformers 5.25.0 と PyTorch をインストールし、その Python 実行ファイルを選択してください"
+  },
+  "PaddleOCR-VL-1.8 模型": {
+    "en": "PaddleOCR-VL-1.8 model",
+    "zht": "PaddleOCR-VL-1.8 模型",
+    "ja": "PaddleOCR-VL-1.8 モデル"
+  },
+  "PaddleOCR-VL 模型无效": {
+    "en": "Invalid PaddleOCR-VL model",
+    "zht": "PaddleOCR-VL 模型無效",
+    "ja": "PaddleOCR-VL モデルが無効です"
+  },
+  "CPU 推理引擎 · GGUF": {
+    "en": "CPU inference engine · GGUF",
+    "zht": "CPU 推論引擎 · GGUF",
+    "ja": "CPU 推論エンジン · GGUF"
+  },
+  "GPU 推理引擎 · GGUF": {
+    "en": "GPU inference engine · GGUF",
+    "zht": "GPU 推論引擎 · GGUF",
+    "ja": "GPU 推論エンジン · GGUF"
+  },
+  "CPU 推理引擎 · BF16": {
+    "en": "CPU inference engine · BF16",
+    "zht": "CPU 推論引擎 · BF16",
+    "ja": "CPU 推論エンジン · BF16"
+  },
+  "GPU 推理引擎 · BF16": {
+    "en": "GPU inference engine · BF16",
+    "zht": "GPU 推論引擎 · BF16",
+    "ja": "GPU 推論エンジン · BF16"
+  },
+  "识别中": {
+    "en": "Recognizing",
+    "zht": "辨識中",
+    "ja": "認識中"
+  },
+  "请先安装所选 GGUF 模型及视觉组件": {
+    "en": "Install the selected GGUF model and its vision component first",
+    "zht": "請先安裝所選 GGUF 模型與視覺元件",
+    "ja": "まず選択した GGUF モデルと画像処理コンポーネントをインストールしてください"
+  },
+  "请先安装对应的 PaddleOCR GGUF 推理引擎": {
+    "en": "Install the matching PaddleOCR GGUF inference engine first",
+    "zht": "請先安裝對應的 PaddleOCR GGUF 推論引擎",
+    "ja": "まず対応する PaddleOCR GGUF 推論エンジンをインストールしてください"
+  },
+  "PaddleOCR GGUF 推理进程已退出，请检查模型与引擎": {
+    "en": "PaddleOCR GGUF process exited. Check the model and engine",
+    "zht": "PaddleOCR GGUF 推論程序已結束，請檢查模型與引擎",
+    "ja": "PaddleOCR GGUF の処理が終了しました。モデルとエンジンを確認してください"
+  },
+  "PaddleOCR 模型加载超时": {
+    "en": "PaddleOCR model loading timed out",
+    "zht": "PaddleOCR 模型載入逾時",
+    "ja": "PaddleOCR モデルの読み込みがタイムアウトしました"
+  },
+  "PaddleOCR 返回格式无效": {
+    "en": "Invalid PaddleOCR response format",
+    "zht": "PaddleOCR 傳回格式無效",
+    "ja": "PaddleOCR の応答形式が無効です"
+  },
+  "此平台请手动安装匹配的 llama.cpp 引擎": {
+    "en": "Install the matching llama.cpp engine manually on this platform",
+    "zht": "此平台請手動安裝對應的 llama.cpp 引擎",
+    "ja": "このプラットフォームでは対応する llama.cpp エンジンを手動でインストールしてください"
+  },
+  "CPU 线程数应为 0–256": {
+    "en": "CPU thread count must be 0–256",
+    "zht": "CPU 執行緒數應為 0–256",
+    "ja": "CPU スレッド数は0～256で指定してください"
   }
 };

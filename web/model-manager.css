@@ -64,6 +64,3 @@ html[data-theme=dark] .manager-window-controls button:hover{background:#334155;c
 .preset-fields select{width:220px;max-width:100%}
 .manager-task-name{display:block;max-width:100%;margin-bottom:4px;font-size:14px;font-weight:500;color:#334155;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.manager-task-name[hidden]{display:none}html[data-theme=dark] .manager-task-name{color:#dbeafe}
 .preset-sort-row{display:flex;align-items:center;gap:4px;border-radius:6px}.preset-sort-row .sort-grip{width:18px}.preset-sort-row .preset-item{flex:1;min-width:0}.preset-sort-row.sort-before,.preset-sort-row.sort-after{position:relative;z-index:1}
-
-.manager-paddle-device{display:inline-flex;align-items:center;gap:10px;color:var(--muted,#64748b)}
-.manager-paddle-device select{width:155px;max-width:100%}

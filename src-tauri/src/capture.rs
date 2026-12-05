@@ -325,11 +325,11 @@ pub fn recognize_for(frame: &Frame, engine: &str, source: &str, target: &str, se
             &c,
         )?;
         Ok(json!({"text":text,"items":[]}))
+    } else if engine == crate::paddleocr_vl::ENGINE {
+        crate::paddleocr_vl::run(json!({"action":"ocr","path":temp,"session":session}))
     } else {
         crate::inference::runtime(
-            if engine == crate::paddleocr_vl::ENGINE {
-                "paddleocr"
-            } else if engine == "EasyOCR" {
+            if engine == "EasyOCR" {
                 "easyocr"
             } else {
                 "ocr"

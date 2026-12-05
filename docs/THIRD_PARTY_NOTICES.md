@@ -8,6 +8,7 @@ separate distribution units. Keep the notices for everything actually shipped.
 | ClicknTranslate reference and adaptations | GPL-3.0; https://github.com/jabrailkhalil/clickntranslate |
 | flag-icons artwork | MIT; `web/flags/LICENSE` |
 | Tauri, XCap, arboard, Enigo, reqwest and other Rust dependencies | Individual licenses recorded by the exact versions in `src-tauri/Cargo.lock`; generate and retain a dependency report before public binary distribution |
+| PaddleOCR-VL-1.8 GGUF quantizations (optional) | Apache-2.0 declared by the converter; third-party provenance, pinned files and shared projector: https://huggingface.co/prithivMLmods/PaddleOCR-VL-1.8-GGUF |
 | PaddleOCR-VL-1.8 weights (optional download) | Apache-2.0, official declaration: https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8; separate Transformers / PyTorch environment, see [integration notes](PADDLEOCR-VL.md) |
 | Transformers / PyTorch (optional downloads) | Apache-2.0 / BSD-style plus bundled component notices; retain installed licenses. CUDA distributions have additional NVIDIA terms. |
 | RapidOCR | Apache-2.0; https://github.com/RapidAI/RapidOCR |

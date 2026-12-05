@@ -44,7 +44,12 @@
     ...(engine==='hymt3'?['1.8B','7B','30B-A3B']:[]).map(size=>({id:'unsupported-mt3-'+size+'-FP8',label:'Hy-MT3-'+size+'-FP8',code:'Transformers · Safetensors',installed:false,available:false,incompatible:true,title:'此格式需要其他运行后端，当前仅支持 GGUF；不会下载无法使用的模型'})),
     ...(engine==='hymt'?['1.8B','7B']:[]).flatMap(size=>['FP8','GPTQ-Int4'].map(quant=>({id:'unsupported-'+size+'-'+quant,label:'HY-MT1.5-'+size+'-'+quant,code:'Transformers · Safetensors',installed:false,available:false,incompatible:true,title:'此格式需要其他运行后端，当前仅支持 GGUF；不会下载无法使用的模型'})))];
   }
-  if(engine==='paddleocr')return [{id:'cpu',kind:'engine',label:'CPU 推理引擎',code:'Transformers · PyTorch CPU',installed:inventory.paddleocr_cpu,installAction:'paddleocr_cpu_install',removable:false},{id:'cuda',kind:'engine',label:'GPU 推理引擎',code:'Transformers · PyTorch CUDA 12.8',installed:inventory.paddleocr_cuda,installAction:'paddleocr_cuda_install',removable:false},{id:'model',label:'PaddleOCR-VL-1.8 · 0.9B',code:'Safetensors · '+((inventory.paddleocr_size||1928663007)/1073741824).toFixed(2)+' GiB',installed:inventory.paddleocr_model,installAction:'paddleocr_model_install'}];
+  if(engine==='paddleocr'){const info=inventory.paddleocr_info||{},models=info.models||[{id:'bf16',name:'PaddleOCR-VL-1.8 · BF16',format:'Safetensors',size:1928663007,installed:inventory.paddleocr_model}];return [
+   {id:'gguf_cpu',kind:'engine',label:'CPU 推理引擎 · GGUF',code:'llama.cpp · CPU',installed:info.gguf_cpu_installed,installAction:'paddleocr_gguf_cpu_install',removable:false},
+   {id:'gguf_gpu',kind:'engine',label:'GPU 推理引擎 · GGUF',code:'llama.cpp · Vulkan',installed:info.gguf_gpu_installed,installAction:'paddleocr_gguf_gpu_install',removable:false},
+   {id:'cpu',kind:'engine',label:'CPU 推理引擎 · BF16',code:'Transformers · PyTorch CPU',installed:inventory.paddleocr_cpu,installAction:'paddleocr_cpu_install',removable:false},
+   {id:'cuda',kind:'engine',label:'GPU 推理引擎 · BF16',code:'Transformers · PyTorch CUDA 12.8',installed:inventory.paddleocr_cuda,installAction:'paddleocr_cuda_install',removable:false},
+   ...models.map(m=>({id:m.id,label:m.name,code:m.format+' · '+(m.size/1073741824).toFixed(2)+' GiB',installed:m.installed,available:m.available,installAction:'paddleocr_model_install'}))];}
   if(engine==='rapidocr')return [{id:'engine',kind:'engine',label:'RapidOCR 引擎',code:'ONNX Runtime · CPU',installed:inventory.rapidocr,readonly:true},{id:'det',label:'文字检测',code:'RapidOCR · ONNX',installed:inventory.rapidocr,readonly:true},{id:'rec',label:'中文／英语识别',languages:['zh','en'],code:'RapidOCR · ONNX',installed:inventory.rapidocr,readonly:true},{id:'cls',label:'方向分类',code:'RapidOCR · ONNX',installed:inventory.rapidocr,readonly:true}];
   if(engine==='windows')return [{id:'engine',kind:'engine',label:'Windows OCR 引擎',code:'Windows Runtime',installed:true,readonly:true},...Object.keys(tess).map(code=>({id:code,from:code,pending:(inventory.windows_pending||[]).includes(code),code:{en:'en-US',zh:'zh-CN',zht:'zh-TW',ja:'ja-JP',ko:'ko-KR',de:'de-DE',fr:'fr-FR',ru:'ru-RU',es:'es-ES',it:'it-IT',pt:'pt-BR',ar:'ar-SA'}[code],installed:(inventory.windows_languages||[]).some(l=>code==='zht'?/zh-(Hant|TW|HK)/i.test(l):code==='zh'?/zh-(Hans|CN)/i.test(l):l.toLowerCase().startsWith(code+'-'))}))];
   const engineRow={id:'engine',kind:'engine',label:engine==='tesseract'?'Tesseract 引擎':'EasyOCR CPU 引擎',code:engine==='tesseract'?'Tesseract':'EasyOCR · PyTorch CPU',installed:Boolean(inventory[engine]),installAction:engine==='tesseract'?'tesseract_install':'easyocr_install',removable:false,title:inventory[engine==='tesseract'?'tesseract':'easyocr_program']||''};
@@ -66,7 +71,7 @@
  function render(){
   root.dataset.category=category;
   qa('[data-category]').forEach(b=>{b.classList.toggle('active',b.dataset.category===category);});
-  const api=category==='api';if(q('.manager-hymt-options'))q('.manager-hymt-options').hidden=api||!['hymt','hymt3'].includes(engine);q('.manager-api').hidden=!api;for(const selector of ['.manager-toolbar','.manager-table-wrap','[data-act=install]','[data-act=remove]'])q(selector).hidden=api;
+  const api=category==='api';if(q('.manager-paddle-options'))q('.manager-paddle-options').hidden=api||engine!=='paddleocr';if(q('.manager-hymt-options'))q('.manager-hymt-options').hidden=api||!['hymt','hymt3'].includes(engine);q('.manager-api').hidden=!api;for(const selector of ['.manager-toolbar','.manager-table-wrap','[data-act=install]','[data-act=remove]'])q(selector).hidden=api;
   q('.manager-engines').hidden=api;q('.manager-engine-actions').hidden=api;enginePanel.hidden=api||category!=='ocr'||!['tesseract','easyocr'].includes(engine);if(api){if(!inventoryTime){q('.manager-api').textContent='正在读取预设…';return;}renderApi();return}
   q('.manager-engines').replaceChildren(...categoryEngines().map(([id,label])=>{const b=document.createElement('button');b.textContent=label;b.className=engine===id?'active':'';b.onclick=()=>{engine=id;filter='all';q('.manager-search').value='';activate()};return b}));
   const actions=q('.manager-engine-actions');actions.replaceChildren();
@@ -82,9 +87,10 @@
   if(!options.hidden&&inventory[engine+'_info'])window.PaperBridgeHymtOptions.mount(options,inventory[engine+'_info'],engine);
   if(engine==='paddleocr'){
    if(inventory.paddleocr)add(actions,'检查引擎','paddleocr_check');
-   add(actions,'选择已有 Python 程序','paddleocr_path');
-   const label=document.createElement('label');label.className='manager-paddle-device';label.textContent='运行设备';const select=document.createElement('select');select.append(new Option('CPU','cpu'),new Option('NVIDIA GPU','cuda'));select.value=inventory.paddleocr_device||'cpu';select.disabled=busy||job.active;select.onchange=async()=>{const previous=inventory.paddleocr_device||'cpu';select.disabled=true;try{await invoke('save_settings',{values:{paddleocr_vl_device:select.value}});inventory.paddleocr_device=select.value;}catch(e){select.value=previous;notify(String(e),true)}finally{select.disabled=false}};label.append(select);actions.append(label);
+   if(!(inventory.paddleocr_info?.selected_model||'bf16').startsWith('gguf-'))add(actions,'选择已有 Python 程序','paddleocr_path');
+
   }
+  const paddleOptions=q('.manager-paddle-options')||(()=>{const e=document.createElement('div');e.className='manager-paddle-options';q('.manager-toolbar').before(e);return e})();paddleOptions.hidden=category!=='ocr'||engine!=='paddleocr';if(!paddleOptions.hidden&&inventory.paddleocr_info)window.PaperBridgePaddleOptions.mount(paddleOptions,inventory.paddleocr_info);
   if(engine==='windows')add(actions,'Windows 语言设置','windows_settings');
   rows=buildRows();renderTable();
  }
@@ -157,6 +163,7 @@
  if(standalone)q('[data-act=detach]').hidden=true;
  window.__TAURI__.event?.listen('model-progress',e=>{if(job.active){renderJob();return}if(busy){const p=e.payload,bar=q('.manager-progress');bar.hidden=false;if(Number(p.total)>0){bar.max=p.total;bar.value=Math.min(p.downloaded||0,p.total)}else bar.removeAttribute('value');message(p.message||`正在下载 ${(p.downloaded/1048576).toFixed(1)} MB${p.total?' / '+(p.total/1048576).toFixed(1)+' MB':''}`)}});
  window.__TAURI__.event?.listen('api-presets-changed',e=>{inventory.api_presets=e.payload.presets||[];if(category==='api'&&!apiBusy)renderApi()});
+ window.addEventListener('paddleocr-options-updated',e=>{inventory=e.detail;if(category==='ocr'&&engine==='paddleocr'&&!busy)render();});
  window.PaperBridgeModels={activate,backgroundNotice(){if(job.active||installQueueRunning)window.notifyUser?.(job.status==='paused'||job.status==='pausing'?'下载已暂停，进度保留在后台':'下载与安装将在后台继续',{detail:job.target||job.progress?.file||'可重新打开模型管理查看进度',level:'info'});},openApi(engine){category='api';if(engine?.startsWith('preset:')){presetId=engine.slice(7);presetDraft=null;}activate()},reset(){filter='all';q('.manager-search').value='';if(loaded)renderTable()}};
  syncJob();
  if(standalone)(async()=>{let received=false;await window.__TAURI__.event?.listen('model-manager-view',e=>{received=true;applyView(e.payload);activate()});const view=await invoke('model_manager_view').catch(()=>({}));if(!received){applyView(view||{});activate()}})();

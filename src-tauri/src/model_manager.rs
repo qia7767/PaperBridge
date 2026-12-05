@@ -245,7 +245,7 @@ pub async fn remove_model(engine: String, component: String) -> Result<(), Strin
                     remove_file(&crate::hymt_models::model_path(&component)?)?;
                 }
             }
-            "paddleocr" if component == "model" => crate::paddleocr_vl::remove_model()?,
+            "paddleocr" => crate::paddleocr_vl::remove_model(&component)?,
             "tesseract" => {
                 let code = match component.as_str() {
                     "en" => "eng",
