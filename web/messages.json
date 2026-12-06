@@ -7373,5 +7373,10 @@
     "en": "CPU thread count must be 0–256",
     "zht": "CPU 執行緒數應為 0–256",
     "ja": "CPU スレッド数は0～256で指定してください"
+  },
+  "研译 · 翻译与 OCR": {
+    "en": "PaperBridge · Translation & OCR",
+    "zht": "研譯 · 翻譯與 OCR",
+    "ja": "研訳 · 翻訳と OCR"
   }
 }

@@ -4,6 +4,10 @@ use serde_json::{json, Value};
 use std::{fs, path::PathBuf, process::{Command, Stdio}, sync::Mutex};
 
 pub const ENGINE: &str = "PaddleOCR-VL-1.8";
+#[tauri::command]
+pub async fn paddleocr_options()->Result<Value,String> {
+    tauri::async_runtime::spawn_blocking(status).await.map_err(|e|e.to_string())?
+}
 const FILES: &[(&str, &str)] = &[
     ("paddleocr_vl.py", include_str!("../../engine/paddleocr_vl.py")),
     ("paddleocr-vl-model.json", include_str!("../../engine/paddleocr-vl-model.json")),

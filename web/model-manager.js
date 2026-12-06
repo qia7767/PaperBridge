@@ -163,7 +163,7 @@
  if(standalone)q('[data-act=detach]').hidden=true;
  window.__TAURI__.event?.listen('model-progress',e=>{if(job.active){renderJob();return}if(busy){const p=e.payload,bar=q('.manager-progress');bar.hidden=false;if(Number(p.total)>0){bar.max=p.total;bar.value=Math.min(p.downloaded||0,p.total)}else bar.removeAttribute('value');message(p.message||`正在下载 ${(p.downloaded/1048576).toFixed(1)} MB${p.total?' / '+(p.total/1048576).toFixed(1)+' MB':''}`)}});
  window.__TAURI__.event?.listen('api-presets-changed',e=>{inventory.api_presets=e.payload.presets||[];if(category==='api'&&!apiBusy)renderApi()});
- window.addEventListener('paddleocr-options-updated',e=>{inventory=e.detail;if(category==='ocr'&&engine==='paddleocr'&&!busy)render();});
+ window.addEventListener('paddleocr-options-updated',e=>{inventory={...inventory,...e.detail,paddleocr_info:e.detail};if(category==='ocr'&&engine==='paddleocr'&&!busy)render();});
  window.PaperBridgeModels={activate,backgroundNotice(){if(job.active||installQueueRunning)window.notifyUser?.(job.status==='paused'||job.status==='pausing'?'下载已暂停，进度保留在后台':'下载与安装将在后台继续',{detail:job.target||job.progress?.file||'可重新打开模型管理查看进度',level:'info'});},openApi(engine){category='api';if(engine?.startsWith('preset:')){presetId=engine.slice(7);presetDraft=null;}activate()},reset(){filter='all';q('.manager-search').value='';if(loaded)renderTable()}};
  syncJob();
  if(standalone)(async()=>{let received=false;await window.__TAURI__.event?.listen('model-manager-view',e=>{received=true;applyView(e.payload);activate()});const view=await invoke('model_manager_view').catch(()=>({}));if(!received){applyView(view||{});activate()}})();

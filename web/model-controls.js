@@ -1,6 +1,6 @@
 let liveModelStates={},modelPollTimer,modelStateRequest=0;const pendingModelLoads=new Map(),modelButtonVersions=new Map();
-function localTranslationKey(){return ['hymt','hymt3','argos'].includes($('provider-select').value)?$('provider-select').value:null}
-function localOcrKey(){return {RapidOCR:'ocr',EasyOCR:'easyocr','PaddleOCR-VL-1.8':'paddleocr',Windows:'windowsocr',...(currentSettings?.platform?.tesseract_resident?{Tesseract:'tesseract'}:{})}[$('ocr-engine').value]||null}
+function localTranslationKey(){const definition=window.PaperBridgeEngines?.local($('provider-select').value,currentSettings);return definition?.category==='translation'?definition.runtimeKey:null}
+function localOcrKey(){const definition=window.PaperBridgeEngines?.local($('ocr-engine').value,currentSettings);return definition?.category==='ocr'?definition.runtimeKey:null}
 function renderModelControls(){
  for(const [id,key]of [['translation-model-control',localTranslationKey()],['ocr-model-control',localOcrKey()]]){
   const b=$(id);if(!b)continue;
@@ -16,7 +16,7 @@ function renderModelControls(){
 function updateModelControls(states){liveModelStates=states||{};window.dispatchEvent(new CustomEvent('model-states-updated',{detail:liveModelStates}));window.PaperBridgeHymtOptions?.setModelStates(liveModelStates);renderModelControls()}
 async function refreshModelControls(){clearTimeout(modelPollTimer);const request=++modelStateRequest;try{const states=await invoke('model_states')||{};if(request!==modelStateRequest)return;updateModelControls(states)}catch(e){if(request===modelStateRequest)renderModelControls()}finally{if(request===modelStateRequest&&settings.open&&$('tab-providers').classList.contains('active')&&document.visibilityState!=='hidden')modelPollTimer=setTimeout(refreshModelControls,1500)}}
 async function controlModel(kind){
- if(kind==='translation')await window.PaperBridgeHymtOptions?.settled();const key=kind==='translation'?localTranslationKey():localOcrKey();if(!key)return;
+ await Promise.all([window.PaperBridgeHymtOptions?.settled(),window.PaperBridgeLocalModelOptions?.settled()]);const key=kind==='translation'?localTranslationKey():localOcrKey();if(!key)return;
  const id=kind==='translation'?'translation-model-control':'ocr-model-control',b=$(id),state=b.dataset.state;
  const action=['loading','running'].includes(state)?'cancel':state==='loaded'?'unload':'load',version=(modelButtonVersions.get(key)||0)+1;modelButtonVersions.set(key,version);modelStateRequest++;
  if(action==='load'){pendingModelLoads.set(key,version);liveModelStates[key]='loading'}else{pendingModelLoads.delete(key);b.disabled=true}

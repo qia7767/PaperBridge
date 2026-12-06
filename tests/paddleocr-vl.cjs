@@ -13,6 +13,7 @@ async function fixture(p,lang,mode='text'){
   const original=__TAURI__.core.invoke;
   __TAURI__.core.invoke=async(cmd,args)=>{
    if(cmd==='model_inventory')return {...inventory,api_presets:[],paddleocr_info:{models:catalogue.map(m=>({...m,installed:installed.has(m.id),available:true})),devices:[{id:'cpu',name:'CPU'},{id:'Vulkan0',name:'NVIDIA Test GPU'}],selected_model:cfg.paddleocr_vl_model_id,selected_device:cfg.paddleocr_vl_device,cpu_threads:cfg.paddleocr_vl_cpu_threads,gguf_cpu_installed:inventory.gguf_cpu,gguf_gpu_installed:inventory.gguf_gpu}};
+   if(cmd==='paddleocr_options'){const result=await __TAURI__.core.invoke('model_inventory');return result.paddleocr_info;}
    if(cmd==='model_manager_view')return{category:'ocr',engine:'paddleocr'};
    if(cmd==='model_states')return structuredClone(state);
    if(cmd==='model_control'){calls.push({cmd,args});state[args.engine]=args.action==='load'?'loaded':'unloaded';return structuredClone(state);}

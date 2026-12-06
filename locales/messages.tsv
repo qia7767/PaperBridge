@@ -1473,3 +1473,4 @@ PaddleOCR 模型加载超时	PaddleOCR model loading timed out	PaddleOCR 模型�
 PaddleOCR 返回格式无效	Invalid PaddleOCR response format	PaddleOCR 傳回格式無效	PaddleOCR の応答形式が無効です
 此平台请手动安装匹配的 llama.cpp 引擎	Install the matching llama.cpp engine manually on this platform	此平台請手動安裝對應的 llama.cpp 引擎	このプラットフォームでは対応する llama.cpp エンジンを手動でインストールしてください
 CPU 线程数应为 0–256	CPU thread count must be 0–256	CPU 執行緒數應為 0–256	CPU スレッド数は0～256で指定してください
+研译 · 翻译与 OCR	PaperBridge · Translation & OCR	研譯 · 翻譯與 OCR	研訳 · 翻訳と OCR

@@ -20,7 +20,7 @@ pub fn page_values(page: &str, values: &Value) -> Result<Value, String> {
                 out["result_toolbar_preview_widths"] = crate::toolbar::preview_widths(widths);
             }
         }
-        "tools" | "shortcuts" | "dynamic" => {
+        "tools" | "shortcuts" | "dynamic" | "providers" => {
             let fields: Value =
                 serde_json::from_str(include_str!("../../web/settings-page-fields.json")).unwrap();
             for key in fields[page].as_object().unwrap().keys() {
@@ -41,7 +41,7 @@ fn normalize(page: &str, view: Value) -> Result<Value, String> {
     )
 }
 pub fn emit_saved(app: &tauri::AppHandle, saved: &Value, changed: &Value) {
-    for page in ["windows", "tools", "shortcuts", "dynamic"] {
+    for page in ["windows", "tools", "shortcuts", "dynamic", "providers"] {
         if page_values(page, changed)
             .ok()
             .and_then(|v| v.as_object().map(|o| !o.is_empty()))
@@ -84,6 +84,7 @@ pub async fn open_settings_window(
             return;
         }
         let title = match page.as_str() {
+            "providers" => "研译 · 翻译与 OCR",
             "windows" => "研译 · 小窗工具栏",
             "shortcuts" => "研译 · 快捷键",
             "dynamic" => "研译 · 实时翻译设置",
@@ -114,6 +115,7 @@ pub fn settings_window_action(window: tauri::WebviewWindow, action: String) -> R
         "settings-tools",
         "settings-shortcuts",
         "settings-dynamic",
+        "settings-providers",
     ]
     .contains(&window.label())
     {
@@ -150,5 +152,7 @@ mod tests {
         assert_eq!(v["kind"], "dynamic");
         assert_eq!(v["previewWidth"], 1600);
         assert!(v["values"].get("theme").is_none());
+        let v=normalize("providers",json!({"values":{"ocr_engine":"PaddleOCR-VL-1.8","paddleocr_vl_model_id":"gguf-q4_k_m","paddleocr_vl_cpu_threads":3,"ocr_model_release_policy":"idle","ocr_model_idle_minutes":0,"theme":"dark","api_presets":[{"key":"private"}]}})).unwrap();
+        assert_eq!(v["values"],json!({"ocr_engine":"PaddleOCR-VL-1.8","paddleocr_vl_model_id":"gguf-q4_k_m","paddleocr_vl_cpu_threads":3,"ocr_model_release_policy":"idle","ocr_model_idle_minutes":0}));
     }
 }

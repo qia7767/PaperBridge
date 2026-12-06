@@ -537,6 +537,7 @@ fn main() {
             model_manager::model_window_action,
             model_manager::model_inventory,
             hymt_models::hymt_options,
+            paddleocr_vl::paddleocr_options,
             model_manager::remove_model,
             model_manager::save_provider,
             model_manager::remove_provider_key,
