@@ -15,6 +15,7 @@ function fontPicker(select){
  let choices=[],items=[],active=-1,rendered=0,query='',editing=false,composing=false;
  function recent(){try{const value=JSON.parse(localStorage.getItem(fontRecentKey)||'[]');return Array.isArray(value)?[...new Set(value.filter(x=>typeof x==='string'&&x.length<=200))].slice(0,8):[]}catch{return[]}}
  function remember(value){if(!value)return;try{localStorage.setItem(fontRecentKey,JSON.stringify([value,...recent().filter(v=>v!==value)].slice(0,8)))}catch{}}
+ function forget(value){try{localStorage.setItem(fontRecentKey,JSON.stringify(recent().filter(v=>v!==value)))}catch{}render();position();}
  function sync(){
   choices=[...select.options].filter(o=>!o.disabled).map(o=>({value:o.value,label:o.value||tr('跟随系统字体'),key:fold(o.value||tr('跟随系统字体'))}));
   input.disabled=toggle.disabled=select.disabled;input.placeholder=tr('输入字体名称');input.title=tr('输入字体名称，按 Enter 或 Tab 选择最接近的匹配字体');input.setAttribute('aria-label',tr('字体'));toggle.setAttribute('aria-label',tr('展开字体列表'));
@@ -36,28 +37,31 @@ function fontPicker(select){
   return ranked.sort((a,b)=>a.rank-b.rank||a.at-b.at||recentRank(a.value)-recentRank(b.value)||a.label.localeCompare(b.label));
  }
  function position(){
-  const rect=box.getBoundingClientRect(),width=Math.min(360,Math.max(240,rect.width),innerWidth-16),below=innerHeight-rect.bottom-8,above=rect.top-8,up=below<160&&above>below;
+  const rect=box.getBoundingClientRect(),width=Math.min(rect.width,innerWidth-16),below=innerHeight-rect.bottom-8,above=rect.top-8,up=below<160&&above>below;
   list.style.width=list.style.minWidth=width+'px';list.style.maxHeight=Math.min(320,Math.max(60,up?above:below))+'px';list.style.left=Math.max(8,Math.min(innerWidth-width-8,rect.left))+'px';list.style.top=up?'auto':rect.bottom+4+'px';list.style.bottom=up?innerHeight-rect.top+4+'px':'auto';
   close.bounds=box.getBoundingClientRect();
  }
  function highlight(scroll=false){
-  list.querySelectorAll('[role=option]').forEach(e=>{const selected=Number(e.dataset.index)===active;e.setAttribute('aria-selected',String(selected));e.classList.toggle('font-active',selected);});
+  list.querySelectorAll('[role=option]').forEach(e=>{const selected=Number(e.dataset.index)===active;e.setAttribute('aria-selected',String(selected));e.parentElement.classList.toggle('font-row-active',selected);});
   const item=list.querySelector('[data-index="'+active+'"]');if(item){input.setAttribute('aria-activedescendant',item.id);if(scroll)item.scrollIntoView({block:'nearest'});}else input.removeAttribute('aria-activedescendant');
  }
  function appendBatch(){
   const end=Math.min(items.length,rendered+60);
   for(let i=rendered;i<end;i++){
    const item=items[i];if(item.group&&(i===0||items[i-1].group!==item.group)){const heading=document.createElement('div');heading.className='language-group-heading';heading.textContent=tr(item.group);list.append(heading);}
-   const option=document.createElement('button');option.type='button';option.tabIndex=-1;option.className='language-option';option.id=list.id+'-'+i;option.dataset.index=i;option.dataset.value=item.value;option.setAttribute('role','option');option.textContent=item.label;
-   if(item.value)option.style.fontFamily=JSON.stringify(item.value);
-   option.addEventListener('pointerdown',e=>e.preventDefault());option.addEventListener('click',()=>commit(item));list.append(option);
+   const row=document.createElement('div');row.className='font-option-row';row.setAttribute('role','presentation');
+   const option=document.createElement('button');option.type='button';option.tabIndex=-1;option.className='language-option';option.id=list.id+'-'+i;option.dataset.index=i;option.dataset.value=item.value;option.setAttribute('role','option');
+   const name=document.createElement('span');name.className='font-option-name';name.textContent=item.label;if(item.value)name.style.fontFamily=JSON.stringify(item.value);option.append(name);
+   option.addEventListener('pointerdown',e=>e.preventDefault());option.addEventListener('click',()=>commit(item));row.append(option);
+   if(item.recent){const remove=document.createElement('button');remove.type='button';remove.tabIndex=-1;remove.className='font-recent-remove';remove.dataset.font=item.value;remove.setAttribute('aria-label',tr('从最近使用中移除字体：{0}').replace('{0}',()=>item.value));remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>';remove.addEventListener('pointerdown',e=>e.preventDefault());remove.onclick=e=>{e.preventDefault();e.stopPropagation();forget(item.value);};row.append(remove);}
+   list.append(row);
   }
   rendered=end;highlight();
  }
  function render(){
   const matches=matching();
   if(fold(query))items=matches;
-  else{const history=[...new Set([select.value,...recent()])].filter(Boolean).slice(0,8).map(v=>choices.find(o=>o.value===v)).filter(Boolean),values=new Set(history.map(o=>o.value));items=[...choices.filter(o=>!o.value),...history.map(o=>({...o,group:'最近使用的字体'})),...choices.filter(o=>o.value&&!values.has(o.value)).map(o=>({...o,group:'所有字体'}))];}
+  else{const history=recent().map(v=>choices.find(o=>o.value===v)).filter(Boolean),values=new Set(history.map(o=>o.value));items=[...choices.filter(o=>!o.value),...history.map(o=>({...o,group:'最近使用的字体',recent:true})),...choices.filter(o=>o.value&&!values.has(o.value)).map(o=>({...o,group:'所有字体'}))];}
   list.replaceChildren();rendered=0;active=fold(query)?0:Math.max(0,items.findIndex(o=>o.value===select.value));
   if(!items.length){active=-1;const empty=document.createElement('div');empty.className='font-no-match';empty.setAttribute('role','status');empty.textContent=tr('未找到匹配字体');list.append(empty);input.setAttribute('aria-invalid','true');}
   else{input.removeAttribute('aria-invalid');appendBatch();}

@@ -1485,3 +1485,4 @@ CPU 线程数应为 0–256	CPU thread count must be 0–256	CPU 執行緒數應
 最近使用的字体	Recently used fonts	最近使用的字型	最近使ったフォント
 所有字体	All fonts	所有字型	すべてのフォント
 未找到匹配字体	No matching fonts	找不到相符字型	一致するフォントがありません
+从最近使用中移除字体：{0}	Remove {0} from recent fonts	從最近使用中移除字型：{0}	最近使ったフォントから {0} を削除
