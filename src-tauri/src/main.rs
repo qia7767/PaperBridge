@@ -459,6 +459,7 @@ fn main() {
                     "settings-tools",
                     "settings-shortcuts",
                     "settings-dynamic",
+                    "settings-providers",
                 ]
                 .contains(&window.label()) =>
             {

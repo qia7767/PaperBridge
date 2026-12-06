@@ -140,6 +140,23 @@ pub fn settings_window_action(window: tauri::WebviewWindow, action: String) -> R
 mod tests {
     use super::*;
     #[test]
+    fn every_detached_settings_page_has_compiled_event_permissions() {
+        let source:Value=serde_json::from_str(include_str!("../capabilities/default.json")).unwrap();
+        let generated:Value=serde_json::from_str(include_str!("../gen/schemas/capabilities.json")).unwrap();
+        let manifest:Value=serde_json::from_str(include_str!("../gen/schemas/acl-manifests.json")).unwrap();
+        let fields:Value=serde_json::from_str(include_str!("../../web/settings-page-fields.json")).unwrap();
+        for page in fields.as_object().unwrap().keys().map(String::as_str).chain(std::iter::once("windows")) {
+            let label=format!("settings-{page}");
+            for capability in [&source,&generated["main-window"]] {
+                assert!(capability["windows"].as_array().unwrap().iter().any(|v|v==&label),"Missing capability for {label}");
+                assert!(capability["permissions"].as_array().unwrap().iter().any(|v|v=="core:default"));
+            }
+        }
+        assert!(manifest["core"]["default_permission"]["permissions"].as_array().unwrap().iter().any(|v|v=="core:event:default"));
+        let events=manifest["core:event"]["default_permission"]["permissions"].as_array().unwrap();
+        for permission in ["allow-listen","allow-unlisten"] {assert!(events.iter().any(|v|v==permission));}
+    }
+    #[test]
     fn detached_pages_only_transfer_their_settings_and_bounded_navigation() {
         let v=normalize("tools",json!({"values":{"theme":"dark","api_presets":[{"key":"private"}],"hymt_model_id":"private","clipboard_interval":500},"scrollTop":-10})).unwrap();
         assert_eq!(

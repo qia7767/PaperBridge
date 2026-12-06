@@ -43,6 +43,7 @@ pub fn changed(language: &str) {
                 "settings-tools" => "研译 · 更多功能",
                 "settings-shortcuts" => "研译 · 快捷键",
                 "settings-dynamic" => "研译 · 实时翻译设置",
+                "settings-providers" => "研译 · 翻译与 OCR",
                 "documents" => "研译 · 文档翻译",
                 "diagnostics" => "研译 · 诊断信息",
                 name if name.starts_with("capture-") => "研译 · 选择截图区域",

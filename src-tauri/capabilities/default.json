@@ -1,1 +1,1 @@
-{"identifier": "main-window", "windows": ["main", "result-*", "capture-*", "region-*", "documents", "models", "diagnostics", "terms", "settings-windows", "settings-tools", "settings-shortcuts", "settings-dynamic", "history", "color-pick-*"], "permissions": ["core:default"]}
+{"identifier": "main-window", "windows": ["main", "result-*", "capture-*", "region-*", "documents", "models", "diagnostics", "terms", "settings-windows", "settings-tools", "settings-shortcuts", "settings-dynamic", "settings-providers", "history", "color-pick-*"], "permissions": ["core:default"]}
