@@ -20,6 +20,16 @@ class PaddleContracts(unittest.TestCase):
     def tearDown(self):
         worker._model = worker._processor = worker._device = None
 
+    def test_weight_download_is_independent_of_selected_gguf_device(self):
+        for device in ('cpu', 'cuda', 'Vulkan0', 'Vulkan1'):
+            with self.subTest(device=device), patch.dict('os.environ', {'PAPERBRIDGE_PADDLE_DEVICE': device}), \
+                    patch.object(worker, 'install_model', return_value={'ok': True}) as install, \
+                    patch.dict(sys.modules, {'torch': None}):
+                self.assertEqual(worker.run({'action': 'install_model'}), {'ok': True})
+                install.assert_called_once_with()
+        with self.assertRaisesRegex(ValueError, '设备无效'):
+            worker.run({'action': 'warmup', 'device': 'Vulkan0'})
+
     def test_missing_model_never_downloads_or_imports_torch(self):
         with tempfile.TemporaryDirectory() as folder, patch.dict(sys.modules, {'torch': None}):
             worker.ROOT = Path(folder)

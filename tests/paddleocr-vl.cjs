@@ -40,6 +40,9 @@ async function choose(p,id,value){const picker=p.locator(id).locator('..');await
    await p.close();
    const manager=await browser.newPage({viewport:{width:1100,height:800}});manager.on('pageerror',e=>errors.push(String(e)));await fixture(manager,lang);await manager.goto(root+'models.html');
    await manager.waitForFunction(()=>document.querySelectorAll('tbody tr[data-kind=model]').length===19);
+   assert.equal(await manager.locator('.manager-paddle-options .hymt-active-summary').isVisible(),false);
+   assert.match(await manager.locator('tr[data-id=bf16]').textContent(),/BF16 · Safetensors/);
+   assert.match(await manager.locator('tr[data-id=gguf-bf16]').textContent(),/BF16 · GGUF/);
    assert.deepEqual(await manager.locator('.manager-engine-actions button').allTextContents(),await manager.evaluate(()=>['检查引擎','选择已有程序'].map(PaperBridgeI18n.t)),'PaddleOCR uses the same action captions as other OCR engines, even before installation');
    const hints=await manager.locator('.manager-engine-actions button').evaluateAll(bs=>bs.map(b=>b.title));assert.equal(hints[0],await manager.evaluate(()=>PaperBridgeI18n.t('检查当前所选模型和运行设备对应的引擎，不加载模型或下载文件')));assert.equal(hints[1],await manager.evaluate(()=>PaperBridgeI18n.t('选择已安装 PaddleOCR-VL 的 Python 环境中的 python.exe；先校验环境，模型仍在本程序目录管理')));
    const centers=await manager.locator('.manager-engine-actions button').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return r.top+r.height/2}));assert.ok(Math.abs(centers[0]-centers[1])<1,'Both actions align on the same row');

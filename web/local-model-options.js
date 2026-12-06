@@ -23,7 +23,7 @@
   const lock=value=>{for(const field of [model,device,threads])field.disabled=value;};
   function devices(current){const list=spec.devices?spec.devices(model.value,current,data):{values:data.devices||[{id:'cpu',name:'CPU'}],selected:current};
    deviceOptions(device,list.values,list.selected);}
-  function state(states=latestStates){const key=states[spec.stateKey]||(data?.active?'loaded':'unloaded');const text={unloaded:'未加载',loading:'正在加载',loaded:'已加载',running:spec.runningLabel||'识别中'}[key]||'未加载';summary.textContent=window.PaperBridgeI18n?.t(text)||text;summary.dataset.state=key;summary.hidden=Boolean(host.closest('#settings-providers'));}
+  function state(states=latestStates){const key=states[spec.stateKey]||(data?.active?'loaded':'unloaded');const text={unloaded:'未加载',loading:'正在加载',loaded:'已加载',running:spec.runningLabel||'识别中'}[key]||'未加载';summary.textContent=window.PaperBridgeI18n?.t(text)||text;summary.dataset.state=key;summary.hidden=Boolean(host.closest('#settings-providers,#model-manager'));}
   function update(value){if(!value?.models)return;data=value;
    model.replaceChildren(...value.models.map(m=>{const option=new Option(spec.caption?spec.caption(m):m.name,m.id);option.title=m.name;option.disabled=!m.installed||m.available===false;option.dataset.installed=String(Boolean(m.installed));return option}));model.value=value.selected_model;model.dataset.installed=model.selectedOptions[0]?.dataset.installed||'false';devices(value.selected_device);threads.value=value.cpu_threads??0;
    model.title=model.selectedOptions[0]?.title||'';device.title=device.selectedOptions[0]?.textContent||'';lock(busy);state();}

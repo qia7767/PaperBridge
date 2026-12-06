@@ -14,7 +14,7 @@
    const state=modelStates?.[family]||(options?.active?'loaded':'unloaded');active=state==='unloaded'?null:(modelStates?modelStates[family+'_active']:options?.active);
    const text=window.PaperBridgeI18n?.t({unloaded:'未加载',loading:'正在加载',loaded:'已加载',running:'翻译中'}[state]||'未加载')||'未加载';
    if(summary.textContent!==text)summary.textContent=text;
-   summary.dataset.state=state;summary.hidden=Boolean(host.closest('#settings-providers'));
+   summary.dataset.state=state;summary.hidden=Boolean(host.closest('#settings-providers,#model-manager'));
   }
   function lock(value){for(const element of [model,device,threads])element.disabled=value;}
   function update(value){if(!value?.models||(value.engine&&value.engine!==family))return;options=value;ready=true;gpuInstall.hidden=value.gpu_installed!==false;

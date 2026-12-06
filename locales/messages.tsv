@@ -1463,8 +1463,8 @@ PaddleOCR-VL-1.8 模型	PaddleOCR-VL-1.8 model	PaddleOCR-VL-1.8 模型	PaddleOCR
 PaddleOCR-VL 模型无效	Invalid PaddleOCR-VL model	PaddleOCR-VL 模型無效	PaddleOCR-VL モデルが無効です
 CPU 推理引擎 · GGUF	CPU inference engine · GGUF	CPU 推論引擎 · GGUF	CPU 推論エンジン · GGUF
 GPU 推理引擎 · GGUF	GPU inference engine · GGUF	GPU 推論引擎 · GGUF	GPU 推論エンジン · GGUF
-CPU 推理引擎 · BF16	CPU inference engine · BF16	CPU 推論引擎 · BF16	CPU 推論エンジン · BF16
-GPU 推理引擎 · BF16	GPU inference engine · BF16	GPU 推論引擎 · BF16	GPU 推論エンジン · BF16
+CPU 推理引擎 · Safetensors	CPU inference engine · Safetensors	CPU 推論引擎 · Safetensors	CPU 推論エンジン · Safetensors
+GPU 推理引擎 · Safetensors	GPU inference engine · Safetensors	GPU 推論引擎 · Safetensors	GPU 推論エンジン · Safetensors
 识别中	Recognizing	辨識中	認識中
 请先安装所选 GGUF 模型及视觉组件	Install the selected GGUF model and its vision component first	請先安裝所選 GGUF 模型與視覺元件	まず選択した GGUF モデルと画像処理コンポーネントをインストールしてください
 请先安装对应的 PaddleOCR GGUF 推理引擎	Install the matching PaddleOCR GGUF inference engine first	請先安裝對應的 PaddleOCR GGUF 推論引擎	まず対応する PaddleOCR GGUF 推論エンジンをインストールしてください
@@ -1495,8 +1495,10 @@ PaddleOCR-VL {0} 引擎可用	PaddleOCR-VL {0} is ready	PaddleOCR-VL {0} 引擎�
 正在下载 {0} MB / {1} MB	Downloading {0} MB / {1} MB	正在下載 {0} MB / {1} MB	ダウンロード中 {0} MB / {1} MB
 正在下载 {0} MB	Downloading {0} MB	正在下載 {0} MB	ダウンロード中 {0} MB
 检查当前所选模型和运行设备对应的引擎，不加载模型或下载文件	Check the engine for the selected model and device without loading models or downloading files	檢查目前所選模型與執行裝置對應的引擎，不載入模型或下載檔案	選択したモデルと実行デバイスに対応するエンジンを確認します。モデルの読み込みやファイルのダウンロードは行いません
-尚未安装 BF16 · CPU 引擎，请安装“CPU 推理引擎 · BF16”。	The BF16 CPU engine is missing. Install “CPU inference engine · BF16”.	尚未安裝 BF16 · CPU 引擎，請安裝「CPU 推論引擎 · BF16」。	BF16 の CPU エンジンが未インストールです。「CPU 推論エンジン · BF16」をインストールしてください。
-当前选择 GPU（CUDA），但尚未安装 BF16 · GPU 引擎；请安装“GPU 推理引擎 · BF16”，或将运行设备切换为 CPU。	GPU (CUDA) is selected, but the BF16 GPU engine is missing. Install “GPU inference engine · BF16”, or switch the device to CPU.	目前選擇 GPU（CUDA），但尚未安裝 BF16 · GPU 引擎；請安裝「GPU 推論引擎 · BF16」，或將執行裝置切換為 CPU。	GPU（CUDA）が選択されていますが、BF16 の GPU エンジンが未インストールです。「GPU 推論エンジン · BF16」をインストールするか、実行デバイスを CPU に切り替えてください。
+尚未安装 BF16 · CPU 引擎，请安装“CPU 推理引擎 · Safetensors”。	The BF16 CPU engine is missing. Install “CPU inference engine · Safetensors”.	尚未安裝 BF16 · CPU 引擎，請安裝「CPU 推論引擎 · Safetensors」。	BF16 の CPU エンジンが未インストールです。「CPU 推論エンジン · Safetensors」をインストールしてください。
+当前选择 GPU（CUDA），但尚未安装 BF16 · GPU 引擎；请安装“GPU 推理引擎 · Safetensors”，或将运行设备切换为 CPU。	GPU (CUDA) is selected, but the BF16 GPU engine is missing. Install “GPU inference engine · Safetensors”, or switch the device to CPU.	目前選擇 GPU（CUDA），但尚未安裝 BF16 · GPU 引擎；請安裝「GPU 推論引擎 · Safetensors」，或將執行裝置切換為 CPU。	GPU（CUDA）が選択されていますが、BF16 の GPU エンジンが未インストールです。「GPU 推論エンジン · Safetensors」をインストールするか、実行デバイスを CPU に切り替えてください。
 尚未安装 GGUF · CPU 引擎，请安装“CPU 推理引擎 · GGUF”。	The GGUF CPU engine is missing. Install “CPU inference engine · GGUF”.	尚未安裝 GGUF · CPU 引擎，請安裝「CPU 推論引擎 · GGUF」。	GGUF の CPU エンジンが未インストールです。「CPU 推論エンジン · GGUF」をインストールしてください。
 尚未安装 GGUF · GPU 引擎，请安装“GPU 推理引擎 · GGUF”，或将运行设备切换为 CPU。	The GGUF GPU engine is missing. Install “GPU inference engine · GGUF”, or switch the device to CPU.	尚未安裝 GGUF · GPU 引擎，請安裝「GPU 推論引擎 · GGUF」，或將執行裝置切換為 CPU。	GGUF の GPU エンジンが未インストールです。「GPU 推論エンジン · GGUF」をインストールするか、実行デバイスを CPU に切り替えてください。
 窗口位置锁定	Window position is locked	視窗位置已鎖定	ウィンドウ位置がロックされています
+选框颜色	Selection border color	選框顏色	選択枠の色
+选框颜色无效	Invalid selection border color	選框顏色無效	選択枠の色が無効です

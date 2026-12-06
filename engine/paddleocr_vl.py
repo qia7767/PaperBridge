@@ -179,14 +179,16 @@ def recognize(path, device):
 
 
 def run(request):
+    # Weight downloads have no execution device. The selected GGUF backend may
+    # be Vulkan while the user downloads the independent Safetensors variant.
+    action = request.get('action')
+    if action == 'install_model':
+        return install_model()
     device = request.get('device', os.environ.get('PAPERBRIDGE_PADDLE_DEVICE', 'cpu'))
     if device not in ('cpu', 'cuda'):
         raise ValueError('PaddleOCR-VL 设备无效')
-    action = request.get('action')
     if action == 'install_environment':
         return install_environment(device)
-    if action == 'install_model':
-        return install_model()
     if action == 'check':
         return check_environment(request['executable'], device)
     if action == 'warmup':

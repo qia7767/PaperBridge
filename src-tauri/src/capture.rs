@@ -262,7 +262,7 @@ pub async fn get_capture(window: tauri::WebviewWindow) -> Result<Value, String> 
         None => String::new(),
     };
     Ok(
-        json!({"width":width,"height":height,"image":image,"frozen":frame.is_some(),"dim":config["dim_screen_during_ocr"].as_bool().unwrap_or(false),"dim_strength":config["ocr_dim_strength"].as_u64().unwrap_or(60),"capture_line_style":config["capture_line_style"],"capture_line_width":config["capture_line_width"],"confirmation":config["capture_confirmation"],"mode":mode,"source":config[if mode=="dynamic"{"dynamic_source_language"}else{"ocr_translate_source_language"}],"target":config[if mode=="dynamic"{"dynamic_target_language"}else{"ocr_translate_target_language"}]}),
+        json!({"width":width,"height":height,"image":image,"frozen":frame.is_some(),"dim":config["dim_screen_during_ocr"].as_bool().unwrap_or(false),"dim_strength":config["ocr_dim_strength"].as_u64().unwrap_or(60),"capture_line_style":config["capture_line_style"],"capture_line_color":config["capture_line_color"],"capture_line_width":config["capture_line_width"],"confirmation":config["capture_confirmation"],"mode":mode,"source":config[if mode=="dynamic"{"dynamic_source_language"}else{"ocr_translate_source_language"}],"target":config[if mode=="dynamic"{"dynamic_target_language"}else{"ocr_translate_target_language"}]}),
     )
 
     }).await.map_err(|e| e.to_string())?

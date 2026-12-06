@@ -29,6 +29,7 @@ mod native_ocr;
 mod paddleocr_vl;
 mod paddleocr_gguf;
 mod popup_style;
+mod popup_frame;
 mod providers;
 mod result_inputs;
 mod result_options;
@@ -125,7 +126,7 @@ async fn save_settings(values: Value) -> Result<(), String> {
                 "clipboard-watch-settings",
                 json!({"interval":appearance["clipboard_interval"]}),
             );
-            let _=app.emit("capture-style-changed",json!({"capture_line_style":appearance["capture_line_style"],"capture_line_width":appearance["capture_line_width"]}));
+            let _=app.emit("capture-style-changed",json!({"capture_line_style":appearance["capture_line_style"],"capture_line_color":appearance["capture_line_color"],"capture_line_width":appearance["capture_line_width"]}));
             let _ = app.emit(
                 "result-settings",
                 json!({"result_toolbar":appearance["result_toolbar"],"result_styles":appearance["result_styles"],"dynamic_refresh_shortcut":appearance["dynamic_refresh_shortcut"],"sentence_highlight_enabled":appearance["sentence_highlight_enabled"],"sentence_highlight_color":appearance["sentence_highlight_color"]}),

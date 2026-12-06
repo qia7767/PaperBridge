@@ -10,7 +10,7 @@
    const value=text.slice(piece.start,piece.end),left=value.length-value.trimStart().length,right=value.trimEnd().length;
    if(right<=left)continue;
    const item={start:piece.start+left,end:piece.start+right},previous=trimmed.at(-1);
-   if(previous&&/\b(?:Fig|Figs|Eq|Eqs|Dr|Prof|Mr|Mrs|vs|etc|e\.g|i\.e)\.$/i.test(text.slice(previous.start,previous.end)))previous.end=item.end;
+   if(previous&&/\b(?:Fig|Figs|Eq|Eqs|Ref|Refs|Dr|Prof|Mr|Mrs|vs|etc|e\.g|i\.e)\.$/i.test(text.slice(previous.start,previous.end)))previous.end=item.end;
    else trimmed.push(item);
   }
   if(trimmed.length<=MAX_SEGMENTS)return trimmed;
@@ -59,8 +59,16 @@
   const value=el=>el instanceof HTMLTextAreaElement?el.value:el.classList.contains('empty')?'':el.textContent;
   function measure(pane){
    const el=pane.editor,style=getComputedStyle(el),mirror=pane.mirror;
-   for(const name of ['fontFamily','fontSize','fontWeight','fontStyle','lineHeight','letterSpacing','wordSpacing','textIndent','textTransform','textAlign','tabSize','whiteSpace','overflowWrap','wordBreak','paddingTop','paddingRight','paddingBottom','paddingLeft'])mirror.style[name]=style[name];
-   mirror.style.width=el.clientWidth+'px';mirror.style.height=el.clientHeight+'px';
+   for(const name of ['fontFamily','fontSize','fontWeight','fontStyle','fontStretch','fontVariant','fontFeatureSettings','fontVariationSettings','fontKerning','fontOpticalSizing','letterSpacing','wordSpacing','textIndent','textTransform','textAlign','direction','tabSize','whiteSpace','overflowWrap','wordBreak','lineBreak','paddingTop','paddingRight','paddingBottom','paddingLeft'])mirror.style[name]=style[name];
+   // A serialized pixel line-height rounds differently from the textarea's
+   // unitless line-height at fractional font sizes. That error accumulates as
+   // the document gets longer. Keep the multiplier used by our reading panes.
+   const fontSize=parseFloat(style.fontSize),lineHeight=parseFloat(style.lineHeight);
+   mirror.style.lineHeight=Number.isFinite(lineHeight)&&fontSize?String(lineHeight/fontSize):style.lineHeight;
+   // clientWidth rounds to integer CSS pixels; retain the fractional width but
+   // subtract exactly the space occupied by the native scrollbar and borders.
+   const width=parseFloat(style.width)-(el.offsetWidth-el.clientWidth);
+   mirror.style.width=(Number.isFinite(width)?width:el.clientWidth)+'px';mirror.style.height=el.clientHeight+'px';
    pane.content.style.transform=`translate(${-el.scrollLeft}px,${-el.scrollTop}px)`;
   }
   function clear(){active=null;for(const pane of panes)pane.content.replaceChildren();}
@@ -96,7 +104,7 @@
   }
   editors.forEach((editor,index)=>{
    const shell=document.createElement('div');shell.className='sentence-editor-shell';editor.before(shell);shell.append(editor);
-   const mirror=document.createElement('div'),content=document.createElement('div');mirror.className='sentence-mirror';mirror.setAttribute('aria-hidden','true');content.className='sentence-mirror-content';mirror.append(content);shell.prepend(mirror);editor.classList.add('sentence-editor');
+   const mirror=document.createElement('div'),content=document.createElement('div');mirror.className='sentence-mirror';mirror.setAttribute('aria-hidden','true');mirror.setAttribute('data-i18n-ignore','');content.className='sentence-mirror-content';mirror.append(content);shell.prepend(mirror);editor.classList.add('sentence-editor');
    const pane={editor,mirror,content};panes.push(pane);
    if(editor instanceof HTMLTextAreaElement){
     const descriptor=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value');
@@ -117,7 +125,11 @@
    if(/^#[\da-f]{6}$/i.test(color||''))document.documentElement.style.setProperty('--sentence-highlight-rgb',[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)).join(','));
    if(!enabled)clear();
   }
-  new MutationObserver(()=>panes.forEach(measure)).observe(document.documentElement,{attributes:true,attributeFilter:['style','data-theme']});
+  const appearance=new MutationObserver(()=>{if(active)panes.forEach(measure)}),ancestors=new Set();
+  for(const editor of editors)for(let node=editor;node;node=node.parentElement)ancestors.add(node);
+  for(const node of ancestors)appearance.observe(node,{attributes:true,attributeFilter:['style','class','data-theme']});
+  document.fonts?.ready.then(()=>panes.forEach(measure));
+  document.fonts?.addEventListener('loadingdone',()=>{if(active)panes.forEach(measure)});
   window.__TAURI__?.event?.listen('result-settings',event=>{settingsVersion++;configure(event.payload);});
   window.PaperBridgeSettings.read().then(config=>{if(!settingsVersion)configure(config);}).catch(()=>{});
   schedule();

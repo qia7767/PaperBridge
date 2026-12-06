@@ -26,7 +26,11 @@ async function fresh(p){await p.locator('.selection-actions [data-act=reset]').c
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_BROWSER||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});
  try{
-  const p=await open(browser);await draw(p);
+  const p=await open(browser,{capture_line_color:'#b1245a'});await draw(p);
+  assert.equal(await p.locator('.capture-edge line').first().evaluate(e=>getComputedStyle(e).stroke),'rgb(177, 36, 90)');
+  assert.equal(await p.locator('.selection-handle').first().evaluate(e=>getComputedStyle(e).borderTopColor),'rgb(177, 36, 90)');
+  await p.evaluate(()=>emit('capture-style-changed',{capture_line_color:'#1a7453',capture_line_style:'dashdot',capture_line_width:2}));
+  assert.equal(await p.locator('.capture-edge line').first().evaluate(e=>getComputedStyle(e).stroke),'rgb(26, 116, 83)');
   assert.deepEqual(await bounds(p),{x:100,y:230,width:500,height:200});
   assert.equal(await p.locator('.selection-size').textContent(),'1000 × 400');
   assert.equal(await p.locator('#selection').evaluate(e=>getComputedStyle(e).boxShadow),'none');

@@ -83,8 +83,8 @@ fn managed_python(device: &str) -> Result<PathBuf, String> {
 }
 fn missing_engine(model_id: &str, device: &str) -> &'static str {
     match (model_id.starts_with("gguf-"), device == "cpu") {
-        (false, true) => "尚未安装 BF16 · CPU 引擎，请安装“CPU 推理引擎 · BF16”。",
-        (false, false) => "当前选择 GPU（CUDA），但尚未安装 BF16 · GPU 引擎；请安装“GPU 推理引擎 · BF16”，或将运行设备切换为 CPU。",
+        (false, true) => "尚未安装 BF16 · CPU 引擎，请安装“CPU 推理引擎 · Safetensors”。",
+        (false, false) => "当前选择 GPU（CUDA），但尚未安装 BF16 · GPU 引擎；请安装“GPU 推理引擎 · Safetensors”，或将运行设备切换为 CPU。",
         (true, true) => "尚未安装 GGUF · CPU 引擎，请安装“CPU 推理引擎 · GGUF”。",
         (true, false) => "尚未安装 GGUF · GPU 引擎，请安装“GPU 推理引擎 · GGUF”，或将运行设备切换为 CPU。",
     }

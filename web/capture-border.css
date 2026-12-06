@@ -25,3 +25,5 @@ html[data-theme=dark] .capture-width-control{background:#243244;border-color:#47
 html[data-theme=dark] .capture-line-label{color:#cbd5e1}
 @media(max-width:620px){.capture-line-label{width:76px}.capture-line-row{gap:10px}.line-style-option{width:44px}.line-style-option svg{width:38px}.capture-line-options{gap:4px}}
 .capture-line-label{width:56px}@media(max-width:620px){.capture-line-label{width:56px}}
+.selection-handle,#region>span{border-color:var(--capture-line-color,#3985ff)}
+.capture-line-color{width:42px;height:34px;padding:3px;border:1px solid #d7e0eb;border-radius:7px;background:var(--pb-field,#fff);cursor:pointer}

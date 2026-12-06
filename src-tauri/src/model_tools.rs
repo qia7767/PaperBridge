@@ -179,6 +179,7 @@ fn installation_target(action: &str, language: Option<&str>) -> String {
         "paddleocr_gguf_gpu_install" => "PaddleOCR-VL · llama.cpp Vulkan".into(),
         "paddleocr_cpu_install" => "PaddleOCR-VL · CPU".into(),
         "paddleocr_cuda_install" => "PaddleOCR-VL · NVIDIA GPU".into(),
+        "paddleocr_model_install" if language == Some("bf16") => "PaddleOCR-VL-1.8 · BF16 · Safetensors".into(),
         "paddleocr_model_install" => language.and_then(|id|crate::paddleocr_vl::model(id).ok()).and_then(|m|m["name"].as_str().map(str::to_owned)).unwrap_or_else(||"PaddleOCR-VL-1.8 · BF16".into()),
         "tesseract_language" => format!("Tesseract · {}", language.unwrap_or("")),
         "easyocr_language" => format!("EasyOCR · {}", language.unwrap_or("")),

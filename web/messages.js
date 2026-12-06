@@ -7325,15 +7325,15 @@ window.PAPERBRIDGE_MESSAGES={
     "zht": "GPU 推論引擎 · GGUF",
     "ja": "GPU 推論エンジン · GGUF"
   },
-  "CPU 推理引擎 · BF16": {
-    "en": "CPU inference engine · BF16",
-    "zht": "CPU 推論引擎 · BF16",
-    "ja": "CPU 推論エンジン · BF16"
+  "CPU 推理引擎 · Safetensors": {
+    "en": "CPU inference engine · Safetensors",
+    "zht": "CPU 推論引擎 · Safetensors",
+    "ja": "CPU 推論エンジン · Safetensors"
   },
-  "GPU 推理引擎 · BF16": {
-    "en": "GPU inference engine · BF16",
-    "zht": "GPU 推論引擎 · BF16",
-    "ja": "GPU 推論エンジン · BF16"
+  "GPU 推理引擎 · Safetensors": {
+    "en": "GPU inference engine · Safetensors",
+    "zht": "GPU 推論引擎 · Safetensors",
+    "ja": "GPU 推論エンジン · Safetensors"
   },
   "识别中": {
     "en": "Recognizing",
@@ -7485,15 +7485,15 @@ window.PAPERBRIDGE_MESSAGES={
     "zht": "檢查目前所選模型與執行裝置對應的引擎，不載入模型或下載檔案",
     "ja": "選択したモデルと実行デバイスに対応するエンジンを確認します。モデルの読み込みやファイルのダウンロードは行いません"
   },
-  "尚未安装 BF16 · CPU 引擎，请安装“CPU 推理引擎 · BF16”。": {
-    "en": "The BF16 CPU engine is missing. Install “CPU inference engine · BF16”.",
-    "zht": "尚未安裝 BF16 · CPU 引擎，請安裝「CPU 推論引擎 · BF16」。",
-    "ja": "BF16 の CPU エンジンが未インストールです。「CPU 推論エンジン · BF16」をインストールしてください。"
+  "尚未安装 BF16 · CPU 引擎，请安装“CPU 推理引擎 · Safetensors”。": {
+    "en": "The BF16 CPU engine is missing. Install “CPU inference engine · Safetensors”.",
+    "zht": "尚未安裝 BF16 · CPU 引擎，請安裝「CPU 推論引擎 · Safetensors」。",
+    "ja": "BF16 の CPU エンジンが未インストールです。「CPU 推論エンジン · Safetensors」をインストールしてください。"
   },
-  "当前选择 GPU（CUDA），但尚未安装 BF16 · GPU 引擎；请安装“GPU 推理引擎 · BF16”，或将运行设备切换为 CPU。": {
-    "en": "GPU (CUDA) is selected, but the BF16 GPU engine is missing. Install “GPU inference engine · BF16”, or switch the device to CPU.",
-    "zht": "目前選擇 GPU（CUDA），但尚未安裝 BF16 · GPU 引擎；請安裝「GPU 推論引擎 · BF16」，或將執行裝置切換為 CPU。",
-    "ja": "GPU（CUDA）が選択されていますが、BF16 の GPU エンジンが未インストールです。「GPU 推論エンジン · BF16」をインストールするか、実行デバイスを CPU に切り替えてください。"
+  "当前选择 GPU（CUDA），但尚未安装 BF16 · GPU 引擎；请安装“GPU 推理引擎 · Safetensors”，或将运行设备切换为 CPU。": {
+    "en": "GPU (CUDA) is selected, but the BF16 GPU engine is missing. Install “GPU inference engine · Safetensors”, or switch the device to CPU.",
+    "zht": "目前選擇 GPU（CUDA），但尚未安裝 BF16 · GPU 引擎；請安裝「GPU 推論引擎 · Safetensors」，或將執行裝置切換為 CPU。",
+    "ja": "GPU（CUDA）が選択されていますが、BF16 の GPU エンジンが未インストールです。「GPU 推論エンジン · Safetensors」をインストールするか、実行デバイスを CPU に切り替えてください。"
   },
   "尚未安装 GGUF · CPU 引擎，请安装“CPU 推理引擎 · GGUF”。": {
     "en": "The GGUF CPU engine is missing. Install “CPU inference engine · GGUF”.",
@@ -7509,5 +7509,15 @@ window.PAPERBRIDGE_MESSAGES={
     "en": "Window position is locked",
     "zht": "視窗位置已鎖定",
     "ja": "ウィンドウ位置がロックされています"
+  },
+  "选框颜色": {
+    "en": "Selection border color",
+    "zht": "選框顏色",
+    "ja": "選択枠の色"
+  },
+  "选框颜色无效": {
+    "en": "Invalid selection border color",
+    "zht": "選框顏色無效",
+    "ja": "選択枠の色が無効です"
   }
 };

@@ -94,6 +94,7 @@ async function settle(page){await page.evaluate(()=>PaperBridgeHymtOptions.settl
   assert.equal(await p.locator('.manager-hymt-options').isVisible(),true);
   await p.evaluate(()=>{fixtureModelStates.hymt3='running';fixtureModelStates.hymt3_active={hymt_model_id:'mt3-7b-iq2',hymt_device:'Vulkan0',hymt_cpu_threads:0};emit('model-state-changed',null)});
   await p.waitForFunction(()=>document.querySelector('.manager-hymt-options .hymt-active-summary').dataset.state==='running');
+  assert.equal(await p.locator('.manager-hymt-options .hymt-active-summary').isVisible(),false);
   assert.equal(await p.locator('.manager-hymt-options .hymt-active-detail,.manager-hymt-options .hymt-state-note').count(),0);
   assert.equal(await p.locator('.manager-hymt-options [data-hymt=model]').inputValue(),'mt3-1.8b-q4_k_m');
   assert.equal(await p.locator('tr[data-id="mt3-30b-a3b-iq2"] input').isDisabled(),true);

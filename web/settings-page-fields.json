@@ -4,6 +4,7 @@
     "capture_confirmation": "capture-confirmation",
     "capture_line_style": "capture-line-style",
     "capture_line_width": "capture-line-width",
+    "capture_line_color": "capture-line-color",
     "freeze_screen_on_ocr": "capture-freeze",
     "dim_screen_during_ocr": "capture-dim",
     "ocr_dim_strength": "capture-dim-strength",

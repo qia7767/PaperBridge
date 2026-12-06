@@ -611,6 +611,7 @@ fn schedule_open(app: &tauri::AppHandle, id: &str) {
                     .build();
             match result {
                 Ok(w) => {
+                    let _ = crate::popup_frame::prepare(&w);
                     crate::model_lifecycle::session_opened(&label);
                     #[cfg(windows)]
                     crate::edit_menu::install(&w);
@@ -916,5 +917,5 @@ pub fn result_set_shadow(window: WebviewWindow, enabled: bool) -> Result<(), Str
     if !active(window.label()) {
         return Err("无效窗口".into());
     }
-    window.set_shadow(enabled).map_err(|e| e.to_string())
+    crate::popup_frame::set_shadow(&window, enabled)
 }
