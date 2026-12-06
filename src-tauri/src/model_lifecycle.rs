@@ -360,6 +360,9 @@ pub fn warm(key: &str, source: &str, target: &str, ticket: u64) -> Result<(), St
         crate::inference::runtime(key, json!({"action":"warmup","engine":key,"source":source,"target":target,"load_epoch":ticket})).map(|_| ())
     };
     finish(key, ticket, result.is_ok());
+    // Preheat can fail after weights have been allocated. Do not leave an
+    // unreported GPU worker behind when loading/compilation was cancelled.
+    if result.is_err() && valid(key, ticket) { cancel(key); }
     result
 }
 #[tauri::command]

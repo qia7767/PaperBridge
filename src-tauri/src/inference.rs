@@ -180,6 +180,7 @@ struct Server {
     port: u16,
     key: String,
     fingerprint: String,
+    prepared: bool,
 }
 static HYMT: LazyLock<Mutex<Option<Server>>> = LazyLock::new(|| Mutex::new(None));
 static HYMT_UPDATING: AtomicBool = AtomicBool::new(false);
@@ -362,10 +363,11 @@ fn hymt_inner(
             .as_str()
             .unwrap_or(crate::hymt_models::DEFAULT_MODEL),
     );
+    let prompt_text = if load_only { "Hello." } else { text };
     let prompt = if modern {
-        hymt3_prompt(text, source, target, terminology)
+        hymt3_prompt(prompt_text, source, target, terminology)
     } else {
-        hymt_prompt_with_references(text, source, target, terminology)
+        hymt_prompt_with_references(prompt_text, source, target, terminology)
     };
     let sampling: &[&str] = if modern {
         &["--top-k", "20", "--repeat-penalty", "1.05"]
@@ -479,7 +481,6 @@ fn hymt_inner(
                     "1",
                     "--no-webui",
                     "--no-slots",
-                    "--no-warmup",
                 ])
                 .args(&spec.args)
                 .env("LLAMA_API_KEY", &key)
@@ -497,13 +498,14 @@ fn hymt_inner(
                 port,
                 key,
                 fingerprint: spec.fingerprint.clone(),
+                prepared: false,
             });
         }
         let s = server.as_mut().unwrap();
         let http = crate::providers::client(true)?;
         let base = format!("http://127.0.0.1:{}", s.port);
-        let mut ready = false;
-        for _ in 0..300 {
+        let mut ready = s.prepared;
+        for _ in 0..if ready { 0 } else { 300 } {
             if !crate::model_lifecycle::valid(engine, ticket) {
                 return Err("已取消加载".into());
             }
@@ -532,7 +534,7 @@ fn hymt_inner(
         if !ready {
             return Err("HY-MT 加载超时".into());
         }
-        if load_only {
+        if load_only && s.prepared {
             return Ok(String::new());
         }
         let mut request = json!({"model":"hymt","messages":[{"role":"user","content":prompt}],"temperature":if modern {0.7}else{0.0},"max_tokens":limit});
@@ -541,13 +543,22 @@ fn hymt_inner(
             request["top_k"] = json!(20);
             request["repeat_penalty"] = json!(1.05);
         }
+        if load_only {
+            // Exercise prompt processing and incremental decoding before the UI
+            // reports "loaded". Synthetic output never enters history/context.
+            request["max_tokens"] = json!(2);
+            request["temperature"] = json!(0);
+            request["cache_prompt"] = json!(false);
+        }
         let v = crate::providers::response(
             http.post(format!("{base}/v1/chat/completions"))
                 .bearer_auth(&s.key)
                 .json(&request),
         )?;
-        v["choices"][0]["message"]["content"]
-            .as_str()
+        let output = v["choices"][0]["message"]["content"].as_str().ok_or("HY-MT 返回空译文")?;
+        s.prepared = true;
+        if load_only { return Ok(String::new()); }
+        Some(output)
             .filter(|s| !s.trim().is_empty())
             .map(str::to_owned)
             .ok_or("HY-MT 返回空译文".into())
@@ -596,7 +607,11 @@ pub fn warm_hymt_selection(ticket: u64, selection: &Value) -> Result<(), String>
         ticket,
         selection,
     )?;
-    hymt_inner("", "en", "zh", true, ticket, selection, "", true).map(|_| ())
+    let result = hymt_inner("", "en", "zh", true, ticket, selection, "", true).map(|_| ());
+    if result.is_err() && crate::model_lifecycle::valid(crate::hymt_models::engine_for_config(selection), ticket) {
+        crate::model_lifecycle::cancel(crate::hymt_models::engine_for_config(selection));
+    }
+    result
 }
 pub fn warm_hymt_for(engine: &str, ticket: u64) -> Result<(), String> {
     warm_hymt_selection(

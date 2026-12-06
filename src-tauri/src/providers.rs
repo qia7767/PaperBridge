@@ -2,6 +2,7 @@ use reqwest::blocking::Client;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 static CREDENTIAL_CHANGE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+static LOCAL_CLIENT: std::sync::OnceLock<Client> = std::sync::OnceLock::new();
 pub const ENGINES: &[&str] = &[
     "hymt",
     "hymt3",
@@ -17,12 +18,22 @@ pub const ENGINES: &[&str] = &[
     "anthropic",
 ];
 pub fn client(local: bool) -> Result<Client, String> {
+    if local {
+        if let Some(client) = LOCAL_CLIENT.get() {
+            return Ok(client.clone());
+        }
+    }
     let b = Client::builder()
         .connect_timeout(std::time::Duration::from_secs(12))
         .timeout(std::time::Duration::from_secs(if local { 300 } else { 90 }))
         .user_agent("PaperBridge/0.1");
     let b = if local { b.no_proxy() } else { b };
-    b.build().map_err(|_| "无法初始化网络连接".into())
+    let client = b.build().map_err(|_| "无法初始化网络连接".to_owned())?;
+    if local {
+        let _ = LOCAL_CLIENT.set(client);
+        return Ok(LOCAL_CLIENT.get().unwrap().clone());
+    }
+    Ok(client)
 }
 pub fn response(r: reqwest::blocking::RequestBuilder) -> Result<Value, String> {
     use std::io::Read;
@@ -787,5 +798,32 @@ mod tests {
             assert!(!error.contains("do-not-leak"));
             server.join().unwrap();
         }
+    }
+    #[test]
+    fn local_model_requests_reuse_the_preload_connection_pool() {
+        use std::{io::{Read, Write}, net::TcpListener, time::Duration};
+        let listener=TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr=listener.local_addr().unwrap();
+        let server=std::thread::spawn(move||{
+            let mut served=0;
+            while served<2 {
+                let (mut socket,peer)=listener.accept().unwrap();
+                socket.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+                loop {
+                    let mut headers=Vec::new();let mut byte=[0];
+                    while !headers.ends_with(b"\r\n\r\n") {
+                        match socket.read(&mut byte) {Ok(1)=>headers.push(byte[0]),_=>break}
+                    }
+                    if !headers.ends_with(b"\r\n\r\n") {break;}
+                    let body=format!("{{\"peer\":{}}}",peer.port());
+                    write!(socket,"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: keep-alive\r\n\r\n{}",body.len(),body).unwrap();
+                    served+=1;if served==2 {return;}
+                }
+            }
+        });
+        let first=response(client(true).unwrap().get(format!("http://{addr}/preload"))).unwrap();
+        let second=response(client(true).unwrap().get(format!("http://{addr}/translate"))).unwrap();
+        server.join().unwrap();
+        assert_eq!(first["peer"],second["peer"],"Dropping a request's client clone must not drop the preload connection pool");
     }
 }

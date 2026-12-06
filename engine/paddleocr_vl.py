@@ -11,6 +11,7 @@ PROTOCOL = sys.stdout
 ROOT = None
 _model = _processor = None
 _device = None
+_prepared = False
 
 
 def progress(value):
@@ -129,7 +130,7 @@ def install_model():
 
 
 def load(device):
-    global _model, _processor, _device
+    global _model, _processor, _device, _prepared
     if _model is not None:
         if device != _device:
             raise RuntimeError('请先释放当前模型，再加载所选设备')
@@ -152,14 +153,11 @@ def load(device):
     except torch.cuda.OutOfMemoryError as error:
         raise RuntimeError('显存不足，请释放其他 GPU 模型、缩小识别区域或将 PaddleOCR-VL 切换到 CPU') from error
     _device = device
+    _prepared = False
 
 
-def recognize(path, device):
+def infer(image, max_tokens):
     import torch
-    from PIL import Image
-    load(device)
-    with Image.open(path) as original:
-        image = original.convert('RGB')
     # Screenshot OCR only: no heavyweight page-layout model or batching server.
     messages = [{'role': 'user', 'content': [{'type': 'image', 'image': image}, {'type': 'text', 'text': 'OCR:'}]}]
     try:
@@ -168,12 +166,39 @@ def recognize(path, device):
                 return_dict=True, return_tensors='pt', processor_kwargs={'images_kwargs': {'size': {
                     'shortest_edge': _processor.image_processor.size['shortest_edge'],
                     'longest_edge': 512 * 28 * 28}}}).to(_model.device)
-            output = _model.generate(**inputs, max_new_tokens=2048, do_sample=False, use_cache=True)
+            output = _model.generate(**inputs, max_new_tokens=max_tokens, do_sample=False, use_cache=True)
             ids = output[0, inputs['input_ids'].shape[-1]:].tolist()
             text = _processor.decode(ids, skip_special_tokens=True).strip()
-        return {'text': text, 'items': []}
+        return text
     except torch.cuda.OutOfMemoryError as error:
         raise RuntimeError('显存不足，请释放其他 GPU 模型、缩小识别区域或将 PaddleOCR-VL 切换到 CPU') from error
+
+def warmup(device):
+    global _prepared
+    load(device)
+    if _prepared:
+        return {'ok': True}
+    from PIL import Image, ImageDraw
+    with Image.new('RGB', (224, 112), 'white') as image:
+        ImageDraw.Draw(image).text((100, 40), 'A', fill='black')
+        infer(image, 2)
+    if device == 'cuda':
+        import torch
+        torch.cuda.synchronize()
+    _prepared = True
+    return {'ok': True}
+
+
+def recognize(path, device):
+    global _prepared
+    from PIL import Image
+    load(device)
+    with Image.open(path) as original:
+        image = original.convert('RGB')
+    try:
+        text = infer(image, 2048)
+        _prepared = True
+        return {'text': text, 'items': []}
     finally:
         image.close()
 
@@ -192,8 +217,7 @@ def run(request):
     if action == 'check':
         return check_environment(request['executable'], device)
     if action == 'warmup':
-        load(device)
-        return {'ok': True}
+        return warmup(device)
     if action == 'ocr':
         return recognize(request['path'], _device or device)
     raise ValueError('PaddleOCR-VL 操作无效')

@@ -3,7 +3,7 @@ use crate::system::DesktopCommandExt;
 use base64::Engine;
 use serde_json::{json,Value};
 use std::{process::{Child,Command,Stdio},sync::{Arc,Mutex},time::Duration};
-struct Server { child:Arc<Mutex<Child>>, port:u16, key:String }
+struct Server { child:Arc<Mutex<Child>>, port:u16, key:String, prepared:bool }
 static SERVER:Mutex<Option<Server>>=Mutex::new(None);
 
 pub fn release(config:&Value) {
@@ -16,13 +16,24 @@ pub fn release(config:&Value) {
 }
 fn args(selected:&Value,port:u16)->Vec<String> {
     let gpu=selected["paddleocr_vl_device"].as_str().unwrap_or("cpu")!="cpu";
-    let mut args=["--host","127.0.0.1","--port",&port.to_string(),"--alias","paddleocr","-c","4096","-np","1","--no-webui","--no-slots","--no-warmup","-ngl",if gpu{"99"}else{"0"}].map(str::to_owned).to_vec();
+    let mut args=["--host","127.0.0.1","--port",&port.to_string(),"--alias","paddleocr","-c","4096","-np","1","--no-webui","--no-slots","-ngl",if gpu{"99"}else{"0"}].map(str::to_owned).to_vec();
     if gpu {args.extend(["--device".into(),selected["paddleocr_vl_device"].as_str().unwrap().into()]);}
     else {args.push("--no-mmproj-offload".into());}
     let configured=selected["paddleocr_vl_cpu_threads"].as_u64().unwrap_or(0);
     let threads=if configured==0 {std::thread::available_parallelism().map(|n|(n.get()/2).clamp(1,4) as u64).unwrap_or(2)} else {configured};
     args.extend(["-t".into(),threads.to_string()]);
     args
+}
+fn warmup_image()->image::DynamicImage {
+    let mut image=image::RgbImage::from_pixel(224,112,image::Rgb([255,255,255]));
+    // A tiny, fixed "A" exercises the vision encoder as well as text decoding.
+    // It is generated in memory and never enters user history or OCR results.
+    for (y,row) in [14u8,17,17,31,17,17,17].iter().enumerate() {
+        for x in 0..5 {if row&(1<<(4-x))!=0 {for dy in 0..4 {for dx in 0..4 {
+            image.put_pixel(100+x*4+dx,40+y as u32*4+dy,image::Rgb([0,0,0]));
+        }}}}
+    }
+    image::DynamicImage::ImageRgb8(image)
 }
 pub fn run(selected:&Value,image:Option<&str>,ticket:u64)->Result<Value,String> {
     let id=selected["paddleocr_vl_model_id"].as_str().ok_or("PaddleOCR-VL 模型无效")?;
@@ -49,22 +60,23 @@ pub fn run(selected:&Value,image:Option<&str>,ticket:u64)->Result<Value,String> 
             .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().map_err(|e|e.to_string())?;
         crate::system::track_child(&child)?;
         let child=crate::model_lifecycle::track("paddleocr",child,ticket)?;
-        *slot=Some(Server{child,port,key});
+        *slot=Some(Server{child,port,key,prepared:false});
     }
-    let server=slot.as_ref().unwrap();
+    let server=slot.as_mut().unwrap();
     let http=crate::providers::client(true)?;
     let base=format!("http://127.0.0.1:{}",server.port);
-    let mut ready=false;
-    for _ in 0..300 {
+    let mut ready=server.prepared;
+    for _ in 0..if ready {0} else {300} {
         if !crate::model_lifecycle::valid("paddleocr",ticket) {return Err("已取消加载".into());}
         if server.child.lock().map_err(|_|"模型进程锁定")?.try_wait().map_err(|e|e.to_string())?.is_some() {return Err("PaddleOCR GGUF 推理进程已退出，请检查模型与引擎".into());}
         if http.get(format!("{base}/health")).bearer_auth(&server.key).timeout(Duration::from_secs(1)).send().ok().is_some_and(|r|r.status().is_success()) {ready=true;break;}
         std::thread::sleep(Duration::from_millis(200));
     }
     if !ready {return Err("PaddleOCR 模型加载超时".into());}
-    let Some(path)=image else {return Ok(json!({"ok":true}));};
+    let warmup=image.is_none();
+    if warmup&&server.prepared {return Ok(json!({"ok":true}));}
     // Bound image area before sending it to the local vision encoder.
-    let mut picture=image::open(path).map_err(|e|e.to_string())?;
+    let mut picture=if let Some(path)=image {image::open(path).map_err(|e|e.to_string())?} else {warmup_image()};
     let area=picture.width() as f64 * picture.height() as f64;
     if area>401408.0 {
         let scale=(401408.0/area).sqrt();
@@ -73,11 +85,13 @@ pub fn run(selected:&Value,image:Option<&str>,ticket:u64)->Result<Value,String> 
     let mut bytes=std::io::Cursor::new(Vec::new());
     picture.write_to(&mut bytes,image::ImageFormat::Png).map_err(|e|e.to_string())?;
     let data=base64::engine::general_purpose::STANDARD.encode(bytes.into_inner());
-    let response=crate::providers::response(http.post(format!("{base}/v1/chat/completions")).bearer_auth(&server.key).json(&json!({
-        "model":"paddleocr","messages":[{"role":"user","content":[{"type":"image_url","image_url":{"url":format!("data:image/png;base64,{data}")}},{"type":"text","text":"OCR:"}]}],"temperature":0,"max_tokens":2048
-    })))?;
+    let mut request=json!({"model":"paddleocr","messages":[{"role":"user","content":[{"type":"image_url","image_url":{"url":format!("data:image/png;base64,{data}")}},{"type":"text","text":"OCR:"}]}],"temperature":0,"max_tokens":if warmup {2}else{2048}});
+    if warmup {request["cache_prompt"]=json!(false);}
+    let response=crate::providers::response(http.post(format!("{base}/v1/chat/completions")).bearer_auth(&server.key).json(&request))?;
     if !crate::model_lifecycle::valid("paddleocr",ticket) {return Err("已取消加载".into());}
     let text=response["choices"][0]["message"]["content"].as_str().ok_or("PaddleOCR 返回格式无效")?;
+    server.prepared=true;
+    if warmup {return Ok(json!({"ok":true}));}
     Ok(json!({"text":text.trim(),"items":[]}))
 }
 #[cfg(test)]
@@ -90,5 +104,14 @@ mod tests {
         let gpu=args(&json!({"paddleocr_vl_device":"Vulkan0"}),12345);
         assert!(gpu.contains(&"Vulkan0".into()));assert!(!gpu.contains(&"--no-mmproj-offload".into()));
         assert!(cpu.windows(2).any(|s|s==["--host","127.0.0.1"]));
+        assert!(!cpu.contains(&"--no-warmup".into()));
+        assert!(!gpu.contains(&"--no-warmup".into()));
+    }
+    #[test]
+    fn preheat_uses_a_small_in_memory_image() {
+        let image=warmup_image().to_rgb8();
+        assert_eq!(image.dimensions(),(224,112));
+        let ink=image.pixels().filter(|p|p.0==[0,0,0]).count();
+        assert!(ink>0&&ink<224*112/10);
     }
 }

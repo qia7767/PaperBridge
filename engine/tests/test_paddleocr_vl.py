@@ -19,6 +19,33 @@ sys.path.insert(0, str(SOURCE))
 class PaddleContracts(unittest.TestCase):
     def tearDown(self):
         worker._model = worker._processor = worker._device = None
+        worker._prepared = False
+
+    def test_preload_runs_bounded_vision_inference_once_without_returning_sample_text(self):
+        seen = []
+        def infer(image, limit):
+            seen.append((image.size, limit))
+            return 'synthetic text must not reach the user'
+        with patch.object(worker, 'load'), patch.object(worker, 'infer', side_effect=infer):
+            self.assertEqual(worker.run({'action': 'warmup', 'device': 'cpu'}), {'ok': True})
+            self.assertEqual(worker.run({'action': 'warmup', 'device': 'cpu'}), {'ok': True})
+        self.assertEqual(seen, [((224, 112), 2)])
+
+    def test_failed_preheat_is_not_reported_ready_and_can_be_retried(self):
+        with patch.object(worker, 'load'), patch.object(worker, 'infer', side_effect=RuntimeError('failed')):
+            with self.assertRaisesRegex(RuntimeError, 'failed'):
+                worker.warmup('cpu')
+            self.assertFalse(worker._prepared)
+        with patch.object(worker, 'load'), patch.object(worker, 'infer', return_value='A') as infer:
+            self.assertEqual(worker.warmup('cpu'), {'ok': True})
+            infer.assert_called_once()
+
+    def test_cuda_preheat_waits_for_gpu_completion(self):
+        events = []
+        torch = types.SimpleNamespace(cuda=types.SimpleNamespace(synchronize=lambda: events.append('synchronize')))
+        with patch.object(worker, 'load'), patch.object(worker, 'infer', side_effect=lambda *args: events.append('infer')), patch.dict(sys.modules, {'torch': torch}):
+            self.assertEqual(worker.warmup('cuda'), {'ok': True})
+        self.assertEqual(events, ['infer', 'synchronize'])
 
     def test_weight_download_is_independent_of_selected_gguf_device(self):
         for device in ('cpu', 'cuda', 'Vulkan0', 'Vulkan1'):
