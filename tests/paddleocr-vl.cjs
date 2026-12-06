@@ -40,9 +40,14 @@ async function choose(p,id,value){const picker=p.locator(id).locator('..');await
    await p.close();
    const manager=await browser.newPage({viewport:{width:1100,height:800}});manager.on('pageerror',e=>errors.push(String(e)));await fixture(manager,lang);await manager.goto(root+'models.html');
    await manager.waitForFunction(()=>document.querySelectorAll('tbody tr[data-kind=model]').length===19);
+   assert.deepEqual(await manager.locator('.manager-engine-actions button').allTextContents(),await manager.evaluate(()=>['检查引擎','选择已有程序'].map(PaperBridgeI18n.t)),'PaddleOCR uses the same action captions as other OCR engines, even before installation');
+   const hints=await manager.locator('.manager-engine-actions button').evaluateAll(bs=>bs.map(b=>b.title));assert.equal(hints[0],await manager.evaluate(()=>PaperBridgeI18n.t('检查引擎')));assert.equal(hints[1],await manager.evaluate(()=>PaperBridgeI18n.t('选择已安装 PaddleOCR-VL 的 Python 环境中的 python.exe；先校验环境，模型仍在本程序目录管理')));
+   const centers=await manager.locator('.manager-engine-actions button').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return r.top+r.height/2}));assert.ok(Math.abs(centers[0]-centers[1])<1,'Both actions align on the same row');
    await manager.locator('tr[data-id=cpu] input').check();await manager.locator('tr[data-id=bf16] input').check();await manager.click('[data-act=install]');
    await manager.waitForFunction(()=>calls.some(c=>c.cmd==='model_tool'&&c.args.action==='paddleocr_model_install'));
    assert.deepEqual(await manager.evaluate(()=>calls.filter(c=>c.cmd==='model_tool').map(c=>c.args.action)),['paddleocr_cpu_install','paddleocr_model_install']);
+   await manager.locator('[data-tool=paddleocr_check]').click();await manager.waitForFunction(()=>calls.some(c=>c.cmd==='model_tool'&&c.args.action==='paddleocr_check')&&!document.querySelector('[data-tool=paddleocr_check]').disabled);
+   await manager.locator('[data-tool=paddleocr_path]').click();await manager.waitForFunction(()=>calls.some(c=>c.cmd==='model_tool'&&c.args.action==='paddleocr_path')&&!document.querySelector('[data-tool=paddleocr_path]').disabled);await manager.locator('#toastDock .toast-close').evaluateAll(bs=>bs.forEach(b=>b.click()));
    await choose(manager,'[data-paddle=device]','cuda');
    await manager.waitForFunction(()=>cfg.paddleocr_vl_device==='cuda');
    assert.equal(await manager.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
@@ -52,6 +57,7 @@ async function choose(p,id,value){const picker=p.locator(id).locator('..');await
    await manager.waitForFunction(()=>calls.some(c=>c.cmd==='model_tool'&&c.args.language==='gguf-q4_k_m'));
    await manager.waitForFunction(()=>document.querySelector('[data-paddle=model] option[value=gguf-q4_k_m]')?.disabled===false);
    await choose(manager,'[data-paddle=model]','gguf-q4_k_m');await manager.waitForFunction(()=>cfg.paddleocr_vl_model_id==='gguf-q4_k_m'&&cfg.paddleocr_vl_device==='Vulkan0');
+   assert.equal(await manager.locator('[data-tool=paddleocr_check]').isVisible(),true);assert.equal(await manager.locator('[data-tool=paddleocr_path]').count(),0,'GGUF engines do not offer a misleading Python executable selector');
    await manager.locator('[data-paddle=threads]').fill('3');await manager.locator('[data-paddle=threads]').dispatchEvent('change');await manager.waitForFunction(()=>cfg.paddleocr_vl_cpu_threads===3);
    assert.equal(await manager.evaluate(()=>calls.filter(c=>c.cmd==='model_control').length),0);
    if(lang==='zh')await manager.screenshot({path:'test-results/paddleocr-model-manager-zh.png'});

@@ -1486,3 +1486,6 @@ CPU 线程数应为 0–256	CPU thread count must be 0–256	CPU 執行緒數應
 所有字体	All fonts	所有字型	すべてのフォント
 未找到匹配字体	No matching fonts	找不到相符字型	一致するフォントがありません
 从最近使用中移除字体：{0}	Remove {0} from recent fonts	從最近使用中移除字型：{0}	最近使ったフォントから {0} を削除
+选择已安装 PaddleOCR-VL 的 Python 环境中的 python.exe；先校验环境，模型仍在本程序目录管理	Choose python.exe in an existing PaddleOCR-VL environment. The environment is verified first; models remain managed by this app	選擇已安裝 PaddleOCR-VL 的 Python 環境中的 python.exe；先驗證環境，模型仍在本程式目錄管理	PaddleOCR-VL が入った環境の python.exe を選択します。環境を確認した後も、モデルはこのアプリで管理します
+PaddleOCR-VL {0} 引擎可用	PaddleOCR-VL {0} is ready	PaddleOCR-VL {0} 引擎可用	PaddleOCR-VL {0} を利用できます
+已选用现有 PaddleOCR-VL 环境	Existing PaddleOCR-VL environment selected	已選用現有 PaddleOCR-VL 環境	既存の PaddleOCR-VL 環境を選択しました

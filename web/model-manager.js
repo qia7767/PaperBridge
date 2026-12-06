@@ -75,7 +75,7 @@
   q('.manager-engines').hidden=api;q('.manager-engine-actions').hidden=api;enginePanel.hidden=api||category!=='ocr'||!['tesseract','easyocr'].includes(engine);if(api){if(!inventoryTime){q('.manager-api').textContent='正在读取预设…';return;}renderApi();return}
   q('.manager-engines').replaceChildren(...categoryEngines().map(([id,label])=>{const b=document.createElement('button');b.textContent=label;b.className=engine===id?'active':'';b.onclick=()=>{engine=id;filter='all';q('.manager-search').value='';activate()};return b}));
   const actions=q('.manager-engine-actions');actions.replaceChildren();
-  const add=(parent,text,action,title)=>{const b=document.createElement('button');b.className='plain-action';b.textContent=text;b.title=title||text;b.disabled=busy||job.active;b.dataset.tool=action;if(pendingTool===action)b.setAttribute('aria-busy','true');b.onclick=async()=>{pendingTool=action;try{await task(async()=>{const result=await invoke('model_tool',{action});const text=action==='tesseract_install'?'Tesseract 引擎已安装':action==='tesseract_check'?(result.version||'Tesseract 引擎可用'):action==='easyocr_install'?'EasyOCR CPU 引擎已就绪':action==='easyocr_check'?'EasyOCR '+(result.version||'')+' 引擎可用':action==='easyocr_path'?'已选用现有 EasyOCR 环境':action==='tesseract_path'?'已选用现有 Tesseract 程序':'';if(text){notify(text);return{message:text};}});}finally{pendingTool='';qa('[data-tool]').forEach(b=>b.removeAttribute('aria-busy'));}};parent.append(b)};
+  const add=(parent,text,action,title)=>{const b=document.createElement('button');b.className='plain-action';b.textContent=text;b.title=title||text;b.disabled=busy||job.active;b.dataset.tool=action;if(pendingTool===action)b.setAttribute('aria-busy','true');b.onclick=async()=>{pendingTool=action;try{await task(async()=>{const result=await invoke('model_tool',{action});const text=action==='tesseract_install'?'Tesseract 引擎已安装':action==='tesseract_check'?(result.version||'Tesseract 引擎可用'):action==='easyocr_install'?'EasyOCR CPU 引擎已就绪':action==='easyocr_check'?'EasyOCR '+(result.version||'')+' 引擎可用':action==='easyocr_path'?'已选用现有 EasyOCR 环境':action==='tesseract_path'?'已选用现有 Tesseract 程序':action==='paddleocr_check'?'PaddleOCR-VL '+(result.version||'')+' 引擎可用':action==='paddleocr_path'?'已选用现有 PaddleOCR-VL 环境':'';if(text){notify(text);return{message:text};}});}finally{pendingTool='';qa('[data-tool]').forEach(b=>b.removeAttribute('aria-busy'));}};parent.append(b)};
   enginePanel.replaceChildren();enginePanel.hidden=true;
   if(category==='ocr'&&['tesseract','easyocr'].includes(engine)){
    const ready=Boolean(inventory[engine]);
@@ -86,8 +86,8 @@
   options.hidden=category!=='translation'||!['hymt','hymt3'].includes(engine);
   if(!options.hidden&&inventory[engine+'_info'])window.PaperBridgeHymtOptions.mount(options,inventory[engine+'_info'],engine);
   if(engine==='paddleocr'){
-   if(inventory.paddleocr)add(actions,'检查引擎','paddleocr_check');
-   if(!(inventory.paddleocr_info?.selected_model||'bf16').startsWith('gguf-'))add(actions,'选择已有 Python 程序','paddleocr_path');
+   add(actions,'检查引擎','paddleocr_check');
+   if(!(inventory.paddleocr_info?.selected_model||'bf16').startsWith('gguf-'))add(actions,'选择已有程序','paddleocr_path','选择已安装 PaddleOCR-VL 的 Python 环境中的 python.exe；先校验环境，模型仍在本程序目录管理');
 
   }
   const paddleOptions=q('.manager-paddle-options')||(()=>{const e=document.createElement('div');e.className='manager-paddle-options';q('.manager-toolbar').before(e);return e})();paddleOptions.hidden=category!=='ocr'||engine!=='paddleocr';if(!paddleOptions.hidden&&inventory.paddleocr_info)window.PaperBridgePaddleOptions.mount(paddleOptions,inventory.paddleocr_info);

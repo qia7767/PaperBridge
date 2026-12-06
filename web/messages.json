@@ -7438,5 +7438,20 @@
     "en": "Remove {0} from recent fonts",
     "zht": "從最近使用中移除字型：{0}",
     "ja": "最近使ったフォントから {0} を削除"
+  },
+  "选择已安装 PaddleOCR-VL 的 Python 环境中的 python.exe；先校验环境，模型仍在本程序目录管理": {
+    "en": "Choose python.exe in an existing PaddleOCR-VL environment. The environment is verified first; models remain managed by this app",
+    "zht": "選擇已安裝 PaddleOCR-VL 的 Python 環境中的 python.exe；先驗證環境，模型仍在本程式目錄管理",
+    "ja": "PaddleOCR-VL が入った環境の python.exe を選択します。環境を確認した後も、モデルはこのアプリで管理します"
+  },
+  "PaddleOCR-VL {0} 引擎可用": {
+    "en": "PaddleOCR-VL {0} is ready",
+    "zht": "PaddleOCR-VL {0} 引擎可用",
+    "ja": "PaddleOCR-VL {0} を利用できます"
+  },
+  "已选用现有 PaddleOCR-VL 环境": {
+    "en": "Existing PaddleOCR-VL environment selected",
+    "zht": "已選用現有 PaddleOCR-VL 環境",
+    "ja": "既存の PaddleOCR-VL 環境を選択しました"
   }
 }
