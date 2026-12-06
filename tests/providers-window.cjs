@@ -55,7 +55,7 @@ async function settle(p){await p.evaluate(()=>Promise.all([PaperBridgeLocalModel
    assert.equal(await w.evaluate(()=>calls.filter(c=>c.cmd==='model_control').length),0);
    if(lang==='zh'){fs.mkdirSync('test-results',{recursive:true});await w.screenshot({path:'test-results/providers-window-zh.png'});}
    if(lang==='en'){
-    const titles=await w.locator('.settings-page-title').textContent();assert.ok(!/\p{Script=Han}/u.test(titles));
+    assert.equal(await w.locator('.settings-page-title').count(),0);
     await w.evaluate(async()=>{
      PaperBridgeEngines.registerLocal('FutureOCR',{name:'Future OCR',category:'ocr',runtimeKey:'futureocr',options:'future',configurable:true});
      PaperBridgeLocalModelOptions.registerSettingsRenderer('future',{mount:host=>PaperBridgeLocalModelOptions.mount(host,{models:[{id:'small',name:'Small',installed:true}],devices:[{id:'cpu',name:'CPU'}],selected_model:'small',selected_device:'cpu',cpu_threads:0},{label:'Future OCR model',stateKey:'futureocr',fields:{model:'future_model',device:'future_device',threads:'future_threads'},read:async()=>({})})});
