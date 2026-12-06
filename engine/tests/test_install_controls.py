@@ -72,7 +72,7 @@ class DownloadControls(unittest.TestCase):
  def test_parallel_segments_resume_and_server_fallback(self):
   Handler.peak=0;self.request(4);self.wait(lambda e:e.get('data',{}).get('threads')==4);self.pause();self.set_action('cancel');self.assertTrue(self.wait(lambda e:'ok' in e)['cancelled']);self.assertTrue(self.dest.with_name('test.bin.segments').is_dir())
   self.set_action('run');self.request(4);self.assertTrue(self.wait(lambda e:'ok' in e,20)['ok']);self.assertEqual(self.dest.read_bytes(),DATA);self.assertGreater(Handler.peak,1)
-  self.dest.unlink();self.request(4,'/no-range');self.assertTrue(self.wait(lambda e:'ok' in e,20)['ok']);self.assertEqual(self.dest.read_bytes(),DATA)
+  self.dest.unlink();self.request(4,'/no-range');event=self.wait(lambda e:e.get('data',{}).get('transport')=='stream');self.assertEqual(event['data']['threads'],1);self.assertTrue(self.wait(lambda e:'ok' in e,20)['ok']);self.assertEqual(self.dest.read_bytes(),DATA)
  def test_pip_pause_restarts_safely_and_cancel_reaps_child(self):
   sys.path.insert(0,str(ENGINE));import install_progress,task_control
   from unittest.mock import patch
@@ -81,10 +81,10 @@ class DownloadControls(unittest.TestCase):
    child=original(*a,**kw);children.append(child);return child
   def work():
    try:
-    with task_control.scope(self.control,events.put):install_progress.run_pip([sys.executable,'-u','-c','import time;print("Progress 1 of 100",flush=True);time.sleep(30)'],os.environ,self.root/'pip.log',events.put)
+    with task_control.scope(self.control,events.put,threads=8):install_progress.run_pip([sys.executable,'-u','-c','import time;print("Progress 1 of 100",flush=True);time.sleep(30)'],os.environ,self.root/'pip.log',events.put)
    except Exception as error:outcome.append(error)
   with patch.object(install_progress.subprocess,'Popen',record):
-   thread=threading.Thread(target=work);thread.start();events.get(timeout=5);self.set_action('pause')
+   thread=threading.Thread(target=work);thread.start();event=events.get(timeout=5);self.assertEqual(event['threads'],1);self.assertEqual(event['transport'],'pip');self.set_action('pause')
    while events.get(timeout=5).get('control_state')!='paused':pass
    self.assertTrue(all(child.poll() is not None for child in children));self.set_action('run')
    deadline=time.monotonic()+5

@@ -22,6 +22,9 @@ pub fn catalog() -> Value { serde_json::from_str(include_str!("../../engine/padd
 pub fn model_valid(id:&str)->bool { id=="bf16" || catalog()["models"].as_array().unwrap().iter().any(|m|m["id"]==id) }
 pub fn profile()->Result<Value,String> {
     let c=crate::config::read()?;
+    profile_from(&c)
+}
+fn profile_from(c:&Value)->Result<Value,String> {
     let id=c["paddleocr_vl_model_id"].as_str().unwrap_or("bf16");
     let raw=c["paddleocr_vl_device"].as_str().unwrap_or("cpu");
     let device=if id.starts_with("gguf-")&&raw=="cuda" {"Vulkan0"} else if id=="bf16"&&raw.starts_with("Vulkan") {"cuda"} else {raw};
@@ -78,6 +81,31 @@ pub fn run(request:Value)->Result<Value,String> {
 fn managed_python(device: &str) -> Result<PathBuf, String> {
     Ok(crate::root()?.join(format!("engines/paddleocr-vl/{device}/python/python.exe")))
 }
+fn missing_engine(model_id: &str, device: &str) -> &'static str {
+    match (model_id.starts_with("gguf-"), device == "cpu") {
+        (false, true) => "尚未安装 BF16 · CPU 引擎，请安装“CPU 推理引擎 · BF16”。",
+        (false, false) => "当前选择 GPU（CUDA），但尚未安装 BF16 · GPU 引擎；请安装“GPU 推理引擎 · BF16”，或将运行设备切换为 CPU。",
+        (true, true) => "尚未安装 GGUF · CPU 引擎，请安装“CPU 推理引擎 · GGUF”。",
+        (true, false) => "尚未安装 GGUF · GPU 引擎，请安装“GPU 推理引擎 · GGUF”，或将运行设备切换为 CPU。",
+    }
+}
+pub fn check_engine() -> Result<Value, String> {
+    let config = crate::config::read()?;
+    let selected = profile_from(&config)?;
+    let id = selected["paddleocr_vl_model_id"].as_str().unwrap_or("bf16");
+    let device = selected["paddleocr_vl_device"].as_str().unwrap_or("cpu");
+    if id.starts_with("gguf-") {
+        return if crate::hymt_models::engine_installed_for("paddleocr", device != "cpu") {
+            Ok(json!({"version":"llama.cpp · b9048"}))
+        } else { Err(missing_engine(id, device).into()) };
+    }
+    let executable = config["paddleocr_vl_python_path"].as_str().filter(|s| !s.is_empty())
+        .map(PathBuf::from).filter(|p|p.is_file()).unwrap_or(managed_python(device)?);
+    if !executable.is_file() { return Err(missing_engine(id, device).into()); }
+    let mut result = crate::inference::runtime("paddleocr-setup", json!({"action":"check","executable":executable,"device":device}))?;
+    result["version"] = json!(format!("Transformers · {}", result["transformers"].as_str().unwrap_or("5.25.0")));
+    Ok(result)
+}
 pub fn python(bootstrap: bool) -> Result<PathBuf, String> {
     let config = crate::config::read()?;
     if bootstrap {
@@ -87,9 +115,10 @@ pub fn python(bootstrap: bool) -> Result<PathBuf, String> {
     if let Some(path) = config["paddleocr_vl_python_path"].as_str().filter(|s| !s.is_empty()).map(PathBuf::from).filter(|p|p.is_file()) {
         return Ok(path);
     }
-    let selected = managed_python(&device()?)?;
+    let device = device()?;
+    let selected = managed_python(&device)?;
     if !bootstrap && selected.is_file() { return Ok(selected); }
-    if !bootstrap { return Err("请先在模型管理中安装 PaddleOCR-VL 引擎或选择已有 Python 程序".into()); }
+    if !bootstrap { return Err(missing_engine("bf16", &device).into()); }
     // Only installation probes interpreters. Inventory reads never import torch.
     let easy = crate::system::easy_python()?;
     let candidates = [(easy.to_string_lossy().into_owned(), Vec::<&str>::new()), ("py".into(),vec!["-3.12"]), ("python".into(), vec![]), ("python3".into(), vec![])];
@@ -123,9 +152,10 @@ pub fn status() -> Result<Value, String> {
     }
     let selected=profile()?;
     let gguf=selected["paddleocr_vl_model_id"].as_str().unwrap_or("bf16").starts_with("gguf-");
-    let mut devices=if gguf {crate::hymt_models::devices_for("paddleocr")} else {vec![json!({"id":"cpu","name":"CPU"}),json!({"id":"cuda","name":"NVIDIA GPU · CUDA"})]};
+    let cuda_devices=crate::local_devices::cuda_devices();
+    let mut devices=if gguf {crate::hymt_models::devices_for("paddleocr")} else {cuda_devices.clone()};
     if gguf && !devices.iter().any(|d|d["id"]!="cpu") { devices.push(json!({"id":"Vulkan0","name":"Vulkan"})); }
-    Ok(json!({"engine":"paddleocr","models":models,"devices":devices,"selected_model":selected["paddleocr_vl_model_id"],"selected_device":selected["paddleocr_vl_device"],"cpu_threads":selected["paddleocr_vl_cpu_threads"],"active":crate::model_lifecycle::active_selection("paddleocr"),
+    Ok(json!({"engine":"paddleocr","models":models,"devices":devices,"cuda_devices":cuda_devices,"selected_model":selected["paddleocr_vl_model_id"],"selected_device":selected["paddleocr_vl_device"],"cpu_threads":selected["paddleocr_vl_cpu_threads"],"active":crate::model_lifecycle::active_selection("paddleocr"),
         "gguf_cpu_installed":crate::hymt_models::engine_installed_for("paddleocr",false),"gguf_gpu_installed":crate::hymt_models::engine_installed_for("paddleocr",true),
         "paddleocr_cpu":ready("cpu"),"paddleocr_cuda":ready("cuda"),"paddleocr_external":external,
         "paddleocr_device":device()?,"paddleocr_model":model,"paddleocr":if gguf {crate::hymt_models::engine_installed_for("paddleocr",selected["paddleocr_vl_device"]!="cpu")}else{external || ready(&device()?)},
@@ -201,6 +231,14 @@ pub fn remove_model(id:&str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn missing_engine_distinguishes_model_format_and_selected_device() {
+        assert!(missing_engine("bf16", "cuda").contains("BF16 · GPU"));
+        assert!(missing_engine("bf16", "cuda").contains("切换为 CPU"));
+        assert!(missing_engine("bf16", "cpu").contains("BF16 · CPU"));
+        assert!(missing_engine("gguf-q4_k_m", "cpu").contains("GGUF · CPU"));
+        assert!(missing_engine("gguf-q4_k_m", "Vulkan0").contains("GGUF · GPU"));
+    }
     #[test]
     fn quantized_catalog_has_unique_safe_pinned_files() {
         let data=catalog();let mut ids=std::collections::HashSet::new();

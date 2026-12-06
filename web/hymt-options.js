@@ -8,9 +8,7 @@
  async function refreshState(){if(typeof window.refreshModelControls==='function')return window.refreshModelControls();const token=++stateRequest;try{const value=await invoke('model_states');if(token===stateRequest)setModelStates(value);}catch{}}
  function mount(host,data,engine){
   if(host._hymtOptions){host._hymtOptions.select(engine||data?.engine||host.dataset.hymtEngine,data);return host._hymtOptions;}
-  host.classList.add('hymt-options');
-  host.innerHTML='<label><span data-hymt="model-label"></span><select data-hymt="model"></select></label><label><span>运行设备</span><select data-hymt="device" aria-label="运行设备"></select></label><label class="hymt-threads"><span>CPU 线程</span><input data-hymt="threads" type="number" min="0" max="256" title="0 表示自动；CPU 线程也用于 GPU 推理时的辅助计算" aria-label="CPU 线程数"></label><button type="button" class="plain-action" data-hymt="gpu-install" hidden>安装 GPU 引擎</button><span class="hymt-active-summary" role="status"></span><span class="hymt-option-message" role="status"></span>';
-  const model=host.querySelector('[data-hymt=model]'),device=host.querySelector('[data-hymt=device]'),threads=host.querySelector('[data-hymt=threads]'),message=host.querySelector('.hymt-option-message'),summary=host.querySelector('.hymt-active-summary'),gpuInstall=host.querySelector('[data-hymt=gpu-install]');let family=localEngine(engine||data?.engine),ready=false,busy=false,active=null,request=0,options=null;
+  const {model,device,threads,message,summary,gpuInstall}=window.PaperBridgeLocalModelOptions.fields(host,'HY-MT1.5 模型');let family=localEngine(engine||data?.engine),ready=false,busy=false,active=null,request=0,options=null;
   function renderState(){
    if(!ready)return;
    const state=modelStates?.[family]||(options?.active?'loaded':'unloaded');active=state==='unloaded'?null:(modelStates?modelStates[family+'_active']:options?.active);
@@ -21,8 +19,7 @@
   function lock(value){for(const element of [model,device,threads])element.disabled=value;}
   function update(value){if(!value?.models||(value.engine&&value.engine!==family))return;options=value;ready=true;gpuInstall.hidden=value.gpu_installed!==false;
    model.replaceChildren(...value.models.map(m=>{const o=new Option(m.name,m.id);o.disabled=!m.installed||m.available===false;o.dataset.installed=String(Boolean(m.installed));return o}));model.value=value.selected_model;model.dataset.installed=model.selectedOptions[0]?.dataset.installed||'false';
-   device.replaceChildren(...(value.devices||[{id:'cpu',name:'CPU'}]).map(d=>new Option(d.id==='cpu'?'CPU':'GPU · '+d.name,d.id)));
-   if(![...device.options].some(o=>o.value===value.selected_device)){const o=new Option(value.selected_device,value.selected_device);o.disabled=true;device.append(o);}device.value=value.selected_device;
+   window.PaperBridgeLocalModelOptions.deviceOptions(device,value.devices||[{id:'cpu',name:'CPU'}],value.selected_device);
    model.title=model.selectedOptions[0]?.textContent||'';device.title=device.selectedOptions[0]?.textContent||'';threads.value=value.cpu_threads??0;lock(busy);renderState();
   }
   async function refresh(){const token=++request,version=revision,selectedFamily=family;try{const value=await invoke('hymt_options',{engine:selectedFamily});if(token===request&&version===revision&&selectedFamily===family)update(value);}catch(error){if(token===request&&selectedFamily===family)message.textContent=String(error);}}

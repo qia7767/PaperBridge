@@ -7453,5 +7453,60 @@
     "en": "Existing PaddleOCR-VL environment selected",
     "zht": "已選用現有 PaddleOCR-VL 環境",
     "ja": "既存の PaddleOCR-VL 環境を選択しました"
+  },
+  "下载线程：{0}": {
+    "en": "Download threads: {0}",
+    "zht": "下載執行緒：{0}",
+    "ja": "ダウンロードのスレッド数：{0}"
+  },
+  "当前由 pip 使用单连接下载；本次任务的线程上限为 {0}。": {
+    "en": "pip is downloading over one connection. The thread limit for this task is {0}.",
+    "zht": "目前由 pip 使用單一連線下載；本次工作的執行緒上限為 {0}。",
+    "ja": "pip は単一接続でダウンロードします。このタスクのスレッド上限は {0} です。"
+  },
+  "本次任务的下载线程上限为 {0}；不支持分段的下载源使用单线程。": {
+    "en": "The download thread limit for this task is {0}. Sources without range support use one thread.",
+    "zht": "本次工作的下載執行緒上限為 {0}；不支援分段的下載來源使用單執行緒。",
+    "ja": "このタスクのダウンロードスレッド上限は {0} です。分割取得に対応しない配信元では単一スレッドを使用します。"
+  },
+  "正在下载 {0} MB / {1} MB": {
+    "en": "Downloading {0} MB / {1} MB",
+    "zht": "正在下載 {0} MB / {1} MB",
+    "ja": "ダウンロード中 {0} MB / {1} MB"
+  },
+  "正在下载 {0} MB": {
+    "en": "Downloading {0} MB",
+    "zht": "正在下載 {0} MB",
+    "ja": "ダウンロード中 {0} MB"
+  },
+  "检查当前所选模型和运行设备对应的引擎，不加载模型或下载文件": {
+    "en": "Check the engine for the selected model and device without loading models or downloading files",
+    "zht": "檢查目前所選模型與執行裝置對應的引擎，不載入模型或下載檔案",
+    "ja": "選択したモデルと実行デバイスに対応するエンジンを確認します。モデルの読み込みやファイルのダウンロードは行いません"
+  },
+  "尚未安装 BF16 · CPU 引擎，请安装“CPU 推理引擎 · BF16”。": {
+    "en": "The BF16 CPU engine is missing. Install “CPU inference engine · BF16”.",
+    "zht": "尚未安裝 BF16 · CPU 引擎，請安裝「CPU 推論引擎 · BF16」。",
+    "ja": "BF16 の CPU エンジンが未インストールです。「CPU 推論エンジン · BF16」をインストールしてください。"
+  },
+  "当前选择 GPU（CUDA），但尚未安装 BF16 · GPU 引擎；请安装“GPU 推理引擎 · BF16”，或将运行设备切换为 CPU。": {
+    "en": "GPU (CUDA) is selected, but the BF16 GPU engine is missing. Install “GPU inference engine · BF16”, or switch the device to CPU.",
+    "zht": "目前選擇 GPU（CUDA），但尚未安裝 BF16 · GPU 引擎；請安裝「GPU 推論引擎 · BF16」，或將執行裝置切換為 CPU。",
+    "ja": "GPU（CUDA）が選択されていますが、BF16 の GPU エンジンが未インストールです。「GPU 推論エンジン · BF16」をインストールするか、実行デバイスを CPU に切り替えてください。"
+  },
+  "尚未安装 GGUF · CPU 引擎，请安装“CPU 推理引擎 · GGUF”。": {
+    "en": "The GGUF CPU engine is missing. Install “CPU inference engine · GGUF”.",
+    "zht": "尚未安裝 GGUF · CPU 引擎，請安裝「CPU 推論引擎 · GGUF」。",
+    "ja": "GGUF の CPU エンジンが未インストールです。「CPU 推論エンジン · GGUF」をインストールしてください。"
+  },
+  "尚未安装 GGUF · GPU 引擎，请安装“GPU 推理引擎 · GGUF”，或将运行设备切换为 CPU。": {
+    "en": "The GGUF GPU engine is missing. Install “GPU inference engine · GGUF”, or switch the device to CPU.",
+    "zht": "尚未安裝 GGUF · GPU 引擎，請安裝「GPU 推論引擎 · GGUF」，或將執行裝置切換為 CPU。",
+    "ja": "GGUF の GPU エンジンが未インストールです。「GPU 推論エンジン · GGUF」をインストールするか、実行デバイスを CPU に切り替えてください。"
+  },
+  "窗口位置锁定": {
+    "en": "Window position is locked",
+    "zht": "視窗位置已鎖定",
+    "ja": "ウィンドウ位置がロックされています"
   }
 }

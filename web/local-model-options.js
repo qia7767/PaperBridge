@@ -1,20 +1,28 @@
 // Shared model/device/thread editor and settings integration for local engines.
 (()=>{
  const invoke=window.__TAURI__.core.invoke,instances=new Set(),pending=new Set(),renderers=new Map();let stateRead=null,latestStates={};
+ function fields(host,label,alias){
+  host.classList.add('hymt-options');
+  host.innerHTML='<label><span data-local-model-label data-hymt="model-label"></span><select data-local-model="model" data-hymt="model"></select></label><label><span>运行设备</span><select data-local-model="device" data-hymt="device" aria-label="运行设备"></select></label><label class="hymt-threads"><span>CPU 线程</span><input data-local-model="threads" data-hymt="threads" type="number" min="0" max="256" title="0 表示自动；CPU 线程也用于 GPU 推理时的辅助计算" aria-label="CPU 线程数"></label><button type="button" class="plain-action" data-hymt="gpu-install" hidden>安装 GPU 引擎</button><span class="hymt-active-summary" role="status"></span><span class="hymt-option-message" role="status"></span>';
+  host.querySelector('[data-local-model-label]').textContent=label;
+  const model=host.querySelector('[data-local-model=model]'),device=host.querySelector('[data-local-model=device]'),threads=host.querySelector('[data-local-model=threads]');
+  model.setAttribute('aria-label',label);for(const [name,field]of Object.entries({model,device,threads}))if(alias)field.setAttribute('data-'+alias,name);
+  return{model,device,threads,message:host.querySelector('.hymt-option-message'),summary:host.querySelector('.hymt-active-summary'),gpuInstall:host.querySelector('[data-hymt=gpu-install]')};
+ }
+ function deviceLabel(device){const name=String(device.name||device.id).replace(/^GPU\s*·\s*/,'').replace(/^NVIDIA GPU\s*·\s*/,'NVIDIA · ');return device.id==='cpu'?'CPU':'GPU · '+name;}
+ function deviceOptions(select,values,current){
+  select.replaceChildren(...values.map(d=>new Option(deviceLabel(d),d.id)));
+  if(current&&![...select.options].some(o=>o.value===current)){const option=new Option(current,current);option.disabled=true;select.append(option);}select.value=current||'cpu';select.title=select.selectedOptions[0]?.textContent||'';
+ }
  function track(task){pending.add(task);task.finally(()=>pending.delete(task));return task;}
  function refreshStates(){if(!stateRead){stateRead=invoke('model_states').then(states=>{latestStates=states||{};for(const form of instances)form.state(latestStates);}).catch(()=>{}).finally(()=>{stateRead=null;});}return stateRead;}
  function mount(host,info,spec){
   if(host._localModelOptions){if(info)host._localModelOptions.update(info);return host._localModelOptions;}
-  host.classList.add('hymt-options');
-  host.innerHTML='<label><span data-local-model-label></span><select data-local-model="model" data-hymt="model"></select></label><label><span>运行设备</span><select data-local-model="device" data-hymt="device" aria-label="运行设备"></select></label><label class="hymt-threads"><span>CPU 线程</span><input data-local-model="threads" data-hymt="threads" type="number" min="0" max="256" title="0 表示自动；CPU 线程也用于 GPU 推理时的辅助计算" aria-label="CPU 线程数"></label><span class="hymt-active-summary" role="status"></span><span class="hymt-option-message" role="status"></span>';
-  host.querySelector('[data-local-model-label]').textContent=spec.label;
-  const model=host.querySelector('[data-local-model=model]'),device=host.querySelector('[data-local-model=device]'),threads=host.querySelector('[data-local-model=threads]'),message=host.querySelector('.hymt-option-message'),summary=host.querySelector('.hymt-active-summary');
-  model.setAttribute('aria-label',spec.label);for(const [name,field]of Object.entries({model,device,threads}))if(spec.alias)field.setAttribute('data-'+spec.alias,name);
+  const {model,device,threads,message,summary}=fields(host,spec.label,spec.alias);
   let data=null,busy=false,request=0,needsRefresh=false;
   const lock=value=>{for(const field of [model,device,threads])field.disabled=value;};
   function devices(current){const list=spec.devices?spec.devices(model.value,current,data):{values:data.devices||[{id:'cpu',name:'CPU'}],selected:current};
-   device.replaceChildren(...list.values.map(d=>new Option(d.id==='cpu'?'CPU':d.id==='cuda'?d.name:'GPU · '+d.name,d.id)));
-   if(list.selected&&![...device.options].some(o=>o.value===list.selected)){const option=new Option(list.selected,list.selected);option.disabled=true;device.append(option);}device.value=list.selected||'cpu';}
+   deviceOptions(device,list.values,list.selected);}
   function state(states=latestStates){const key=states[spec.stateKey]||(data?.active?'loaded':'unloaded');const text={unloaded:'未加载',loading:'正在加载',loaded:'已加载',running:spec.runningLabel||'识别中'}[key]||'未加载';summary.textContent=window.PaperBridgeI18n?.t(text)||text;summary.dataset.state=key;summary.hidden=Boolean(host.closest('#settings-providers'));}
   function update(value){if(!value?.models)return;data=value;
    model.replaceChildren(...value.models.map(m=>{const option=new Option(spec.caption?spec.caption(m):m.name,m.id);option.title=m.name;option.disabled=!m.installed||m.available===false;option.dataset.installed=String(Boolean(m.installed));return option}));model.value=value.selected_model;model.dataset.installed=model.selectedOptions[0]?.dataset.installed||'false';devices(value.selected_device);threads.value=value.cpu_threads??0;
@@ -38,7 +46,7 @@
  }
 
  function refreshProfiles(keys){if(!keys||keys.some(k=>/^hymt/.test(k)))window.PaperBridgeHymtOptions?.refresh();for(const form of instances)if(!keys||form.fields.some(k=>keys.includes(k)))form.refresh();}
- window.PaperBridgeLocalModelOptions={mount,registerSettingsRenderer:(id,renderer)=>renderers.set(id,renderer),syncSettings,refreshProfiles,settled:()=>Promise.all([...pending])};
+ window.PaperBridgeLocalModelOptions={fields,deviceLabel,deviceOptions,mount,registerSettingsRenderer:(id,renderer)=>renderers.set(id,renderer),syncSettings,refreshProfiles,settled:()=>Promise.all([...pending])};
  window.__TAURI__.event?.listen('model-state-changed',refreshStates);
  window.addEventListener('model-states-updated',event=>{latestStates=event.detail||{};for(const form of instances)form.state(latestStates);});
  window.addEventListener('paperbridge-language-changed',refreshStates);

@@ -126,25 +126,12 @@ pub fn restore(window: &tauri::WebviewWindow) {
     let w = v["width"].as_f64().unwrap_or(880.0).clamp(700.0, 2400.0);
     let h = v["height"].as_f64().unwrap_or(440.0).clamp(430.0, 1800.0);
     let _ = window.set_size(tauri::LogicalSize::new(w, h));
-    let x = v["x"].as_i64().unwrap_or(0) as i32;
-    let y = v["y"].as_i64().unwrap_or(0) as i32;
-    if v["x"].is_number()
-        && v["y"].is_number()
-        && window.available_monitors().ok().is_some_and(|monitors| {
-            monitors.iter().any(|m| {
-                let p = m.position();
-                let s = m.size();
-                x >= p.x
-                    && y >= p.y
-                    && x + 100 < p.x + s.width as i32
-                    && y + 80 < p.y + s.height as i32
-            })
-        })
-    {
+    if let (Some(x),Some(y))=(v["x"].as_i64().and_then(|n|i32::try_from(n).ok()),v["y"].as_i64().and_then(|n|i32::try_from(n).ok())) {
         let _ = window.set_position(tauri::PhysicalPosition::new(x, y));
     } else {
         let _ = window.center();
     }
+    let _ = crate::window_visibility::ensure_visible(window);
     if v["maximized"] == true {
         let _ = window.maximize();
     }
@@ -230,6 +217,7 @@ fn reset_geometry(app: tauri::AppHandle, kind: String) -> Result<(), String> {
     for (label, w) in app.webview_windows() {
         if kind == "positions" && (label == "main" || label.starts_with("result-")) {
             w.center().map_err(|e| e.to_string())?;
+            crate::window_visibility::ensure_visible(&w)?;
             continue;
         }
         if kind == "main" && label == "main" {
@@ -243,6 +231,7 @@ fn reset_geometry(app: tauri::AppHandle, kind: String) -> Result<(), String> {
                 .map_err(|e| e.to_string())?;
             w.center().map_err(|e| e.to_string())?;
         }
+        crate::window_visibility::ensure_visible(&w)?;
     }
     Ok(())
 }

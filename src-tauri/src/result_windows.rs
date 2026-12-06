@@ -497,7 +497,7 @@ pub fn result_fit(window: WebviewWindow, height: f64) -> Result<(), String> {
         .current_monitor()
         .ok()
         .flatten()
-        .map(|m| m.size().height as f64 / m.scale_factor() - 80.0)
+        .map(|m| m.work_area().size.height as f64 / m.scale_factor())
         .unwrap_or(520.0)
         .max(220.0);
     window
@@ -506,7 +506,7 @@ pub fn result_fit(window: WebviewWindow, height: f64) -> Result<(), String> {
             height.clamp(340.0_f64.min(available), 520.0_f64.min(available)),
         ))
         .map_err(|e| e.to_string())?;
-    Ok(())
+    crate::window_visibility::ensure_visible(&window)
 }
 pub fn geometry_changed(window: &tauri::Window) {
     if valid_id(window.label())
@@ -623,6 +623,7 @@ fn schedule_open(app: &tauri::AppHandle, id: &str) {
                     if !restored {
                         crate::dynamic::position_result(&w);
                     }
+                    let _ = crate::window_visibility::ensure_visible(&w);
                     let _ = w.show();
                     let _ = w.set_focus();
                 }
@@ -733,21 +734,12 @@ fn restore_geometry(window: &WebviewWindow) -> Result<bool, String> {
     window
         .set_size(tauri::LogicalSize::new(w, h))
         .map_err(|e| e.to_string())?;
-    let x = v["x"].as_i64().unwrap_or(0) as i32;
-    let y = v["y"].as_i64().unwrap_or(0) as i32;
-    let monitors = window.available_monitors().map_err(|e| e.to_string())?;
-    if v["x"].is_number()
-        && v["y"].is_number()
-        && monitors.iter().any(|m| {
-            let p = m.position();
-            let s = m.size();
-            x >= p.x && y >= p.y && x + 100 < p.x + s.width as i32 && y + 80 < p.y + s.height as i32
-        })
-    {
+    if let (Some(x),Some(y))=(v["x"].as_i64().and_then(|n|i32::try_from(n).ok()),v["y"].as_i64().and_then(|n|i32::try_from(n).ok())) {
         let _ = window.set_position(tauri::PhysicalPosition::new(x, y));
     } else {
         let _ = window.center();
     }
+    crate::window_visibility::ensure_visible(window)?;
     if let Ok(mut touched) = GEOMETRY_TOUCHED.lock() {
         touched.insert(window.label().into());
     }
@@ -871,10 +863,8 @@ fn minimum_size(immersive: bool) -> (f64, f64) {
     }
 }
 pub fn set_immersive_constraints(window: &WebviewWindow, immersive: bool) -> Result<(), String> {
-    let (width, height) = minimum_size(immersive);
-    window
-        .set_min_size(Some(tauri::LogicalSize::new(width, height)))
-        .map_err(|e| e.to_string())?;
+    let minimum = minimum_size(immersive);
+    let (width,height)=crate::window_visibility::set_minimum(window,minimum.0,minimum.1)?;
     let factor = window.scale_factor().map_err(|e| e.to_string())?;
     let size = window.inner_size().map_err(|e| e.to_string())?;
     let current = (size.width as f64 / factor, size.height as f64 / factor);
@@ -886,7 +876,7 @@ pub fn set_immersive_constraints(window: &WebviewWindow, immersive: bool) -> Res
             ))
             .map_err(|e| e.to_string())?;
     }
-    Ok(())
+    crate::window_visibility::ensure_visible(window)
 }
 #[tauri::command]
 pub fn result_toolbar_constraints(
@@ -906,9 +896,7 @@ pub fn result_toolbar_constraints(
     } else {
         minimum_width.clamp(200.0, 4096.0)
     };
-    window
-        .set_min_size(Some(tauri::LogicalSize::new(width, height)))
-        .map_err(|e| e.to_string())?;
+    let (width,height)=crate::window_visibility::set_minimum(&window,width,height)?;
     if !window.is_maximized().unwrap_or(false) {
         let factor = window.scale_factor().map_err(|e| e.to_string())?;
         let size = window.inner_size().map_err(|e| e.to_string())?;
@@ -921,7 +909,7 @@ pub fn result_toolbar_constraints(
                 .map_err(|e| e.to_string())?;
         }
     }
-    Ok(())
+    crate::window_visibility::ensure_visible(&window)
 }
 #[tauri::command]
 pub fn result_set_shadow(window: WebviewWindow, enabled: bool) -> Result<(), String> {

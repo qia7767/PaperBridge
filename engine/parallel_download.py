@@ -67,7 +67,7 @@ def fetch_parallel(url,path,expected,progress,timeout,retries,control):
    control.checkpoint()
    with lock:count=prefix+sum(sizes.values())
    if progress and time.monotonic()-last>.4:
-    progress({'phase':'download','downloaded':count,'total':total,'file':path.name,'threads':control.threads,'message':f'正在下载 {count/1048576:.1f} MB / {total/1048576:.1f} MB · {control.threads} 线程'});last=time.monotonic()
+    progress({'phase':'download','downloaded':count,'total':total,'file':path.name,'threads':min(control.threads,len(pieces)),'transport':'range','message':f'正在下载 {count/1048576:.1f} MB / {total/1048576:.1f} MB · {control.threads} 线程'});last=time.monotonic()
    for job in jobs:
     if job.done() and job.exception():raise job.exception()
    if all(job.done() for job in jobs):break

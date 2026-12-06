@@ -12,7 +12,7 @@ async function fixture(p,lang,mode='text'){
   const catalogue=[{id:'bf16',name:'PaddleOCR-VL-1.8 · BF16',format:'Safetensors',size:1928663007},...quant.models.map(m=>({...m,format:'GGUF',size:m.size+quant.projector.size}))];let installed=new Set();
   const original=__TAURI__.core.invoke;
   __TAURI__.core.invoke=async(cmd,args)=>{
-   if(cmd==='model_inventory')return {...inventory,api_presets:[],paddleocr_info:{models:catalogue.map(m=>({...m,installed:installed.has(m.id),available:true})),devices:[{id:'cpu',name:'CPU'},{id:'Vulkan0',name:'NVIDIA Test GPU'}],selected_model:cfg.paddleocr_vl_model_id,selected_device:cfg.paddleocr_vl_device,cpu_threads:cfg.paddleocr_vl_cpu_threads,gguf_cpu_installed:inventory.gguf_cpu,gguf_gpu_installed:inventory.gguf_gpu}};
+   if(cmd==='model_inventory')return {...inventory,api_presets:[],paddleocr_info:{models:catalogue.map(m=>({...m,installed:installed.has(m.id),available:true})),devices:[{id:'cpu',name:'CPU'},{id:'Vulkan0',name:'NVIDIA Test GPU (8192 MiB, 4096 MiB free)'}],cuda_devices:[{id:'cpu',name:'CPU'},{id:'cuda',name:'NVIDIA Test GPU (8192 MiB, 4096 MiB free)',backend:'CUDA'}],selected_model:cfg.paddleocr_vl_model_id,selected_device:cfg.paddleocr_vl_device,cpu_threads:cfg.paddleocr_vl_cpu_threads,gguf_cpu_installed:inventory.gguf_cpu,gguf_gpu_installed:inventory.gguf_gpu}};
    if(cmd==='paddleocr_options'){const result=await __TAURI__.core.invoke('model_inventory');return result.paddleocr_info;}
    if(cmd==='model_manager_view')return{category:'ocr',engine:'paddleocr'};
    if(cmd==='model_states')return structuredClone(state);
@@ -41,7 +41,7 @@ async function choose(p,id,value){const picker=p.locator(id).locator('..');await
    const manager=await browser.newPage({viewport:{width:1100,height:800}});manager.on('pageerror',e=>errors.push(String(e)));await fixture(manager,lang);await manager.goto(root+'models.html');
    await manager.waitForFunction(()=>document.querySelectorAll('tbody tr[data-kind=model]').length===19);
    assert.deepEqual(await manager.locator('.manager-engine-actions button').allTextContents(),await manager.evaluate(()=>['检查引擎','选择已有程序'].map(PaperBridgeI18n.t)),'PaddleOCR uses the same action captions as other OCR engines, even before installation');
-   const hints=await manager.locator('.manager-engine-actions button').evaluateAll(bs=>bs.map(b=>b.title));assert.equal(hints[0],await manager.evaluate(()=>PaperBridgeI18n.t('检查引擎')));assert.equal(hints[1],await manager.evaluate(()=>PaperBridgeI18n.t('选择已安装 PaddleOCR-VL 的 Python 环境中的 python.exe；先校验环境，模型仍在本程序目录管理')));
+   const hints=await manager.locator('.manager-engine-actions button').evaluateAll(bs=>bs.map(b=>b.title));assert.equal(hints[0],await manager.evaluate(()=>PaperBridgeI18n.t('检查当前所选模型和运行设备对应的引擎，不加载模型或下载文件')));assert.equal(hints[1],await manager.evaluate(()=>PaperBridgeI18n.t('选择已安装 PaddleOCR-VL 的 Python 环境中的 python.exe；先校验环境，模型仍在本程序目录管理')));
    const centers=await manager.locator('.manager-engine-actions button').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return r.top+r.height/2}));assert.ok(Math.abs(centers[0]-centers[1])<1,'Both actions align on the same row');
    await manager.locator('tr[data-id=cpu] input').check();await manager.locator('tr[data-id=bf16] input').check();await manager.click('[data-act=install]');
    await manager.waitForFunction(()=>calls.some(c=>c.cmd==='model_tool'&&c.args.action==='paddleocr_model_install'));
@@ -50,6 +50,7 @@ async function choose(p,id,value){const picker=p.locator(id).locator('..');await
    await manager.locator('[data-tool=paddleocr_path]').click();await manager.waitForFunction(()=>calls.some(c=>c.cmd==='model_tool'&&c.args.action==='paddleocr_path')&&!document.querySelector('[data-tool=paddleocr_path]').disabled);await manager.locator('#toastDock .toast-close').evaluateAll(bs=>bs.forEach(b=>b.click()));
    await choose(manager,'[data-paddle=device]','cuda');
    await manager.waitForFunction(()=>cfg.paddleocr_vl_device==='cuda');
+   assert.equal(await manager.locator('[data-paddle=device] option[value=cuda]').textContent(),'GPU · NVIDIA Test GPU (8192 MiB, 4096 MiB free)');
    assert.equal(await manager.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
    if(lang==='zh'){fs.mkdirSync('test-results',{recursive:true});await manager.screenshot({path:'test-results/paddleocr-model-manager-zh.png'});}
    assert.equal(await manager.evaluate(()=>calls.filter(c=>c.cmd==='model_control').length),0);
@@ -58,6 +59,16 @@ async function choose(p,id,value){const picker=p.locator(id).locator('..');await
    await manager.waitForFunction(()=>document.querySelector('[data-paddle=model] option[value=gguf-q4_k_m]')?.disabled===false);
    await choose(manager,'[data-paddle=model]','gguf-q4_k_m');await manager.waitForFunction(()=>cfg.paddleocr_vl_model_id==='gguf-q4_k_m'&&cfg.paddleocr_vl_device==='Vulkan0');
    assert.equal(await manager.locator('[data-tool=paddleocr_check]').isVisible(),true);assert.equal(await manager.locator('[data-tool=paddleocr_path]').count(),0,'GGUF engines do not offer a misleading Python executable selector');
+   assert.equal(await manager.locator('[data-paddle=device] option[value=Vulkan0]').textContent(),'GPU · NVIDIA Test GPU (8192 MiB, 4096 MiB free)','Both backends share the GPU caption template');
+   for(const progress of [{threads:1,transport:'pip',file:'torch.whl'},{threads:4,transport:'range',file:'model.gguf'},{threads:1,transport:'stream',file:'model.gguf'},{file:'legacy.whl'}]){
+    await manager.evaluate(progress=>emit('install-job-state',{active:true,id:'download-test',label:'paddleocr_cuda_install',target:'PaddleOCR-VL · GPU',configured_threads:8,status:'running',progress:{phase:'download',downloaded:1048576,total:2097152,...progress}}),progress);
+    assert.equal(await manager.locator('.manager-download-threads').textContent(),await manager.evaluate(n=>PaperBridgeI18n.t('下载线程：{0}').replace('{0}',n),progress.threads||1));assert.match(await manager.locator('.manager-download-threads').getAttribute('title'),/8/);assert.match(await manager.locator('.manager-message').textContent(),/1\.0 MB \/ 2\.0 MB/);
+    await manager.locator('[data-category=translation]').click();assert.equal(await manager.locator('.manager-download-threads').isVisible(),true,'Shared progress stays visible across engine pages');await manager.locator('[data-category=ocr]').click();
+   }
+   await manager.evaluate(()=>emit('install-job-state',{active:true,id:'download-test',configured_threads:8,status:'running',progress:{phase:'verify',message:'正在校验'}}));assert.equal(await manager.locator('.manager-download-threads').isVisible(),false,'Non-download stages do not retain a stale thread count');
+   await manager.evaluate(()=>emit('install-job-state',{active:false,id:'download-test',status:'completed'}));
+   await manager.locator('.manager-engines button').filter({hasText:'PaddleOCR-VL-1.8'}).click();
+   await manager.waitForFunction(()=>!document.querySelector('.manager-paddle-options').hidden);
    await manager.locator('[data-paddle=threads]').fill('3');await manager.locator('[data-paddle=threads]').dispatchEvent('change');await manager.waitForFunction(()=>cfg.paddleocr_vl_cpu_threads===3);
    assert.equal(await manager.evaluate(()=>calls.filter(c=>c.cmd==='model_control').length),0);
    if(lang==='zh')await manager.screenshot({path:'test-results/paddleocr-model-manager-zh.png'});

@@ -24,7 +24,10 @@ class PipProgress:
   elif text.startswith('Installing collected packages:'):event={'phase':'install','message':'正在安装 CPU 依赖到程序目录'}
   elif text.startswith('Successfully installed'):event={'phase':'verify','message':'CPU 依赖已安装，准备校验引擎'}
   elif text.startswith('WARNING:') and any(word in text.lower() for word in ('retry','resum','timed out','connection')):event={'phase':'retry','message':'下载连接中断，正在自动重试／续传'}
-  if event:self.last=event
+  if event:
+   # pip downloads each wheel over one connection, regardless of our range limit.
+   if event['phase']=='download':event.update(threads=1,transport='pip')
+   self.last=event
   return event
 
 def run_pip(command,env,log,progress,timeout=1800):

@@ -20,6 +20,7 @@ mod hymt_models;
 mod inference;
 mod install_jobs;
 mod interaction_timing;
+mod local_devices;
 mod localization;
 mod model_lifecycle;
 mod model_manager;
@@ -44,6 +45,7 @@ mod test_harness;
 mod toolbar;
 mod translation_context;
 mod window_geometry;
+mod window_visibility;
 #[path = "platform/windows_packages.rs"]
 mod windows_packages;
 use serde_json::{json, Value};
@@ -344,10 +346,12 @@ fn main() {
             tauri::WebviewWindowBuilder::from_config(app, config)?
                 .title(localization::text("研译"))
                 .data_directory(dir)
-                .visible(!hidden)
+                .visible(false)
                 .build()?;
             if let Some(window) = app.get_webview_window("main") {
                 window_geometry::restore(&window);
+                let _ = window_visibility::ensure_visible(&window);
+                if !hidden { let _ = window.show(); }
             }
             result_windows::start(app.handle().clone());
             let shortcut_app = app.handle().clone();
@@ -478,7 +482,11 @@ fn main() {
                 result_windows::outside_focus(window);
             }
             tauri::WindowEvent::Focused(true) => {
+                if let Some(w)=window.get_webview_window(window.label()){let _=window_visibility::ensure_visible(&w);}
                 dynamic::focused(window.label());
+            }
+            tauri::WindowEvent::ScaleFactorChanged { .. } => {
+                if let Some(w)=window.get_webview_window(window.label()){let _=window_visibility::ensure_visible(&w);}
             }
             tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_) => {
                 window_geometry::schedule_save(window);
@@ -487,6 +495,7 @@ fn main() {
             }
             tauri::WindowEvent::Destroyed => {
                 window_geometry::forget(window.label());
+                window_visibility::forget(window.label());
                 dynamic::window_closed(window.app_handle(), window.label());
                 result_windows::dismiss(window.label());
                 capture::forget(window.label());

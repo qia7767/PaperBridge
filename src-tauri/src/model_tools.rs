@@ -143,7 +143,7 @@ pub async fn model_tool(
 "paddleocr_cuda_install"=>crate::paddleocr_vl::install("cuda")?,
 "paddleocr_model_install"=>crate::paddleocr_vl::install(language.as_deref().unwrap_or("bf16"))?,
 "paddleocr_path"=>{let path=rfd::FileDialog::new().set_title(crate::localization::text("选择已有 Python 程序")).pick_file().ok_or("已取消")?;crate::paddleocr_vl::select_python(&path)?;},
-"paddleocr_check"=>{if crate::paddleocr_vl::profile()?["paddleocr_vl_model_id"].as_str().unwrap_or("bf16").starts_with("gguf-") { let gpu=crate::paddleocr_vl::device()?!="cpu";return if crate::hymt_models::engine_installed_for("paddleocr",gpu) {Ok(json!({"version":"llama.cpp · b9048"}))}else{Err("请先安装对应的 PaddleOCR GGUF 推理引擎".into())};}return crate::inference::runtime("paddleocr-setup",json!({"action":"check","executable":crate::paddleocr_vl::python(false)?,"device":crate::paddleocr_vl::device()?}));},
+"paddleocr_check"=>return crate::paddleocr_vl::check_engine(),
 "easyocr_install"=>{crate::inference::restart_runtime("easyocr");crate::inference::runtime("installer",json!({"action":"install_easyocr"}))?;crate::config::save(json!({"easyocr_python_path":""}))?;},
 "easyocr_path"=>{let path=rfd::FileDialog::new().set_title(crate::localization::text("选择已有 EasyOCR 环境中的 Python 程序")).pick_file().ok_or("已取消")?;return select_existing("easyocr",&path);},
 "easyocr_check"=>{return crate::inference::runtime("installer",json!({"action":"check_easyocr","executable":crate::system::easy_python()?}));},

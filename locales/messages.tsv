@@ -1489,3 +1489,14 @@ CPU 线程数应为 0–256	CPU thread count must be 0–256	CPU 執行緒數應
 选择已安装 PaddleOCR-VL 的 Python 环境中的 python.exe；先校验环境，模型仍在本程序目录管理	Choose python.exe in an existing PaddleOCR-VL environment. The environment is verified first; models remain managed by this app	選擇已安裝 PaddleOCR-VL 的 Python 環境中的 python.exe；先驗證環境，模型仍在本程式目錄管理	PaddleOCR-VL が入った環境の python.exe を選択します。環境を確認した後も、モデルはこのアプリで管理します
 PaddleOCR-VL {0} 引擎可用	PaddleOCR-VL {0} is ready	PaddleOCR-VL {0} 引擎可用	PaddleOCR-VL {0} を利用できます
 已选用现有 PaddleOCR-VL 环境	Existing PaddleOCR-VL environment selected	已選用現有 PaddleOCR-VL 環境	既存の PaddleOCR-VL 環境を選択しました
+下载线程：{0}	Download threads: {0}	下載執行緒：{0}	ダウンロードのスレッド数：{0}
+当前由 pip 使用单连接下载；本次任务的线程上限为 {0}。	pip is downloading over one connection. The thread limit for this task is {0}.	目前由 pip 使用單一連線下載；本次工作的執行緒上限為 {0}。	pip は単一接続でダウンロードします。このタスクのスレッド上限は {0} です。
+本次任务的下载线程上限为 {0}；不支持分段的下载源使用单线程。	The download thread limit for this task is {0}. Sources without range support use one thread.	本次工作的下載執行緒上限為 {0}；不支援分段的下載來源使用單執行緒。	このタスクのダウンロードスレッド上限は {0} です。分割取得に対応しない配信元では単一スレッドを使用します。
+正在下载 {0} MB / {1} MB	Downloading {0} MB / {1} MB	正在下載 {0} MB / {1} MB	ダウンロード中 {0} MB / {1} MB
+正在下载 {0} MB	Downloading {0} MB	正在下載 {0} MB	ダウンロード中 {0} MB
+检查当前所选模型和运行设备对应的引擎，不加载模型或下载文件	Check the engine for the selected model and device without loading models or downloading files	檢查目前所選模型與執行裝置對應的引擎，不載入模型或下載檔案	選択したモデルと実行デバイスに対応するエンジンを確認します。モデルの読み込みやファイルのダウンロードは行いません
+尚未安装 BF16 · CPU 引擎，请安装“CPU 推理引擎 · BF16”。	The BF16 CPU engine is missing. Install “CPU inference engine · BF16”.	尚未安裝 BF16 · CPU 引擎，請安裝「CPU 推論引擎 · BF16」。	BF16 の CPU エンジンが未インストールです。「CPU 推論エンジン · BF16」をインストールしてください。
+当前选择 GPU（CUDA），但尚未安装 BF16 · GPU 引擎；请安装“GPU 推理引擎 · BF16”，或将运行设备切换为 CPU。	GPU (CUDA) is selected, but the BF16 GPU engine is missing. Install “GPU inference engine · BF16”, or switch the device to CPU.	目前選擇 GPU（CUDA），但尚未安裝 BF16 · GPU 引擎；請安裝「GPU 推論引擎 · BF16」，或將執行裝置切換為 CPU。	GPU（CUDA）が選択されていますが、BF16 の GPU エンジンが未インストールです。「GPU 推論エンジン · BF16」をインストールするか、実行デバイスを CPU に切り替えてください。
+尚未安装 GGUF · CPU 引擎，请安装“CPU 推理引擎 · GGUF”。	The GGUF CPU engine is missing. Install “CPU inference engine · GGUF”.	尚未安裝 GGUF · CPU 引擎，請安裝「CPU 推論引擎 · GGUF」。	GGUF の CPU エンジンが未インストールです。「CPU 推論エンジン · GGUF」をインストールしてください。
+尚未安装 GGUF · GPU 引擎，请安装“GPU 推理引擎 · GGUF”，或将运行设备切换为 CPU。	The GGUF GPU engine is missing. Install “GPU inference engine · GGUF”, or switch the device to CPU.	尚未安裝 GGUF · GPU 引擎，請安裝「GPU 推論引擎 · GGUF」，或將執行裝置切換為 CPU。	GGUF の GPU エンジンが未インストールです。「GPU 推論エンジン · GGUF」をインストールするか、実行デバイスを CPU に切り替えてください。
+窗口位置锁定	Window position is locked	視窗位置已鎖定	ウィンドウ位置がロックされています

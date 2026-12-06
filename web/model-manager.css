@@ -64,3 +64,5 @@ html[data-theme=dark] .manager-window-controls button:hover{background:#334155;c
 .preset-fields select{width:220px;max-width:100%}
 .manager-task-name{display:block;max-width:100%;margin-bottom:4px;font-size:14px;font-weight:500;color:#334155;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.manager-task-name[hidden]{display:none}html[data-theme=dark] .manager-task-name{color:#dbeafe}
 .preset-sort-row{display:flex;align-items:center;gap:4px;border-radius:6px}.preset-sort-row .sort-grip{width:18px}.preset-sort-row .preset-item{flex:1;min-width:0}.preset-sort-row.sort-before,.preset-sort-row.sort-after{position:relative;z-index:1}
+
+.manager-task-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.manager-task-heading .manager-task-name{min-width:0;overflow-wrap:anywhere}.manager-download-threads{flex:none;color:#64748b;font-size:12px;white-space:nowrap}html[data-theme=dark] .manager-download-threads{color:var(--pb-text-secondary)}

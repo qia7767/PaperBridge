@@ -76,7 +76,7 @@ def fetch(url,path,expected=None,progress=None,timeout=45,retries=2):
     length=response_headers.get('content-length');total=offset+int(length) if length else None
     meta.write_text(json.dumps({'url':url,'etag':response_headers.get('etag')}),encoding='utf8')
     count=offset;last=0
-    if progress:progress({'phase':'download','file':path.name,'downloaded':count,'total':total,'message':f'正在下载 {count/1048576:.1f} MB'+(f' / {total/1048576:.1f} MB' if total else '')})
+    if progress:progress({'phase':'download','file':path.name,'downloaded':count,'total':total,'threads':1,'transport':'stream','message':f'正在下载 {count/1048576:.1f} MB'+(f' / {total/1048576:.1f} MB' if total else '')})
     with part.open('ab' if offset else 'wb') as out:
      for chunk in stream:
       out.write(chunk);out.flush();count+=len(chunk)
