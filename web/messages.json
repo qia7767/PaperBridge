@@ -7403,5 +7403,35 @@
     "en": "Applies only to models loaded on demand. Manually loaded or startup-preloaded models stay loaded.",
     "zht": "僅對按需載入的模型生效；手動載入或啟動時預先載入的模型保持常駐。",
     "ja": "必要時に読み込んだモデルにのみ適用します。手動または起動時に読み込んだモデルは保持します。"
+  },
+  "输入字体名称": {
+    "en": "Type a font name",
+    "zht": "輸入字型名稱",
+    "ja": "フォント名を入力"
+  },
+  "输入字体名称，按 Enter 或 Tab 选择最接近的匹配字体": {
+    "en": "Type a font name, then press Enter or Tab to select the closest match",
+    "zht": "輸入字型名稱，按 Enter 或 Tab 選擇最接近的相符字型",
+    "ja": "フォント名を入力し、Enter または Tab で最も近い候補を選択します"
+  },
+  "展开字体列表": {
+    "en": "Open font list",
+    "zht": "展開字型清單",
+    "ja": "フォント一覧を開く"
+  },
+  "最近使用的字体": {
+    "en": "Recently used fonts",
+    "zht": "最近使用的字型",
+    "ja": "最近使ったフォント"
+  },
+  "所有字体": {
+    "en": "All fonts",
+    "zht": "所有字型",
+    "ja": "すべてのフォント"
+  },
+  "未找到匹配字体": {
+    "en": "No matching fonts",
+    "zht": "找不到相符字型",
+    "ja": "一致するフォントがありません"
   }
 }

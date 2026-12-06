@@ -45,7 +45,7 @@
  dialog.addEventListener('focusin',e=>{if(e.target.closest('.settings-body')){gesture++;locate(e)}},true);
  for(const event of ['input','change','click','keyup'])dialog.addEventListener(event,e=>{if(!e.target.closest('.settings-body')||depth)return;if(event==='input'||event==='change')locate(e);queueMicrotask(()=>capture())});
  dialog.addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.altKey&&!e.metaKey&&e.target.type==='checkbox'&&[' ','Enter'].includes(e.key)){gesture++;locate(e)}},true);
- document.addEventListener('keydown',e=>{if(!dialog.open||!e.ctrlKey||e.altKey||e.metaKey||e.target.closest('.app-confirm-dialog,.app-color-dialog,textarea,[contenteditable=true]')||e.target.id?.startsWith('key-'))return;const key=e.key.toLowerCase();if(key==='z'||key==='y'){e.preventDefault();e.stopImmediatePropagation();act(key==='y'||e.shiftKey?'redo':'undo')}},true);
+ document.addEventListener('keydown',e=>{if(!dialog.open||!e.ctrlKey||e.altKey||e.metaKey||e.target.closest('.app-confirm-dialog,.app-color-dialog,textarea,[contenteditable=true],.font-search[data-font-editing=true]')||e.target.id?.startsWith('key-'))return;const key=e.key.toLowerCase();if(key==='z'||key==='y'){e.preventDefault();e.stopImmediatePropagation();act(key==='y'||e.shiftKey?'redo':'undo')}},true);
  document.querySelectorAll('.settings-tab').forEach(b=>b.addEventListener('click',()=>queueMicrotask(refresh)));
  dialog.addEventListener('close',()=>ready=false);
  window.__TAURI__.event?.listen('settings-history-changed',e=>accept(e.payload));

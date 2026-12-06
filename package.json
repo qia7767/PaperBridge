@@ -16,7 +16,8 @@
     "test:reading": "node tests/result-reading.cjs",
     "test:region": "node tests/region-native-drag.cjs",
     "test:ocr": "python -m unittest discover -s engine/tests -p test_paddleocr_vl.py && node tests/paddleocr-vl.cjs",
-    "test:providers": "node tests/providers-window.cjs"
+    "test:providers": "node tests/providers-window.cjs",
+    "test:fonts": "node tests/font-picker.cjs"
   },
   "devDependencies": {
     "playwright-core": "1.65.1"

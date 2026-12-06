@@ -1479,3 +1479,9 @@ CPU 线程数应为 0–256	CPU thread count must be 0–256	CPU 執行緒數應
 退出程序时	When the app exits	結束程式時	アプリ終了時
 每次任务完成后	After each task	每次工作完成後	各処理の完了後
 仅对按需加载的模型生效；手动加载或启动时预加载的模型保持常驻。	Applies only to models loaded on demand. Manually loaded or startup-preloaded models stay loaded.	僅對按需載入的模型生效；手動載入或啟動時預先載入的模型保持常駐。	必要時に読み込んだモデルにのみ適用します。手動または起動時に読み込んだモデルは保持します。
+输入字体名称	Type a font name	輸入字型名稱	フォント名を入力
+输入字体名称，按 Enter 或 Tab 选择最接近的匹配字体	Type a font name, then press Enter or Tab to select the closest match	輸入字型名稱，按 Enter 或 Tab 選擇最接近的相符字型	フォント名を入力し、Enter または Tab で最も近い候補を選択します
+展开字体列表	Open font list	展開字型清單	フォント一覧を開く
+最近使用的字体	Recently used fonts	最近使用的字型	最近使ったフォント
+所有字体	All fonts	所有字型	すべてのフォント
+未找到匹配字体	No matching fonts	找不到相符字型	一致するフォントがありません
