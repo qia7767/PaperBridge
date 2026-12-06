@@ -7135,9 +7135,9 @@
     "ja": "今回の翻訳を停止しました"
   },
   "自动释放模型": {
-    "en": "Release automatic models",
+    "en": "Automatic model release",
     "zht": "自動釋放模型",
-    "ja": "自動読み込みモデルの解放"
+    "ja": "モデルの自動解放"
   },
   "相关小窗全部关闭后": {
     "en": "After all related popups close",
@@ -7378,5 +7378,30 @@
     "en": "PaperBridge · Translation & OCR",
     "zht": "研譯 · 翻譯與 OCR",
     "ja": "研訳 · 翻訳と OCR"
+  },
+  "关闭相关小窗后": {
+    "en": "After related popups close",
+    "zht": "關閉相關小窗後",
+    "ja": "関連する小窓を閉じた後"
+  },
+  "空闲一段时间后": {
+    "en": "After an idle timeout",
+    "zht": "閒置一段時間後",
+    "ja": "一定時間使用しない場合"
+  },
+  "退出程序时": {
+    "en": "When the app exits",
+    "zht": "結束程式時",
+    "ja": "アプリ終了時"
+  },
+  "每次任务完成后": {
+    "en": "After each task",
+    "zht": "每次工作完成後",
+    "ja": "各処理の完了後"
+  },
+  "仅对按需加载的模型生效；手动加载或启动时预加载的模型保持常驻。": {
+    "en": "Applies only to models loaded on demand. Manually loaded or startup-preloaded models stay loaded.",
+    "zht": "僅對按需載入的模型生效；手動載入或啟動時預先載入的模型保持常駐。",
+    "ja": "必要時に読み込んだモデルにのみ適用します。手動または起動時に読み込んだモデルは保持します。"
   }
 }

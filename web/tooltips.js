@@ -7,7 +7,7 @@
   if(!el)return'';const raw=held.get(el)??el.getAttribute('title')??(el.matches('button')&&!el.textContent.trim()?el.getAttribute('aria-label'):'')??'';
   return el.closest('[data-i18n-ignore]')?raw:window.PaperBridgeI18n?.t(raw)||raw;
  };
- function titleOwner(node){for(let el=node?.nodeType===1?node:node?.parentElement;el;el=el.parentElement)if(textFor(el).trim())return el;return null;}
+ function titleOwner(node){const start=node?.nodeType===1?node:node?.parentElement;if(start?.closest('[role=listbox]'))return null;for(let el=start;el;el=el.parentElement)if(textFor(el).trim())return el;return null;}
  function unlink(){if(!owner)return;const ids=(owner.getAttribute('aria-describedby')||'').split(/\s+/).filter(id=>id&&id!==tip.id);if(ids.length)owner.setAttribute('aria-describedby',ids.join(' '));else owner.removeAttribute('aria-describedby');}
  function hide(){clearTimeout(timer);timer=null;tip.hidden=true;unlink();owner=null;}
  function position(){if(!owner?.isConnected){hide();return;}const rect=owner.getBoundingClientRect();tip.style.maxWidth=Math.max(80,Math.min(320,innerWidth-16))+'px';tip.style.maxHeight=Math.max(40,innerHeight-24)+'px';const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,rect.left+(rect.width-w)/2))+'px';tip.style.top=Math.max(8,rect.bottom+7+h<=innerHeight-8?rect.bottom+7:rect.top-h-7)+'px';}

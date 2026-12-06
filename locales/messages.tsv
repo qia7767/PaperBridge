@@ -1425,7 +1425,7 @@ HY-MT3 模型	HY-MT3 model	HY-MT3 模型	HY-MT3 モデル
 未自动加载；首次翻译时会按需运行，也可手动加载	Not loaded automatically; the first translation runs on demand, or you can load it manually	未自動載入；首次翻譯時會按需執行，也可手動載入	自動では読み込みません。初回の翻訳時にオンデマンドで実行するか、手動で読み込めます
 仅控制程序启动时是否提前加载；未加载时，首次翻译仍会按所选配置运行	Controls preloading at app startup only; if not loaded, the first translation still uses the selected configuration	僅控制程式啟動時是否預先載入；尚未載入時，首次翻譯仍會使用所選設定	アプリ起動時の事前読み込みのみを制御します。未読み込みでも初回の翻訳では選択した設定を使用します
 已停止本次翻译	This translation was stopped	已停止本次翻譯	今回の翻訳を停止しました
-自动释放模型	Release automatic models	自動釋放模型	自動読み込みモデルの解放
+自动释放模型	Automatic model release	自動釋放模型	モデルの自動解放
 相关小窗全部关闭后	After all related popups close	相關小窗全部關閉後	関連する小窓をすべて閉じた後
 空闲后释放	After an idle timeout	閒置後釋放	アイドル時間後
 程序退出时	When the app exits	程式結束時	アプリ終了時
@@ -1474,3 +1474,8 @@ PaddleOCR 返回格式无效	Invalid PaddleOCR response format	PaddleOCR 傳回�
 此平台请手动安装匹配的 llama.cpp 引擎	Install the matching llama.cpp engine manually on this platform	此平台請手動安裝對應的 llama.cpp 引擎	このプラットフォームでは対応する llama.cpp エンジンを手動でインストールしてください
 CPU 线程数应为 0–256	CPU thread count must be 0–256	CPU 執行緒數應為 0–256	CPU スレッド数は0～256で指定してください
 研译 · 翻译与 OCR	PaperBridge · Translation & OCR	研譯 · 翻譯與 OCR	研訳 · 翻訳と OCR
+关闭相关小窗后	After related popups close	關閉相關小窗後	関連する小窓を閉じた後
+空闲一段时间后	After an idle timeout	閒置一段時間後	一定時間使用しない場合
+退出程序时	When the app exits	結束程式時	アプリ終了時
+每次任务完成后	After each task	每次工作完成後	各処理の完了後
+仅对按需加载的模型生效；手动加载或启动时预加载的模型保持常驻。	Applies only to models loaded on demand. Manually loaded or startup-preloaded models stay loaded.	僅對按需載入的模型生效；手動載入或啟動時預先載入的模型保持常駐。	必要時に読み込んだモデルにのみ適用します。手動または起動時に読み込んだモデルは保持します。
