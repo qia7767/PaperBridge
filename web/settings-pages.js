@@ -19,11 +19,11 @@
   const root=document.getElementById('settings-'+page),controls=document.createElement('div');controls.className='manager-window-controls';controls.innerHTML='<button data-window="minimize" title="最小化" aria-label="最小化">'+PaperBridgeIcons.minus+'</button><button data-window="maximize" title="最大化／还原" aria-label="最大化／还原"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/></svg></button><button data-window="close" title="关闭" aria-label="关闭">'+PaperBridgeIcons.close+'</button>';controls.onclick=e=>{const b=e.target.closest('[data-window]');if(b)invoke('settings_window_action',{action:b.dataset.window})};
   const heading=page==='windows'?root.querySelector('.toolbar-kind-heading'):(()=>{const title=root.querySelector('h3'),row=document.createElement('div');root.prepend(row);row.append(title);return row;})();heading.classList.add('settings-page-heading');settings.append(controls);
   function dragSurface(e){
-   if(e.target.closest('button,input,select,textarea,a,label,.language-picker,.language-options,[role=button],[role=combobox],[role=slider],[contenteditable=true]'))return false;
+   if(e.target.closest('button,input,select,textarea,a,label,.language-picker,.language-options,.toolbar-preview-window,[role=button],[role=combobox],[role=slider],[contenteditable=true]'))return false;
    const body=settings.querySelector('.settings-body'),r=body.getBoundingClientRect();
    if(body.contains(e.target)&&((body.offsetWidth>body.clientWidth&&e.clientX>=r.right-(body.offsetWidth-body.clientWidth))||(body.offsetHeight>body.clientHeight&&e.clientY>=r.bottom-(body.offsetHeight-body.clientHeight))))return false;
    const top=settings.getBoundingClientRect().top;
-   return (e.clientY>=top&&e.clientY<top+48)||Boolean(e.target.closest('.settings-page-heading,.toolbar-preview-heading'));
+   return (e.clientY>=top&&e.clientY<top+48)||Boolean(e.target.closest('.settings-page-heading,.toolbar-preview'));
   }
   let pendingDrag=null;
   settings.addEventListener('pointerdown',e=>{pendingDrag=e.button===0&&dragSurface(e)?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;});

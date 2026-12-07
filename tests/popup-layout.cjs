@@ -28,8 +28,8 @@ async function dragAt(page,x,y){await page.mouse.move(x,y);await page.mouse.down
    const p=await browser.newPage({viewport:{width:940,height:680}});await prepare(p,'zh');await p.addInitScript(()=>{cfg.translator_engine='hymt3';cfg.ocr_engine='PaddleOCR-VL-1.8';});p.on('pageerror',e=>errors.push(String(e)));await p.goto(base+'settings-'+page+'.html');
    await p.waitForFunction(()=>document.getElementById('settings-dialog').open);
    const heading=await p.locator('.settings-page-heading').boundingBox();assert.ok(heading.y<=17,page+' heading must use the top space');
-   const scrollbar=await p.evaluate(()=>{const body=document.querySelector('.settings-body'),close=document.querySelector('[data-window=close]'),r=body.getBoundingClientRect(),c=close.getBoundingClientRect();return{center:r.right-4,closeCenter:c.left+c.width/2,trackTop:r.top+parseFloat(getComputedStyle(body,'::-webkit-scrollbar-track').marginTop),closeBottom:c.bottom,width:getComputedStyle(body,'::-webkit-scrollbar').width}});
-   assert.equal(scrollbar.width,'8px');assert.ok(Math.abs(scrollbar.center-scrollbar.closeCenter)<1,page+' scrollbar is centered under Close');assert.ok(scrollbar.trackTop>scrollbar.closeBottom,page+' track begins below the window buttons');
+   const scrollbar=await p.evaluate(()=>{const body=document.querySelector('.settings-body'),close=document.querySelector('[data-window=close]'),r=body.getBoundingClientRect(),c=close.getBoundingClientRect();return{center:r.right-4,left:r.right-8,edgeGap:innerWidth-r.right,closeRight:c.right,trackTop:r.top+parseFloat(getComputedStyle(body,'::-webkit-scrollbar-track').marginTop),closeBottom:c.bottom,width:getComputedStyle(body,'::-webkit-scrollbar').width}});
+   assert.equal(scrollbar.width,'8px');assert.ok(scrollbar.left>=scrollbar.closeRight-1,page+' scrollbar sits to the right of Close');assert.ok(scrollbar.edgeGap>=6&&scrollbar.edgeGap<=12,page+' scrollbar keeps a small inset from the window edge');assert.ok(scrollbar.trackTop>scrollbar.closeBottom,page+' track begins below the window buttons');
    await dragAt(p,450,8);assert.equal(await p.evaluate(()=>calls.filter(c=>c.cmd==='settings_window_action').at(-1)?.args.action),'drag',page+' top space must drag');
    await dragAt(p,450,heading.y+10);assert.equal(await p.evaluate(()=>calls.filter(c=>c.cmd==='settings_window_action').at(-1)?.args.action),'drag');
    const maximizes=await p.evaluate(()=>calls.filter(c=>c.cmd==='settings_window_action'&&c.args.action==='maximize').length);
@@ -44,6 +44,10 @@ async function dragAt(page,x,y){await page.mouse.move(x,y);await page.mouse.down
     const preview=await p.locator('.toolbar-preview-heading').boundingBox();await dragAt(p,preview.x+180,preview.y+10);
     assert.equal(await p.evaluate(()=>calls.filter(c=>c.cmd==='settings_window_action'&&c.args.action==='drag').length),before+1,'Sticky preview blank heading remains draggable after scrolling');
     assert.ok((await p.locator('.settings-page-heading').boundingBox()).y<0,'Content heading scrolls away');
+    const previewHost=await p.locator('.toolbar-preview-host').boundingBox(),blank={x:previewHost.x+previewHost.width-12,y:previewHost.y+12};assert.equal(await p.evaluate(({x,y})=>document.elementFromPoint(x,y).className,blank),'toolbar-preview-host');
+    await dragAt(p,blank.x,blank.y);assert.equal(await p.evaluate(()=>calls.filter(c=>c.cmd==='settings_window_action'&&c.args.action==='drag').length),before+2,'Unused space beside the sticky preview also drags the window');
+    const beforeBlankMax=await p.evaluate(()=>calls.filter(c=>c.cmd==='settings_window_action'&&c.args.action==='maximize').length);await p.mouse.dblclick(blank.x,blank.y);assert.equal(await p.evaluate(()=>calls.filter(c=>c.cmd==='settings_window_action'&&c.args.action==='maximize').length),beforeBlankMax+1,'The same preview blank area supports double-click maximize');
+    const text=await p.locator('.style-preview-text').first().boundingBox(),beforePreview=await p.evaluate(()=>calls.filter(c=>c.cmd==='settings_window_action').length);await dragAt(p,text.x+20,text.y+10);await p.mouse.dblclick(text.x+20,text.y+10);assert.equal(await p.evaluate(()=>calls.filter(c=>c.cmd==='settings_window_action').length),beforePreview,'Actual preview content keeps text selection instead of moving/maximizing the settings window');
    }
    await p.setViewportSize({width:940,height:440});await p.locator('.settings-body').evaluate(e=>e.scrollTop=100);await p.evaluate(()=>new Promise(requestAnimationFrame));
    const point=await p.evaluate(()=>{for(const y of [20,8,36])for(const x of [600,450,700,300,200,40,8]){const el=document.elementFromPoint(x,y);if(el?.closest('#settings-dialog')&&!el.closest('button,input,select,textarea,a,label,.language-picker,.language-options,[role=button],[role=combobox],[role=slider],[contenteditable=true]'))return{x,y,target:el.className,legacy:el.matches('#settings-dialog,.settings-body,.setting-section,#toolbar-settings')};}});
@@ -58,6 +62,6 @@ async function dragAt(page,x,y){await page.mouse.move(x,y);await page.mouse.down
    }
    await p.close();
   }
-  assert.deepEqual(errors,[]);console.log('PASS: page-owned outlines and shadow margins in three popup types; native resize handles; five detached settings windows keep their scrollbar below Close, retain dragging, and scroll through the inset thumb.');
+  assert.deepEqual(errors,[]);console.log('PASS: page-owned outlines and shadow margins in three popup types; native resize handles; five detached settings windows keep a right-edge scrollbar beside Close, retain drag/maximize gestures, and scroll through the inset thumb.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
