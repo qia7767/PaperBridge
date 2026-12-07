@@ -66,6 +66,7 @@ pub fn changed(language: &str) {
         if let Some(tray) = handle.tray_by_id("paperbridge-tray") {
             if let Ok(menu) = tauri::menu::MenuBuilder::new(&handle)
                 .text("show", for_language("打开研译", &language))
+                .text("settings", for_language("设置", &language))
                 .text("screenshot", for_language("截图翻译", &language))
                 .text("selection", for_language("翻译选中文字", &language))
                 .separator()

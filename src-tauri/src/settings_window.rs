@@ -1,9 +1,34 @@
 use serde_json::{json, Value};
 use std::{
     collections::HashMap,
-    sync::{LazyLock, Mutex},
+    sync::{atomic::{AtomicBool, Ordering}, LazyLock, Mutex},
 };
 use tauri::{Emitter, Manager};
+static TRAY_SETTINGS_PENDING: AtomicBool = AtomicBool::new(false);
+
+pub fn request_from_tray(app: &tauri::AppHandle) {
+    TRAY_SETTINGS_PENDING.store(true, Ordering::Release);
+    let _ = app.emit_to("main", "open-settings", ());
+}
+
+// Show the main window only after its settings dialog has been rendered.
+#[tauri::command]
+pub fn tray_settings(window: tauri::WebviewWindow, ready: bool) -> Result<bool, String> {
+    if window.label() != "main" {
+        return Err("设置页面无效".into());
+    }
+    if !ready {
+        return Ok(TRAY_SETTINGS_PENDING.load(Ordering::Acquire));
+    }
+    if !TRAY_SETTINGS_PENDING.swap(false, Ordering::AcqRel) {
+        return Ok(false);
+    }
+    window.unminimize().map_err(|e| e.to_string())?;
+    window.show().map_err(|e| e.to_string())?;
+    window.set_focus().map_err(|e| e.to_string())?;
+    Ok(true)
+}
+
 static VIEWS: LazyLock<Mutex<HashMap<String, Value>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 pub fn page_values(page: &str, values: &Value) -> Result<Value, String> {

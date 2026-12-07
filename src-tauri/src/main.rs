@@ -377,6 +377,7 @@ fn main() {
             };
             let menu = MenuBuilder::new(app)
                 .text("show", localization::text("打开研译"))
+                .text("settings", localization::text("设置"))
                 .text("screenshot", localization::text("截图翻译"))
                 .text("selection", localization::text("翻译选中文字"))
                 .separator()
@@ -404,6 +405,8 @@ fn main() {
                 .on_menu_event(|app, e| {
                     if e.id.as_ref() == "exit" {
                         app.exit(0)
+                    } else if e.id.as_ref() == "settings" {
+                        settings_window::request_from_tray(app);
                     } else if e.id.as_ref() == "show" {
                         if let Some(window) = app.get_webview_window("main") {
                             let _ = window.show();
@@ -518,6 +521,7 @@ fn main() {
             settings_window::open_settings_window,
             settings_window::settings_window_view,
             settings_window::settings_window_action,
+            settings_window::tray_settings,
             settings_history::settings_history_action,
             terms_window::terms_window_action,
             history_window::open_history_window,
