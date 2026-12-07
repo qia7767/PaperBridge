@@ -4,6 +4,13 @@ body[data-settings-page]{padding:0;background:#fff;overflow:hidden}body[data-set
 body[data-settings-page] .settings-page-heading{display:flex;align-items:center;gap:16px;min-height:32px;padding:0 112px 6px 0;margin:0;box-sizing:border-box;user-select:none}
 body[data-settings-page] #settings-dialog>.manager-window-controls{position:fixed;top:16px;right:16px;z-index:30;margin:0;border-radius:8px;background:var(--pb-surface,#fff)}
 body[data-settings-page] #settings-dialog .settings-page-heading h3{margin:0}
+/* Center the scrollbar under Close and leave the window buttons above its track. */
+body[data-settings-page] #settings-dialog .settings-body{margin-right:28px;padding-right:0;scrollbar-width:auto;scrollbar-color:auto;outline:none}
+body[data-settings-page] #settings-dialog .settings-body::-webkit-scrollbar{width:8px;height:8px}
+body[data-settings-page] #settings-dialog .settings-body::-webkit-scrollbar-button{display:none;width:0;height:0}
+body[data-settings-page] #settings-dialog .settings-body::-webkit-scrollbar-track{margin:56px 0 8px;background:transparent}
+body[data-settings-page] #settings-dialog .settings-body::-webkit-scrollbar-thumb{background:var(--pb-border,#b9c4d3);border-radius:4px}
+body[data-settings-page] #settings-dialog .settings-body::-webkit-scrollbar-thumb:hover{background:var(--pb-subtle,#91a0b5)}
 body[data-settings-page=windows] .toolbar-settings-head{display:contents}
 body[data-settings-page=windows] #settings-dialog #settings-windows{padding-top:0}
 body[data-settings-page=windows] .toolbar-preview{top:0;padding-top:16px}

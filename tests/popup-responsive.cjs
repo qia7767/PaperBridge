@@ -7,6 +7,7 @@ const base=pathToFileURL(path.resolve(__dirname,'../web')+path.sep).href;
  try{
   for(const mode of ['text','ocr_only','dynamic']){
    const p=await browser.newPage({viewport:{width:900,height:450}});p.on('pageerror',e=>errors.push(String(e)));await prepare(p,'zh',mode);await p.goto(base+'result.html');await p.waitForSelector('body[data-result-mode]');await p.waitForFunction(()=>document.querySelector('.result-toolbar')?._minimumWidth>0);
+   await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-result-loading'));
    const minimum=await p.evaluate(()=>document.querySelector('.result-toolbar')._minimumWidth);assert.ok(minimum>=200&&minimum<540,mode+' minimum '+minimum);
    let lastCount=0;
    for(const width of [900,700,600,540,Math.ceil(minimum)]){

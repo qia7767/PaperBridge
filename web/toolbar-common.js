@@ -19,7 +19,7 @@ function reflow(bar){
  const spill=new Set(immersive?[]:right.slice(fit).map(([,el])=>el));
  for(const [,el]of entries){const parent=spill.has(el)?extra:flow;if(el.parentElement!==parent)parent.append(el)}
  extra.hidden=!spill.size;bar.dataset.toolbarOverflow=String(spill.size>0);
- const surface=bar.closest('.result-main,.toolbar-preview-canvas'),outer=surface?surface.offsetWidth-bar.clientWidth:0;
+ const surface=bar.closest('.result-main,.toolbar-preview-canvas'),outer=surface?(surface.classList.contains('result-main')?document.body.clientWidth:surface.offsetWidth)-bar.clientWidth:0;
  bar._minimumWidth=immersive?200:Math.max(200,Math.ceil(leftWidth+clusterWidth+3+outer));
  bar.dispatchEvent(new Event('toolbar-layout'));
 }

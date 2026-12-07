@@ -6965,10 +6965,10 @@ window.PAPERBRIDGE_MESSAGES={
     "zht": "顯示視窗陰影",
     "ja": "ウィンドウの影を表示"
   },
-  "控制窗口外侧的系统阴影，关闭后边框与背景保持不变。三类小窗分别保存。": {
-    "en": "Toggle the system shadow outside the window. Borders and backgrounds stay unchanged. Saved separately for each popup type.",
-    "zht": "控制視窗外側的系統陰影，關閉後邊框與背景保持不變。三類小窗分別儲存。",
-    "ja": "ウィンドウの外側に表示するシステムの影を切り替えます。枠線と背景は変わりません。小窓の種類ごとに保存します。"
+  "控制窗口外侧的阴影，关闭后边框与背景保持不变。三类小窗分别保存。": {
+    "en": "Controls the outer window shadow. Borders and backgrounds stay unchanged. Saved separately for each popup type.",
+    "zht": "控制視窗外側的陰影，關閉後邊框與背景保持不變。三類小窗分別儲存。",
+    "ja": "ウィンドウ外側の影を切り替えます。枠線と背景は変わりません。小窓の種類ごとに保存します。"
   },
   "当前自定义预设": {
     "en": "Current custom preset",

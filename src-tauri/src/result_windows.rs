@@ -645,11 +645,8 @@ fn schedule_open(app: &tauri::AppHandle, id: &str) {
                     .min_inner_size(minimum.0, minimum.1)
                     .decorations(false)
                     .transparent(true)
-                    .shadow(crate::config::read().ok().is_none_or(|c| {
-                        c["result_styles"][geometry_name(value["mode"].as_str().unwrap_or("text"))]
-                            ["window_shadow"]
-                            != false
-                    }))
+                    // The page draws the shadow inside transparent margins.
+                    .shadow(false)
                     .theme(Some(tauri::Theme::Light))
                     .always_on_top(crate::result_options::current(&label)["pinned"] != false)
                     .visible(false)

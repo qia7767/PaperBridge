@@ -1391,7 +1391,7 @@ HY-MT3 模型	HY-MT3 model	HY-MT3 模型	HY-MT3 モデル
 请选择 HY-MT1.5 模型	Select a HY-MT1.5 model	請選擇 HY-MT1.5 模型	HY-MT1.5 モデルを選択してください
 请选择 HY-MT3 模型	Select a HY-MT3 model	請選擇 HY-MT3 模型	HY-MT3 モデルを選択してください
 显示窗口阴影	Show window shadow	顯示視窗陰影	ウィンドウの影を表示
-控制窗口外侧的系统阴影，关闭后边框与背景保持不变。三类小窗分别保存。	Toggle the system shadow outside the window. Borders and backgrounds stay unchanged. Saved separately for each popup type.	控制視窗外側的系統陰影，關閉後邊框與背景保持不變。三類小窗分別儲存。	ウィンドウの外側に表示するシステムの影を切り替えます。枠線と背景は変わりません。小窓の種類ごとに保存します。
+控制窗口外侧的阴影，关闭后边框与背景保持不变。三类小窗分别保存。	Controls the outer window shadow. Borders and backgrounds stay unchanged. Saved separately for each popup type.	控制視窗外側的陰影，關閉後邊框與背景保持不變。三類小窗分別儲存。	ウィンドウ外側の影を切り替えます。枠線と背景は変わりません。小窓の種類ごとに保存します。
 当前自定义预设	Current custom preset	目前自訂預設	現在のカスタムプリセット
 保存样式修改	Save style changes	儲存樣式變更	スタイルの変更を保存
 当前命名预设有尚未更新的样式修改，请选择保存方式。	The named presets below have style changes that have not been saved to them. Choose how to save.	目前命名預設有尚未更新的樣式變更，請選擇儲存方式。	以下の名前付きプリセットには未保存のスタイル変更があります。保存方法を選択してください。

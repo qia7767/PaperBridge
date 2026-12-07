@@ -15,7 +15,8 @@
  for(const [value,label]of [['translation','翻译小窗'],['ocr_only','截图识字小窗'],['dynamic','实时翻译小窗']])kind.append(new Option(tr(label),value));languagePicker(kind,{flags:false});
  kind.onchange=()=>{mode=kind.value;render()};
  const canvas=root.querySelector('.toolbar-preview-canvas'),bar=root.querySelector('.toolbar-preview-bar'),host=root.querySelector('.toolbar-preview-host');let widths={translation:640,ocr_only:640,dynamic:640};const cleanWidths=c=>Object.fromEntries(Object.keys(widths).map(k=>[k,Math.max(460,Math.min(1600,Number(c?.[k])||640))]));
- function scale(){if(!host.clientWidth)return;const previewWidth=widths[mode];bar.dataset.previewCompact=String(previewWidth<=680);const ratio=Math.min(1,host.clientWidth/previewWidth);canvas.style.width=previewWidth+'px';canvas.style.transform='scale('+ratio+')';host.style.height=(canvas.offsetHeight*ratio+4)+'px'}
+ const previewWindow=document.createElement('div');previewWindow.className='toolbar-preview-window';canvas.before(previewWindow);previewWindow.append(canvas);
+ function scale(){if(!host.clientWidth)return;const previewWidth=widths[mode];bar.dataset.previewCompact=String(previewWidth<=680);const ratio=Math.min(1,host.clientWidth/previewWidth);previewWindow.style.width=previewWidth+'px';previewWindow.style.transform='scale('+ratio+')';host.style.height=(previewWindow.offsetHeight*ratio)+'px'}
  function preview(){
   const controls=new Map();bar.replaceChildren();const icons=window.PaperBridgeIcons;
   for(const row of profiles[mode]){
