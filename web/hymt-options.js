@@ -29,11 +29,11 @@
   }catch(error){if(selectedFamily===family)message.textContent=String(error);}finally{busy=false;refresh();}}
   for(const element of [model,device,threads]){element.disabled=true;element.addEventListener('change',()=>track(save()));}
   gpuInstall.onclick=()=>track((async()=>{if(gpuInstall.disabled)return;const selectedFamily=family;gpuInstall.disabled=true;gpuInstall.setAttribute('aria-busy','true');try{await invoke('model_tool',{action:selectedFamily+'_gpu_install'});refreshAll();window.notifyUser?.('GPU 引擎已安装，尚未加载模型',{level:'success'});}catch(error){window.notifyUser?.('GPU 引擎安装失败',{level:'error',detail:String(error)});}finally{gpuInstall.disabled=false;gpuInstall.removeAttribute('aria-busy');}})());
-  const instance={update,refresh,select,state:renderState};host._hymtOptions=instance;instances.add(instance);select(family,data);refreshState();return instance;
+  const instance={update,refresh,select,state:renderState,visible:()=>host.isConnected&&host.getClientRects().length>0};host._hymtOptions=instance;instances.add(instance);select(family,data);refreshState();return instance;
  }
  let settingsHost;
  function syncSettings(){const provider=document.getElementById('provider-select'),local=document.getElementById('hymt-settings');if(!provider||!local)return;if(!settingsHost){settingsHost=document.createElement('div');local.after(settingsHost);}settingsHost.hidden=!['hymt','hymt3'].includes(provider.value);const preload=window.PaperBridgeEngines?.local(provider.value)?.preloadControl;for(const id of ['hymt-preload','hymt3-preload'])document.getElementById(id).closest('label').hidden=id!==preload;if(!settingsHost.hidden)mount(settingsHost,null,provider.value);}
- window.PaperBridgeHymtOptions={mount,syncSettings,setModelStates,refresh:refreshAll,settled:()=>Promise.all([...pending])};
+ window.PaperBridgeHymtOptions={mount,syncSettings,setModelStates,refresh:refreshAll,refreshVisible(){for(const instance of instances)if(instance.visible())instance.refresh();},settled:()=>Promise.all([...pending])};
  window.addEventListener('hymt-model-state-changed',refreshAll);
  window.addEventListener('paperbridge-language-changed',()=>{for(const instance of instances)instance.state();});
  window.__TAURI__.event?.listen('model-state-changed',refreshState);

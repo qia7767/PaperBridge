@@ -33,7 +33,7 @@
    catch(error){if(token===request)message.textContent=String(error);}
    finally{busy=false;lock(!data);if(needsRefresh){needsRefresh=false;refresh();}}}
   for(const field of [model,device,threads])field.addEventListener('change',event=>track(save(event)));
-  const instance={update,refresh,state,fields:Object.values(spec.fields)};host._localModelOptions=instance;instances.add(instance);lock(true);state();if(info?.models)update(info);else refresh();refreshStates();return instance;
+  const instance={update,refresh,state,fields:Object.values(spec.fields),visible:()=>host.isConnected&&host.getClientRects().length>0};host._localModelOptions=instance;instances.add(instance);lock(true);state();if(info?.models)update(info);else refresh();refreshStates();return instance;
  }
  function syncSettings(){window.PaperBridgeHymtOptions?.syncSettings();
   for(const [kind,selectId,anchorId]of [['translation','provider-select','model-release-settings'],['ocr','ocr-engine','ocr-model-release-settings']]){
@@ -46,6 +46,8 @@
  }
 
  function refreshProfiles(keys){if(!keys||keys.some(k=>/^hymt/.test(k)))window.PaperBridgeHymtOptions?.refresh();for(const form of instances)if(!keys||form.fields.some(k=>keys.includes(k)))form.refresh();}
+ function refreshVisible(){window.PaperBridgeHymtOptions?.refreshVisible();for(const form of instances)if(form.visible())form.refresh();}
+ window.addEventListener('paperbridge-settings-opened',refreshVisible);window.addEventListener('focus',refreshVisible);document.getElementById('tab-providers')?.addEventListener('click',refreshVisible);
  window.PaperBridgeLocalModelOptions={fields,deviceLabel,deviceOptions,mount,registerSettingsRenderer:(id,renderer)=>renderers.set(id,renderer),syncSettings,refreshProfiles,settled:()=>Promise.all([...pending])};
  window.__TAURI__.event?.listen('model-state-changed',refreshStates);
  window.addEventListener('model-states-updated',event=>{latestStates=event.detail||{};for(const form of instances)form.state(latestStates);});

@@ -318,11 +318,21 @@ fn device_cache(engine: &str) -> &'static Mutex<Option<(Instant, bool, Vec<Value
         &DEVICES
     }
 }
+fn device_cache_fresh(age: Duration, old_ready: bool, ready: bool, values: &[Value]) -> bool {
+    let ttl = if ready && !values.iter().any(|device| device["id"].as_str().is_some_and(|id| id != "cpu")) {
+        Duration::from_secs(3)
+    } else {
+        Duration::from_secs(30)
+    };
+    old_ready == ready && age < ttl
+}
 pub fn devices_for(engine: &str) -> Vec<Value> {
     let ready = engine_installed_for(engine, true);
-    if let Ok(cache) = device_cache(engine).lock() {
+    // Coalesce concurrent settings/model-manager probes for the same engine.
+    let mut cache = device_cache(engine).lock().ok();
+    if let Some(cache) = cache.as_ref() {
         if let Some((at, old, values)) = cache.as_ref() {
-            if *old == ready && at.elapsed() < Duration::from_secs(300) {
+            if device_cache_fresh(at.elapsed(), *old, ready, values) {
                 return values.clone();
             }
         }
@@ -345,7 +355,13 @@ pub fn devices_for(engine: &str) -> Vec<Value> {
                 loop {
                     if child.try_wait().ok().flatten().is_some() {
                         if let Ok(out) = child.wait_with_output() {
-                            values.extend(parse_devices(&String::from_utf8_lossy(&out.stdout)));
+                            if out.status.success() {
+                                for device in parse_devices(&String::from_utf8_lossy(&out.stdout)) {
+                                    if !values.iter().any(|old| old["id"] == device["id"]) {
+                                        values.push(device);
+                                    }
+                                }
+                            }
                         }
                         break;
                     }
@@ -359,8 +375,8 @@ pub fn devices_for(engine: &str) -> Vec<Value> {
             }
         }
     }
-    if let Ok(mut c) = device_cache(engine).lock() {
-        *c = Some((Instant::now(), ready, values.clone()));
+    if let Some(cache) = cache.as_mut() {
+        **cache = Some((Instant::now(), ready, values.clone()));
     }
     values
 }
@@ -498,6 +514,18 @@ mod tests {
             "Available devices:\n  Vulkan0: NVIDIA RTX (8192 MiB)\n  Vulkan1: Intel GPU\nnoise",
         );
         assert_eq!(d.len(), 2);
+    }
+    #[test]
+    fn empty_gpu_probes_expire_quickly_and_memory_snapshots_refresh() {
+        let cpu = vec![json!({"id":"cpu","name":"CPU"})];
+        assert!(device_cache_fresh(Duration::from_secs(2), true, true, &cpu));
+        assert!(!device_cache_fresh(Duration::from_secs(3), true, true, &cpu));
+        let mut gpu = cpu.clone();
+        gpu.push(json!({"id":"Vulkan0","name":"NVIDIA GPU (8192 MiB, 4096 MiB free)"}));
+        assert!(device_cache_fresh(Duration::from_secs(10), true, true, &gpu));
+        assert!(!device_cache_fresh(Duration::from_secs(30), true, true, &gpu));
+        assert!(!device_cache_fresh(Duration::ZERO, false, true, &cpu));
+        assert!(!device_cache_fresh(Duration::ZERO, true, false, &gpu));
     }
     #[test]
     fn different_quantizations_do_not_share_translation_cache() {

@@ -109,6 +109,15 @@ async function settle(page){await page.evaluate(()=>PaperBridgeHymtOptions.settl
    const p=await browser.newPage();p.on('pageerror',e=>errors.push(String(e)));await fixture(p);await p.addInitScript(mode=>{job.mode=mode;job.engine='hymt3'},mode);await p.goto(root+'result.html');await p.waitForSelector('body[data-result-mode]');
    assert.deepEqual(await p.locator('#engine option').evaluateAll(options=>options.filter(o=>['hymt','hymt3'].includes(o.value)).map(o=>o.textContent)),['HY-MT1.5','HY-MT3']);await p.close();
   }
-  assert.deepEqual(errors,[]);console.log('PASS: independent HY-MT profiles, on-demand and resident state events, actual model/device vs selection, cancellation and stale-poll isolation, separate install routes, compact GPU names and four-language UI.');
+  for(const family of ['hymt','hymt3']){
+   const p=await browser.newPage();p.on('pageerror',e=>errors.push(String(e)));await fixture(p);
+   await p.addInitScript(family=>{cfg.translator_engine=family;cfg[family+'_device']='cpu';window.missingGpu=true;const original=optionsFor;window.optionsFor=engine=>{const value=original(engine);return{...value,gpu_installed:true,devices:missingGpu?[{id:'cpu',name:'CPU'}]:value.devices};};},family);
+   await p.goto(root+'index.html');await p.click('#settings');await p.click('#tab-providers');
+   const device=p.locator('#settings-providers .hymt-options [data-hymt=device]');await p.waitForFunction(()=>document.querySelector('#settings-providers .hymt-options [data-hymt=device]')?.options.length===1);assert.equal(await device.inputValue(),'cpu');
+   await p.evaluate(()=>missingGpu=false);await p.click('#settings-cancel');await p.click('#settings');
+   await p.waitForFunction(()=>document.querySelector('#settings-providers .hymt-options [data-hymt=device] option[value=Vulkan0]'));assert.match(await device.locator('option[value=Vulkan0]').textContent(),/7181 MiB free/);assert.equal(await device.inputValue(),'cpu','Refreshing devices preserves the user selection');
+   assert.equal(await p.evaluate(()=>calls.filter(c=>c.cmd==='save_settings').length),0,'A device refresh does not write configuration or load a model');await p.close();
+  }
+  assert.deepEqual(errors,[]);console.log('PASS: independent HY-MT profiles, on-demand and resident state events, actual model/device vs selection, cancellation and stale-poll isolation, separate install routes, compact GPU names, device recovery on settings reopen and four-language UI.');
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
