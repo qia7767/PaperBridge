@@ -10,6 +10,8 @@
 .manager-table-wrap{border:1px solid #e2e8f0;border-radius:9px;overflow:auto;max-height:340px;min-height:160px}
 .manager-table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
 .manager-table th{position:sticky;top:0;background:#f8fafc;padding:11px 12px;color:#64748b;font-size:12px;font-weight:500;z-index:1}
+/* An open column menu must escape the header's stacking level above the task bar. */
+.manager-table th:has(.language-options:not([hidden])){z-index:5}
 .manager-table td{padding:12px;border-top:1px solid #edf2f7}.manager-table tr:hover{background:#f8fbff}
 .manager-table .select-col{width:36px}.manager-table input{accent-color:#2563eb}
 .manager-language{display:inline-flex;align-items:center;gap:7px;vertical-align:middle}.manager-direction{margin:0 10px;color:#94a3b8}

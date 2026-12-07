@@ -87,6 +87,16 @@ async function choose(p,id,value){const picker=p.locator(id).locator('..');await
    if(lang==='zh')await manager.screenshot({path:'test-results/paddleocr-model-manager-zh.png'});
    await manager.close();
   }
+  for(const theme of ['light','dark'])for(const standalone of [false,true]){
+   const p=await browser.newPage({viewport:{width:970,height:435}});p.on('pageerror',e=>errors.push(String(e)));await prepare(p,'zh');await p.goto(root+(standalone?'models.html':'index.html'));
+   if(!standalone){await p.click('#settings');await p.click('#tab-models');}
+   await p.locator('.manager-engines button').filter({hasText:'RapidOCR'}).click();await p.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
+   await p.locator('.manager-status-filter-row .language-trigger').click();
+   assert.equal(await p.locator('.manager-status-filter-row .language-options button').evaluateAll(buttons=>buttons.every(button=>{const r=button.getBoundingClientRect();return [r.top+2,r.top+r.height/2,r.bottom-2].every(y=>button.contains(document.elementFromPoint(r.left+r.width/2,y)))})),true,'Every filter option stays above the task bar in a short '+(standalone?'standalone window':'settings dialog')+' ('+theme+')');
+   await p.locator('.manager-status-filter-row .language-option[data-value=available]').click();assert.equal(await p.locator('.manager-status-filter').inputValue(),'available');assert.equal(await p.locator('.manager-empty').count(),1);
+   assert.equal(await p.locator('.manager-table th:last-child').evaluate(el=>getComputedStyle(el).zIndex),'1','Closing the menu restores the normal header layer');
+   await p.close();
+  }
   for(const mode of ['text','ocr_only','dynamic']){
    const p=await browser.newPage();p.on('pageerror',e=>errors.push(String(e)));await fixture(p,'zh',mode);await p.goto(root+'result.html');
    await p.waitForFunction(()=>document.querySelector('#result-ocr-engine option[value="PaddleOCR-VL-1.8"]'));
