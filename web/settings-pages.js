@@ -18,12 +18,24 @@
  }else{
   const root=document.getElementById('settings-'+page),controls=document.createElement('div');controls.className='manager-window-controls';controls.innerHTML='<button data-window="minimize" title="最小化" aria-label="最小化">'+PaperBridgeIcons.minus+'</button><button data-window="maximize" title="最大化／还原" aria-label="最大化／还原"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/></svg></button><button data-window="close" title="关闭" aria-label="关闭">'+PaperBridgeIcons.close+'</button>';controls.onclick=e=>{const b=e.target.closest('[data-window]');if(b)invoke('settings_window_action',{action:b.dataset.window})};
   const heading=page==='windows'?root.querySelector('.toolbar-kind-heading'):(()=>{const title=root.querySelector('h3'),row=document.createElement('div');root.prepend(row);row.append(title);return row;})();heading.classList.add('settings-page-heading');settings.append(controls);
-  settings.addEventListener('pointerdown',e=>{
-   if(e.button!==0||e.target.closest('button,input,select,textarea,a,label,[role=button],[role=combobox]'))return;
-   const header=e.target.closest('.settings-page-heading,.toolbar-preview-heading');
-   const topSpace=e.clientY<48&&e.target.matches('#settings-dialog,.settings-body,.setting-section,#toolbar-settings');
-   if(header||topSpace){e.preventDefault();invoke('settings_window_action',{action:'drag'}).catch(()=>{})}
+  function dragSurface(e){
+   if(e.target.closest('button,input,select,textarea,a,label,.language-picker,.language-options,[role=button],[role=combobox],[role=slider],[contenteditable=true]'))return false;
+   const body=settings.querySelector('.settings-body'),r=body.getBoundingClientRect();
+   if(body.contains(e.target)&&((body.offsetWidth>body.clientWidth&&e.clientX>=r.right-(body.offsetWidth-body.clientWidth))||(body.offsetHeight>body.clientHeight&&e.clientY>=r.bottom-(body.offsetHeight-body.clientHeight))))return false;
+   const top=settings.getBoundingClientRect().top;
+   return (e.clientY>=top&&e.clientY<top+48)||Boolean(e.target.closest('.settings-page-heading,.toolbar-preview-heading'));
+  }
+  let pendingDrag=null;
+  settings.addEventListener('pointerdown',e=>{pendingDrag=e.button===0&&dragSurface(e)?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;});
+  settings.addEventListener('pointermove',e=>{
+   if(!pendingDrag||pendingDrag.id!==e.pointerId)return;
+   if(!(e.buttons&1)){pendingDrag=null;return;}
+   if(Math.hypot(e.clientX-pendingDrag.x,e.clientY-pendingDrag.y)<3)return;
+   pendingDrag=null;e.preventDefault();invoke('settings_window_action',{action:'drag'}).catch(()=>{});
   });
+  for(const event of ['pointerup','pointercancel'])settings.addEventListener(event,()=>pendingDrag=null);
+  window.addEventListener('blur',()=>pendingDrag=null);
+  settings.addEventListener('dblclick',e=>{if(e.button===0&&dragSurface(e)){pendingDrag=null;e.preventDefault();invoke('settings_window_action',{action:'maximize'}).catch(()=>{});}});
   let revision=0;async function show(v){const n=++revision;settingsView.tab=page;await openSettings();if(n!==revision)return;selectSettingsTab(page);apply(page,v?.values||{});if(page==='windows')window.PaperBridgeSettingsHistory?.silently(()=>window.PaperBridgeToolbarSettings.setView(v||{}));window.PaperBridgeSettingsHistory?.begin();requestAnimationFrame(()=>{document.querySelector('.settings-body').scrollTop=Number(v?.scrollTop)||0})}
   let received=false;window.__TAURI__.event.listen('settings-window-view',e=>{received=true;show(e.payload)}).then(()=>invoke('settings_window_view')).then(v=>{if(!received)show(v)}).catch(e=>{window.notifyUser?.('无法打开设置窗口',{level:'error',detail:String(e)})});settings.addEventListener('close',()=>invoke('settings_window_action',{action:'close'}));
  }
