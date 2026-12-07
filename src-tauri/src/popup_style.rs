@@ -39,11 +39,17 @@ pub fn clean(value: &Value) -> Value {
         let v = &value[mode];
         let mut style = json!({"preset_priority":v["preset_priority"]==true,"immersive_default":v["immersive_default"]==true,"immersive_scrollbars":v["immersive_scrollbars"]==true,"background":color(&v["background"],"#ffffff"),"background_opacity":opacity(&v["background_opacity"]),"border":color(&v["border"],"#dce5ef"),"border_opacity":opacity(&v["border_opacity"])});
         style["window_shadow"] = json!(v["window_shadow"] != false);
+        style["sentence_highlight_enabled"] = json!(v["sentence_highlight_enabled"] != false);
+        style["sentence_highlight_color"] = json!(color(&v["sentence_highlight_color"], "#60a5fa"));
         style["scrollbar_color"] = json!(color(&v["scrollbar_color"], "#8a98a9"));
         style["scrollbar_opacity"] = json!(opacity(&v["scrollbar_opacity"]));
         style["scrollbar_track"] = json!(color(&v["scrollbar_track"], "#ffffff"));
-        style["scrollbar_track_opacity"] = json!(if v["scrollbar_track_opacity"].is_null(){0}else{opacity(&v["scrollbar_track_opacity"])});
-        style["scrollbar_width"] = json!(v["scrollbar_width"].as_u64().unwrap_or(8).clamp(4,20));
+        style["scrollbar_track_opacity"] = json!(if v["scrollbar_track_opacity"].is_null() {
+            0
+        } else {
+            opacity(&v["scrollbar_track_opacity"])
+        });
+        style["scrollbar_width"] = json!(v["scrollbar_width"].as_u64().unwrap_or(8).clamp(4, 20));
         style["scrollbar_radius"] = json!(v["scrollbar_radius"].as_u64().unwrap_or(4).min(10));
         for side in ["source", "target"] {
             let s = &v[side];
@@ -59,6 +65,28 @@ pub fn clean(value: &Value) -> Value {
         out[mode] = style;
     }
     out
+}
+/// Old versions used one global preference. Preserve it until each style has
+/// its own explicit value; subsequent main-window changes cannot override it.
+pub fn from_settings(settings: &Value) -> Value {
+    let mut styles = settings["result_styles"].clone();
+    if !styles.is_object() {
+        styles = json!({});
+    }
+    for kind in ["translation", "ocr_only", "dynamic"] {
+        if !styles[kind].is_object() {
+            styles[kind] = json!({});
+        }
+        if styles[kind]["sentence_highlight_enabled"].is_null() {
+            styles[kind]["sentence_highlight_enabled"] =
+                json!(settings["sentence_highlight_enabled"] != false);
+        }
+        if styles[kind]["sentence_highlight_color"].is_null() {
+            styles[kind]["sentence_highlight_color"] =
+                json!(color(&settings["sentence_highlight_color"], "#60a5fa"));
+        }
+    }
+    clean(&styles)
 }
 #[tauri::command]
 pub async fn popup_style_action(
@@ -128,6 +156,36 @@ fn validate_preset(doc: &Value, kind: &str) -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn sentence_highlight_migrates_once_and_survives_preset_roundtrip() {
+        let legacy = json!({"sentence_highlight_enabled":false,"sentence_highlight_color":"#ee55aa","result_styles":{"translation":{"background":"#123456"}}});
+        let mut styles = from_settings(&legacy);
+        for kind in ["translation", "ocr_only", "dynamic"] {
+            assert_eq!(styles[kind]["sentence_highlight_enabled"], false);
+            assert_eq!(styles[kind]["sentence_highlight_color"], "#ee55aa");
+        }
+        styles["dynamic"]["sentence_highlight_enabled"] = json!(true);
+        styles["dynamic"]["sentence_highlight_color"] = json!("#1234ff");
+        let changed_main = json!({"sentence_highlight_enabled":true,"sentence_highlight_color":"#aabbcc","result_styles":styles});
+        let independent = from_settings(&changed_main);
+        assert_eq!(
+            independent["translation"]["sentence_highlight_enabled"],
+            false
+        );
+        assert_eq!(
+            independent["translation"]["sentence_highlight_color"],
+            "#ee55aa"
+        );
+        let document = json!({"format":"paperbridge-popup-style","version":1,"kind":"dynamic","style":independent["dynamic"],"controls":crate::toolbar::defaults()["dynamic"]});
+        let decoded = validate_preset(&document, "dynamic").unwrap();
+        assert_eq!(decoded["style"]["sentence_highlight_enabled"], true);
+        assert_eq!(decoded["style"]["sentence_highlight_color"], "#1234ff");
+        assert_eq!(
+            clean(&json!({"dynamic":{"sentence_highlight_color":"bad"}}))["dynamic"]
+                ["sentence_highlight_color"],
+            "#60a5fa"
+        );
+    }
     #[test]
     fn preset_roundtrip_keeps_colors_and_rejects_untyped_files() {
         let mut styles = defaults();

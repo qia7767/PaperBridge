@@ -46,7 +46,7 @@
 
 主要本地翻译模型基于 **HY-MT**，提供 **HY-MT1.5／HY-MT3** 的独立管理与官方 GGUF 模型安装；同时保留 Argos、在线服务和自定义 API 的选择。
 
-**0.2.0-rc.1 新增：**独立的 **HY-MT3** 引擎与模型管理、1.8B／7B GGUF 安装入口，以及选框静止后继续拖动的响应优化。HY-MT3 完整模型推理仍在验证中；30B-A3B 与 FP8 暂不兼容，安装入口已禁用。详见[本版更新](docs/RELEASE_NOTES.md)。
+**0.3.0 新增：**PaddleOCR-VL-1.8（Safetensors／GGUF）模型管理、翻译与 OCR 常驻和自动释放策略、完整的小窗外框与页面阴影，以及随各小窗样式预设独立保存的句子高亮。字体、滚动条、独立设置页和多显示器位置恢复也已改进。详见[本版更新](docs/RELEASE_NOTES.md)。
 
 模型权重按需单独下载，不随默认便携包分发，并适用官方独立许可证。参见[模型与设备说明](HYMT-MODELS.md)、[HY-MT1.5 官方 1.8B GGUF](https://huggingface.co/tencent/HY-MT1.5-1.8B-GGUF) 与[HY-MT1.5 官方 7B GGUF](https://huggingface.co/tencent/HY-MT1.5-7B-GGUF)。
 

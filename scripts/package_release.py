@@ -112,9 +112,12 @@ def main():
     parser.add_argument('--runtime-notices', type=Path)
     parser.add_argument('--runtime-sources', type=Path)
     parser.add_argument('--candidate', action='store_true', help='Prepare a Core release candidate with notices and exact dependency sources')
+    parser.add_argument('--stable', action='store_true', help='Use stable release labels with the same --candidate redistribution checks')
     parser.add_argument('--dependency-sources', type=Path)
     parser.add_argument('--out', required=True, type=Path)
     args = parser.parse_args()
+    if args.stable and not args.candidate:
+        parser.error('--stable requires the --candidate redistribution checks')
     if not re.fullmatch(r'[0-9A-Za-z][0-9A-Za-z.+-]{0,50}', args.version):
         parser.error('Use a filename-safe version')
     out = args.out.resolve()
@@ -155,6 +158,10 @@ def main():
         model['url'] = f"https://huggingface.co/{model['repo']}/resolve/{model['revision']}/{model['file']}"
         model['license_url'] = f"https://huggingface.co/{model['repo']}/blob/{model['revision']}/{model.get('license_file', 'License.txt')}"
     (out / 'models.json').write_text(json.dumps(catalog, ensure_ascii=False, indent=2), encoding='utf8')
+    paddle = {'engine': 'PaddleOCR-VL-1.8',
+              'safetensors': json.loads((ROOT / 'engine/paddleocr-vl-model.json').read_text(encoding='utf8')),
+              'gguf': json.loads((ROOT / 'engine/paddleocr-vl-gguf.json').read_text(encoding='utf8'))}
+    (out / 'paddleocr-models.json').write_text(json.dumps(paddle, ensure_ascii=False, indent=2), encoding='utf8')
     shutil.copy2(ROOT / 'docs/RELEASE_NOTES.md', out / 'RELEASE_NOTES.md')
     if args.dependency_sources:
         shutil.copy2(args.dependency_sources, out / args.dependency_sources.name)
@@ -172,7 +179,7 @@ def main():
         if args.native_notices:
             shutil.copytree(args.native_notices, core / 'licenses/rust')
         (core / 'PACKAGE.txt').write_text(
-            ('CORE RELEASE CANDIDATE' if args.candidate else 'CORE REVIEW BUILD') + ': no OCR/document runtime or translation weights.\n'
+            ('CORE RELEASE' if args.stable else 'CORE RELEASE CANDIDATE' if args.candidate else 'CORE REVIEW BUILD') + ': no OCR/document runtime or translation weights.\n'
             'Build WITHOUT --features test-harness. Keep matching source and notices.\n'
             'This archive has not been digitally signed. See docs/RELEASING.md.\n', encoding='utf8')
         (core / 'SOURCES.txt').write_text(
@@ -211,7 +218,7 @@ def main():
             shutil.copy2(ROOT / 'engine/LICENSE-AGPL-3.0.txt', standard / 'licenses/AGPL-3.0.txt')
             shutil.copy2(ROOT / 'engine/NOTICE.md', standard / 'licenses/RUNTIME-NOTICE.md')
             (standard / 'PACKAGE.txt').write_text(
-                ('STANDARD RELEASE CANDIDATE' if args.candidate else 'STANDARD REVIEW BUILD') + ': RapidOCR and PDF/DOCX runtime included; no large translation weights.\n'
+                ('STANDARD RELEASE' if args.stable else 'STANDARD RELEASE CANDIDATE' if args.candidate else 'STANDARD REVIEW BUILD') + ': RapidOCR and PDF/DOCX runtime included; no large translation weights.\n'
                 'Individual component licenses apply. PyMuPDF/MuPDF portions use AGPL-3.0.\n'
                 'Matching source archives are provided in the same Release; see SOURCES.txt.\n'
                 'Windows x64 and WebView2 required. This archive is not digitally signed.\n', encoding='utf8')

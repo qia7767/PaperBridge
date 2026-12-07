@@ -30,9 +30,9 @@ fn payload(value: &Value, kind: &str) -> Result<Value, String> {
         .collect();
     Ok(json!({"style":clean["style"],"controls":colors}))
 }
-fn read(path: &std::path::Path) -> Result<Value, String> {
+fn read(path: &std::path::Path, settings: &Value) -> Result<(Value, bool), String> {
     if !path.exists() {
-        return Ok(empty());
+        return Ok((empty(), false));
     }
     if fs::metadata(path).map_err(|e| e.to_string())?.len() > 2 * 1024 * 1024 {
         return Err("样式预设库过大，请检查预设文件".into());
@@ -43,6 +43,7 @@ fn read(path: &std::path::Path) -> Result<Value, String> {
         return Err("样式预设库版本不受支持".into());
     }
     let mut out = empty();
+    let mut upgraded_highlight = false;
     out["revision"] = json!(source["revision"].as_u64().unwrap_or(0));
     for kind in KINDS {
         let rows = source["presets"][kind]
@@ -54,6 +55,8 @@ fn read(path: &std::path::Path) -> Result<Value, String> {
         let mut seen = std::collections::HashSet::new();
         let mut names = std::collections::HashSet::new();
         for row in rows {
+            upgraded_highlight |= row["style"]["sentence_highlight_enabled"].is_null()
+                || row["style"]["sentence_highlight_color"].is_null();
             let id = row["id"]
                 .as_str()
                 .filter(|s| {
@@ -67,13 +70,17 @@ fn read(path: &std::path::Path) -> Result<Value, String> {
             if !seen.insert(id) || !names.insert(label.to_lowercase()) {
                 return Err("样式预设库包含重复项目".into());
             }
-            let data = payload(row, kind)?;
+            let mut upgraded = row.clone();
+            let mut legacy = settings.clone();
+            legacy["result_styles"] = json!({kind:row["style"]});
+            upgraded["style"] = super::from_settings(&legacy)[kind].clone();
+            let data = payload(&upgraded, kind)?;
             out["presets"][kind].as_array_mut().unwrap().push(
                 json!({"id":id,"name":label,"style":data["style"],"controls":data["controls"]}),
             );
         }
     }
-    Ok(out)
+    Ok((out, upgraded_highlight))
 }
 fn edit(store: &mut Value, action: &str, kind: &str, value: &Value) -> Result<String, String> {
     let rows = store["presets"][kind]
@@ -137,7 +144,10 @@ pub fn manage(
 ) -> Result<Value, String> {
     let _guard = WRITE.lock().map_err(|_| "样式预设库正在使用中")?;
     let path = crate::root()?.join("data/popup-style-presets.json");
-    let mut store = read(&path)?;
+    let (mut store, upgraded) = read(&path, &crate::config::read()?)?;
+    if upgraded {
+        crate::config::atomic(&path, &store)?;
+    }
     if action == "list" {
         return Ok(store);
     }
@@ -220,11 +230,37 @@ mod tests {
         let mut store = empty();
         let id = edit(&mut store, "create", "ocr_only", &sample("OCR")).unwrap();
         crate::config::atomic(&path, &store).unwrap();
-        let loaded = read(&path).unwrap();
+        let (loaded, upgraded) = read(&path, &json!({})).unwrap();
+        assert!(!upgraded);
         assert_eq!(loaded, store);
         assert_eq!(loaded["presets"]["ocr_only"][0]["id"], id);
+        let mut legacy = store.clone();
+        let style = legacy["presets"]["ocr_only"][0]["style"]
+            .as_object_mut()
+            .unwrap();
+        style.remove("sentence_highlight_enabled");
+        style.remove("sentence_highlight_color");
+        crate::config::atomic(&path, &legacy).unwrap();
+        let (upgraded, changed) = read(
+            &path,
+            &json!({"sentence_highlight_enabled":false,"sentence_highlight_color":"#ee55aa"}),
+        )
+        .unwrap();
+        assert!(changed);
+        assert_eq!(
+            upgraded["presets"]["ocr_only"][0]["style"]["sentence_highlight_color"],
+            "#ee55aa"
+        );
+        crate::config::atomic(&path, &upgraded).unwrap();
+        let (again, changed) = read(
+            &path,
+            &json!({"sentence_highlight_enabled":true,"sentence_highlight_color":"#ffffff"}),
+        )
+        .unwrap();
+        assert!(!changed);
+        assert_eq!(again, upgraded);
         fs::write(&path, b"invalid").unwrap();
-        assert!(read(&path).is_err());
+        assert!(read(&path, &json!({})).is_err());
         assert_eq!(fs::read(&path).unwrap(), b"invalid");
         fs::remove_file(path).unwrap();
     }

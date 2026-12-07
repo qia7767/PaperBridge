@@ -1512,3 +1512,5 @@ PaddleOCR-VL {0} 引擎可用	PaddleOCR-VL {0} is ready	PaddleOCR-VL {0} 引擎�
 同时控制普通模式与沉浸模式。关闭后仍可使用滚轮、触控板或键盘滚动。三类小窗分别保存。	Controls both normal and immersive modes. Scrolling with a wheel, touchpad or keyboard remains available when hidden. Saved separately for each window type.	同時控制一般模式與沉浸模式。關閉後仍可使用滾輪、觸控板或鍵盤捲動。三類小窗分別儲存。	通常モードと没入モードの両方に適用されます。非表示でもホイール、タッチパッド、キーボードでスクロールできます。小窓の種類ごとに保存します。
 无法初始化小窗边框	Unable to initialize the popup frame	無法初始化小窗邊框	小窓の枠を初期化できません
 小窗显示超时	Popup display timed out	小窗顯示逾時	小窓の表示がタイムアウトしました
+主窗口句子对照高亮	Highlight matching sentences in the main window	主視窗句子對照醒目顯示	メインウィンドウの文の対応箇所を強調表示
+仅用于主窗口。小窗的句子高亮在各自的样式预设中设置。	Only affects the main window. Configure popup sentence highlighting in each popup style preset.	僅用於主視窗。小視窗的句子醒目顯示可在各自的樣式預設中設定。	メインウィンドウにのみ適用します。小窓の文の強調表示は、それぞれのスタイルプリセットで設定します。

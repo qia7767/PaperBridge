@@ -1,7 +1,7 @@
 {
   "name": "paperbridge-checks",
   "private": true,
-  "version": "0.2.0-rc.1",
+  "version": "0.3.0",
   "scripts": {
     "test:ui": "node tests/performance.cjs && node tests/localization.cjs",
     "test:toolbar": "node tests/toolbar-details.cjs",
@@ -13,7 +13,7 @@
     "test:popup": "node tests/popup-responsive.cjs && node tests/popup-startup.cjs && node tests/popup-scrollbars.cjs && node tests/popup-layout.cjs",
     "test:style-save": "node tests/style-save-decisions.cjs",
     "test:capture": "node tests/capture-interaction.cjs && node tests/capture-colors.cjs",
-    "test:reading": "node tests/result-reading.cjs && node tests/sentence-highlight.cjs",
+    "test:reading": "node tests/result-reading.cjs && node tests/sentence-highlight.cjs && node tests/popup-highlight.cjs",
     "test:region": "node tests/region-native-drag.cjs",
     "test:ocr": "python -m unittest discover -s engine/tests -p test_paddleocr_vl.py && node tests/paddleocr-vl.cjs",
     "test:providers": "node tests/providers-window.cjs",

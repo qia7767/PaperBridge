@@ -7569,5 +7569,15 @@ window.PAPERBRIDGE_MESSAGES={
     "en": "Popup display timed out",
     "zht": "小窗顯示逾時",
     "ja": "小窓の表示がタイムアウトしました"
+  },
+  "主窗口句子对照高亮": {
+    "en": "Highlight matching sentences in the main window",
+    "zht": "主視窗句子對照醒目顯示",
+    "ja": "メインウィンドウの文の対応箇所を強調表示"
+  },
+  "仅用于主窗口。小窗的句子高亮在各自的样式预设中设置。": {
+    "en": "Only affects the main window. Configure popup sentence highlighting in each popup style preset.",
+    "zht": "僅用於主視窗。小視窗的句子醒目顯示可在各自的樣式預設中設定。",
+    "ja": "メインウィンドウにのみ適用します。小窓の文の強調表示は、それぞれのスタイルプリセットで設定します。"
   }
 };

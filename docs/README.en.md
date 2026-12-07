@@ -17,9 +17,9 @@
 - Font, text, background and border styling; an application color picker and screen eyedropper; undo and redo for settings edits.
 - Paged terminology and history, resumable downloads and model checksums.
 
-## What is new in 0.2.0-rc.1
+## What is new in 0.3.0
 
-Separate **HY-MT1.5 / HY-MT3** profiles and 1.8B / 7B HY-MT3 GGUF installation entries are available. Full-weight HY-MT3 inference remains under validation; incompatible 30B-A3B and FP8 entries are disabled. This release also improves stop/resume selection motion, keeps readable translations while replacements are pending, and refines popup styles and save choices. See [release notes](RELEASE_NOTES.md).
+PaddleOCR-VL-1.8 Safetensors/GGUF management, configurable model residency, complete page-drawn popup borders and shadows, and per-preset sentence highlighting. Font selection, preview scrollbars, detached settings and offscreen-window recovery are improved. See [release notes](RELEASE_NOTES.md).
 
 ## Getting started
 

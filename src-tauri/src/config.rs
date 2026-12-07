@@ -66,6 +66,7 @@ pub fn read() -> Result<Value, String> {
             for (k, val) in o {
                 v[k] = val.clone()
             }
+            if !o.contains_key("result_styles") { v["result_styles"] = Value::Null; }
         }
     } else {
         atomic(&path, &v)?
@@ -97,7 +98,7 @@ pub fn read() -> Result<Value, String> {
     if crate::api_presets::normalize_ocr_engine(&mut v) || migrated {
         atomic(&crate::root()?.join("data/config.json"), &v)?;
     }
-    v["result_styles"] = crate::popup_style::clean(&v["result_styles"]);
+    v["result_styles"] = crate::popup_style::from_settings(&v);
     v["result_toolbar"] =
         crate::toolbar::clean(&v["result_toolbar"]).unwrap_or_else(|_| crate::toolbar::defaults());
     v["result_toolbar_preview_widths"] =

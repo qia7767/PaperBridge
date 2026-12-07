@@ -55,7 +55,7 @@
  function mount(source,target,sourceLanguage,targetLanguage){
   if(!source||!target)return;
   const editors=[source,target],panes=[];
-  let pairs=[],texts=['',''],key='',active=null,dirty=false,enabled=true,settingsVersion=0;
+  let pairs=[],texts=['',''],key='',active=null,dirty=false,enabled=true,settingsVersion=0,preferences={};
   const value=el=>el instanceof HTMLTextAreaElement?el.value:el.classList.contains('empty')?'':el.textContent;
   function measure(pane){
    const el=pane.editor,style=getComputedStyle(el),mirror=pane.mirror;
@@ -75,7 +75,9 @@
   function rebuild(){
    const next=editors.map(value),signature=JSON.stringify([...next,sourceLanguage?.value,targetLanguage?.value]);
    if(signature===key)return;
-   key=signature;texts=next;clear();pairs=dirty?[]:align(...texts,sourceLanguage?.value,targetLanguage?.value);
+   key=signature;texts=next;clear();
+   if(texts[0].trim()&&texts[1].trim())pairs=dirty?[]:align(...texts,sourceLanguage?.value,targetLanguage?.value);
+   else{const index=texts[0].trim()?0:1;pairs=split(texts[index],index?targetLanguage?.value:sourceLanguage?.value).map(s=>({source:index?null:[s.start,s.end],target:index?[s.start,s.end]:null}))}
   }
   // Defer alignment until a reading click, keeping OCR/translation updates cheap.
   function schedule(){clear();key='';}
@@ -86,7 +88,7 @@
    measure(pane);
   }
   function show(index,offset){
-   rebuild();if(dirty||!enabled)return;
+   rebuild();if(!enabled||(dirty&&texts[0].trim()&&texts[1].trim()))return;
    const side=index?'target':'source';let pair=pairs.find(p=>p[side]&&offset>=p[side][0]&&offset<p[side][1]);
    if(!pair)pair=pairs.find(p=>p[side]&&offset<=p[side][0]);
    if(!pair){clear();return;}active=pair;
@@ -120,9 +122,12 @@
   window.addEventListener('paperbridge-language-changed',()=>panes.forEach(measure));
   window.addEventListener('resize',()=>panes.forEach(measure));
   function configure(config){
-   if(typeof config?.sentence_highlight_enabled==='boolean')enabled=config.sentence_highlight_enabled;
-   const color=config?.sentence_highlight_color;
-   if(/^#[\da-f]{6}$/i.test(color||''))document.documentElement.style.setProperty('--sentence-highlight-rgb',[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)).join(','));
+   preferences={...preferences,...config};
+   const popup=document.querySelector('.result-main'),kind=document.body.dataset.resultMode==='ocr_only'?'ocr_only':document.body.dataset.resultMode==='dynamic'?'dynamic':'translation';
+   const selected=popup&&window.PaperBridgePopupStyle?PaperBridgePopupStyle.fromSettings(preferences)[kind]:preferences;
+   if(typeof selected?.sentence_highlight_enabled==='boolean')enabled=selected.sentence_highlight_enabled;
+   const color=selected?.sentence_highlight_color;
+   if(/^#[\da-f]{6}$/i.test(color||''))(popup||document.documentElement).style.setProperty('--sentence-highlight-rgb',[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)).join(','));
    if(!enabled)clear();
   }
   const appearance=new MutationObserver(()=>{if(active)panes.forEach(measure)}),ancestors=new Set();
@@ -131,6 +136,7 @@
   document.fonts?.ready.then(()=>panes.forEach(measure));
   document.fonts?.addEventListener('loadingdone',()=>{if(active)panes.forEach(measure)});
   window.__TAURI__?.event?.listen('result-settings',event=>{settingsVersion++;configure(event.payload);});
+  if(document.querySelector('.result-main'))new MutationObserver(()=>configure({})).observe(document.body,{attributes:true,attributeFilter:['data-result-mode']});
   window.PaperBridgeSettings.read().then(config=>{if(!settingsVersion)configure(config);}).catch(()=>{});
   schedule();
   return{clear,configure,refresh:()=>{dirty=false;key='';rebuild();},get active(){return active;}};
