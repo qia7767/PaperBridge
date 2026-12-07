@@ -10,7 +10,7 @@
     "test:colors": "node tests/color-picker.cjs",
     "test:live": "node tests/live-translation-controls.cjs",
     "test:hymt": "node tests/hymt-families.cjs",
-    "test:popup": "node tests/popup-responsive.cjs",
+    "test:popup": "node tests/popup-responsive.cjs && node tests/popup-startup.cjs && node tests/popup-scrollbars.cjs",
     "test:style-save": "node tests/style-save-decisions.cjs",
     "test:capture": "node tests/capture-interaction.cjs && node tests/capture-colors.cjs",
     "test:reading": "node tests/result-reading.cjs && node tests/sentence-highlight.cjs",

@@ -53,11 +53,20 @@ html[data-theme=dark] .popup-style-surface:not([data-preset-priority=true]) :is(
 .result-main:not(.immersive) .immersive-actions,.toolbar-preview-canvas:not([data-immersive=true]) .immersive-actions{display:none!important}
 .result-main.immersive .result-card textarea{padding-bottom:0}
 .result-main:has(.result-editors.collapsed) .immersive-source-actions,body[data-result-mode=ocr_only] .immersive-target-actions{display:none!important}
-.result-main.immersive[data-immersive-scrollbars=false] textarea{scrollbar-width:none}
-.result-main.immersive[data-immersive-scrollbars=false] textarea::-webkit-scrollbar{display:none;width:0;height:0}
+.result-main[data-immersive-scrollbars=false] textarea{scrollbar-width:none}
+.result-main[data-immersive-scrollbars=false] textarea::-webkit-scrollbar{display:none;width:0;height:0}
 .toolbar-preview-canvas[data-immersive=true] .style-preview-actions{display:none}
 .toolbar-preview-canvas[data-preview-mode=ocr_only] .immersive-target-actions{display:none}
 .toolbar-preview-canvas[data-preview-mode=dynamic] .immersive-source-actions>button:first-child{display:none}
 
 .popup-style-surface[data-window-shadow=true]{box-shadow:0 3px 8px #0f172a26}
 .result-main:not(.immersive) .toolbar-configured .font-controls[data-toolbar-hidden=false]{display:flex!important}
+
+/* Keep visibility independent of immersion; wheel/keyboard scrolling stays enabled. */
+.result-main[data-immersive-scrollbars=true] textarea{scrollbar-width:auto;scrollbar-color:auto}
+.result-main[data-immersive-scrollbars=true] textarea::-webkit-scrollbar{display:block;width:var(--scrollbar-width,8px);height:var(--scrollbar-width,8px)}
+.result-main[data-immersive-scrollbars=true] textarea::-webkit-scrollbar-button{display:none;width:0;height:0}
+.result-main[data-immersive-scrollbars=true] textarea::-webkit-scrollbar-thumb{background:var(--pb-border,#8a98a9);border-radius:var(--scrollbar-radius,4px)}
+.result-main[data-immersive-scrollbars=true] textarea::-webkit-scrollbar-track,.result-main[data-immersive-scrollbars=true] textarea::-webkit-scrollbar-corner{background:transparent}
+.result-main[data-immersive-scrollbars=true][data-preset-colors=true] textarea::-webkit-scrollbar-thumb{background:var(--scrollbar-thumb)}
+.result-main[data-immersive-scrollbars=true][data-preset-colors=true] textarea::-webkit-scrollbar-track{background:var(--scrollbar-track);border-radius:var(--scrollbar-radius,4px)}

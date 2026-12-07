@@ -112,6 +112,7 @@ fn set_window_appearance(window: tauri::WebviewWindow, theme: String) {
     } else {
         tauri::Theme::Light
     }));
+    if window.label().starts_with("result-") { let _ = popup_frame::refresh(&window); }
 }
 #[tauri::command]
 async fn save_settings(values: Value) -> Result<(), String> {
@@ -556,6 +557,7 @@ fn main() {
             window_geometry::reset_window_geometry,
             window_geometry::drag_window,
             result_windows::get_result,
+            result_windows::result_ready,
             result_inputs::result_paste_image,
             result_inputs::result_recognize_image,
             result_inputs::result_set_ocr_engine,

@@ -39,3 +39,5 @@ body[data-result-mode=ocr_only] #direction-lock{display:none}.result-caption .la
 .result-toast .toast-close{top:50%;transform:translateY(-50%);width:26px;height:26px}
 .result-toast.fade-out{opacity:0;transition:opacity 450ms ease}
 @media(prefers-reduced-motion:reduce){.result-toast.fade-out{transition:none}}
+
+html[data-result-loading] .result-main{opacity:0;pointer-events:none}

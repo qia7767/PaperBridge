@@ -11,7 +11,8 @@ const target='最小作用量路径，黑色虚线曲线标记沿PES上局部极
   const p=await browser.newPage({viewport:{width:620,height:420},deviceScaleFactor:2});await prepare(p,'zh');
   await p.addInitScript(({source,target})=>{job.source=(source+'\n\n').repeat(20).trim();job.translated=(target+'\n\n').repeat(20).trim();job.window_options={scale:1.1,direction_locked:true,collapsed:false};cfg.sentence_highlight_color='#ff66cc';}, {source,target});
   await p.goto(pathToFileURL(path.resolve(__dirname,'../web/result.html')).href);await p.waitForFunction(()=>document.querySelector('#source-text').value.includes('All yields'));
-  await p.evaluate(()=>{const styles=PaperBridgePopupStyle.defaults().translation;styles.preset_priority=true;styles.source.font='Times New Roman';styles.target.font='Noto Serif SC';styles.source.size=styles.target.size=16;PaperBridgePopupStyle.apply(document.querySelector('.result-main'),styles)});
+  await p.waitForFunction(()=>!document.documentElement.hasAttribute('data-result-loading'));
+  await p.evaluate(()=>{const styles=PaperBridgePopupStyle.defaults().translation;styles.immersive_scrollbars=true;styles.preset_priority=true;styles.source.font='Times New Roman';styles.target.font='Noto Serif SC';styles.source.size=styles.target.size=16;PaperBridgePopupStyle.apply(document.querySelector('.result-main'),styles)});
   await p.addStyleTag({content:'textarea{overflow-y:scroll!important}textarea::-webkit-scrollbar{display:block!important;width:17px!important;background:#fff}textarea::-webkit-scrollbar-thumb{background:#888;border-radius:8px}'});
   await p.evaluate(()=>document.fonts.ready);
   await p.evaluate(()=>{const e=document.querySelector('#source-text');e.setSelectionRange(e.value.lastIndexOf('All yields'),e.value.lastIndexOf('All yields'));e.dispatchEvent(new PointerEvent('pointerup',{button:0}));for(const e of document.querySelectorAll('textarea')){e.scrollTop=e.scrollHeight;e.dispatchEvent(new Event('scroll'));}});

@@ -199,9 +199,11 @@ pub fn enqueue_at(mut payload: serde_json::Value) -> Result<(String, u64), Strin
                 }));
                 let _ = app.emit_to(&id, "result-replace", payload);
                 let _ = fs::remove_file(queue_path(&id)?);
-                let _ = w.show();
-                let _ = w.unminimize();
-                let _ = w.set_focus();
+                if READY.lock().ok().is_some_and(|ready|ready.contains(&id)) {
+                    let _ = w.show();
+                    let _ = w.unminimize();
+                    let _ = w.set_focus();
+                }
             }
         }
     }
@@ -241,9 +243,29 @@ pub fn wait_for_presentation(id: &str, revision: u64) -> bool {
     }
 }
 #[tauri::command]
+pub async fn result_ready(window: WebviewWindow, revision: Option<u64>) -> Result<bool, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let (send, receive)=std::sync::mpsc::sync_channel(1);
+        let handle=window.clone();
+        window.run_on_main_thread(move || {
+            let result=(|| {
+                let value=payload(handle.label())?;
+                if revision.is_some_and(|revision|value["job_revision"].as_u64().unwrap_or(0)!=revision) {return Ok(false);}
+                crate::window_visibility::ensure_visible(&handle)?;
+                handle.show().map_err(|e|e.to_string())?;
+                handle.set_focus().map_err(|e|e.to_string())?;
+                Ok(true)
+            })();
+            let _=send.send(result);
+        }).map_err(|e|e.to_string())?;
+        receive.recv_timeout(Duration::from_secs(5)).map_err(|_|"小窗显示超时".to_owned())?
+    }).await.map_err(|e|e.to_string())?
+}
+#[tauri::command]
 pub fn result_presented(window: WebviewWindow, revision: u64) -> Result<(), String> {
     let value = payload(window.label())?;
     if value["job_revision"].as_u64().unwrap_or(0) == revision {
+        READY.lock().map_err(|_|"窗口状态锁定")?.insert(window.label().into());
         PRESENTED
             .0
             .lock()
@@ -370,9 +392,11 @@ pub async fn open_popup_type(app: tauri::AppHandle, kind: String) -> Result<(), 
             use tauri::Manager;
             app.get_webview_window(&id)
         }) {
-            let _ = w.unminimize();
-            let _ = w.show();
-            let _ = w.set_focus();
+            if READY.lock().ok().is_some_and(|ready|ready.contains(w.label())) {
+                let _ = w.unminimize();
+                let _ = w.show();
+                let _ = w.set_focus();
+            }
             return Ok(());
         }
         enqueue(value).map(|_| ())
@@ -415,7 +439,6 @@ pub async fn get_result(window: WebviewWindow) -> Result<serde_json::Value, Stri
             .cloned()
             .ok_or("找不到翻译结果")?;
         let _ = fs::remove_file(queue_path(id)?);
-        READY.lock().map_err(|_| "窗口状态锁定")?.insert(id.into());
         Ok(value)
     })
     .await
@@ -625,8 +648,8 @@ fn schedule_open(app: &tauri::AppHandle, id: &str) {
                         crate::dynamic::position_result(&w);
                     }
                     let _ = crate::window_visibility::ensure_visible(&w);
-                    let _ = w.show();
-                    let _ = w.set_focus();
+                    // The page reveals the window only after its actual preset,
+                    // fonts, toolbar constraints and initial fit have settled.
                 }
                 Err(_) => {
                     let _ = fs::remove_file(queue_path(&label).unwrap_or_default());
@@ -753,6 +776,7 @@ pub fn save_geometry(window: &tauri::Window) {
     }
 }
 pub fn save_webview_geometry(w: &WebviewWindow) {
+    if !READY.lock().ok().is_some_and(|ready|ready.contains(w.label())) {return;}
     let Some(mode) = mode(w) else { return };
     if !crate::config::read()
         .ok()

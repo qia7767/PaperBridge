@@ -39,6 +39,12 @@ pub fn clean(value: &Value) -> Value {
         let v = &value[mode];
         let mut style = json!({"preset_priority":v["preset_priority"]==true,"immersive_default":v["immersive_default"]==true,"immersive_scrollbars":v["immersive_scrollbars"]==true,"background":color(&v["background"],"#ffffff"),"background_opacity":opacity(&v["background_opacity"]),"border":color(&v["border"],"#dce5ef"),"border_opacity":opacity(&v["border_opacity"])});
         style["window_shadow"] = json!(v["window_shadow"] != false);
+        style["scrollbar_color"] = json!(color(&v["scrollbar_color"], "#8a98a9"));
+        style["scrollbar_opacity"] = json!(opacity(&v["scrollbar_opacity"]));
+        style["scrollbar_track"] = json!(color(&v["scrollbar_track"], "#ffffff"));
+        style["scrollbar_track_opacity"] = json!(if v["scrollbar_track_opacity"].is_null(){0}else{opacity(&v["scrollbar_track_opacity"])});
+        style["scrollbar_width"] = json!(v["scrollbar_width"].as_u64().unwrap_or(8).clamp(4,20));
+        style["scrollbar_radius"] = json!(v["scrollbar_radius"].as_u64().unwrap_or(4).min(10));
         for side in ["source", "target"] {
             let s = &v[side];
             let font = s["font"]

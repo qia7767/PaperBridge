@@ -7519,5 +7519,55 @@ window.PAPERBRIDGE_MESSAGES={
     "en": "Invalid selection border color",
     "zht": "選框顏色無效",
     "ja": "選択枠の色が無効です"
+  },
+  "滚动条样式": {
+    "en": "Scrollbar style",
+    "zht": "捲動條樣式",
+    "ja": "スクロールバーのスタイル"
+  },
+  "滑块颜色": {
+    "en": "Thumb color",
+    "zht": "滑塊顏色",
+    "ja": "つまみの色"
+  },
+  "滑块不透明度（%）": {
+    "en": "Thumb opacity (%)",
+    "zht": "滑塊不透明度（%）",
+    "ja": "つまみの不透明度（%）"
+  },
+  "轨道颜色": {
+    "en": "Track color",
+    "zht": "軌道顏色",
+    "ja": "トラックの色"
+  },
+  "轨道不透明度（%）": {
+    "en": "Track opacity (%)",
+    "zht": "軌道不透明度（%）",
+    "ja": "トラックの不透明度（%）"
+  },
+  "滚动条宽度（像素）": {
+    "en": "Scrollbar width (px)",
+    "zht": "捲動條寬度（像素）",
+    "ja": "スクロールバーの幅（px）"
+  },
+  "滚动条圆角（像素）": {
+    "en": "Scrollbar corner radius (px)",
+    "zht": "捲動條圓角（像素）",
+    "ja": "スクロールバーの角丸（px）"
+  },
+  "同时控制普通模式与沉浸模式。关闭后仍可使用滚轮、触控板或键盘滚动。三类小窗分别保存。": {
+    "en": "Controls both normal and immersive modes. Scrolling with a wheel, touchpad or keyboard remains available when hidden. Saved separately for each window type.",
+    "zht": "同時控制一般模式與沉浸模式。關閉後仍可使用滾輪、觸控板或鍵盤捲動。三類小窗分別儲存。",
+    "ja": "通常モードと没入モードの両方に適用されます。非表示でもホイール、タッチパッド、キーボードでスクロールできます。小窓の種類ごとに保存します。"
+  },
+  "无法初始化小窗边框": {
+    "en": "Unable to initialize the popup frame",
+    "zht": "無法初始化小窗邊框",
+    "ja": "小窓の枠を初期化できません"
+  },
+  "小窗显示超时": {
+    "en": "Popup display timed out",
+    "zht": "小窗顯示逾時",
+    "ja": "小窓の表示がタイムアウトしました"
   }
 };

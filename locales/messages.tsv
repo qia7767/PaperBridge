@@ -1502,3 +1502,13 @@ PaddleOCR-VL {0} 引擎可用	PaddleOCR-VL {0} is ready	PaddleOCR-VL {0} 引擎�
 窗口位置锁定	Window position is locked	視窗位置已鎖定	ウィンドウ位置がロックされています
 选框颜色	Selection border color	選框顏色	選択枠の色
 选框颜色无效	Invalid selection border color	選框顏色無效	選択枠の色が無効です
+滚动条样式	Scrollbar style	捲動條樣式	スクロールバーのスタイル
+滑块颜色	Thumb color	滑塊顏色	つまみの色
+滑块不透明度（%）	Thumb opacity (%)	滑塊不透明度（%）	つまみの不透明度（%）
+轨道颜色	Track color	軌道顏色	トラックの色
+轨道不透明度（%）	Track opacity (%)	軌道不透明度（%）	トラックの不透明度（%）
+滚动条宽度（像素）	Scrollbar width (px)	捲動條寬度（像素）	スクロールバーの幅（px）
+滚动条圆角（像素）	Scrollbar corner radius (px)	捲動條圓角（像素）	スクロールバーの角丸（px）
+同时控制普通模式与沉浸模式。关闭后仍可使用滚轮、触控板或键盘滚动。三类小窗分别保存。	Controls both normal and immersive modes. Scrolling with a wheel, touchpad or keyboard remains available when hidden. Saved separately for each window type.	同時控制一般模式與沉浸模式。關閉後仍可使用滾輪、觸控板或鍵盤捲動。三類小窗分別儲存。	通常モードと没入モードの両方に適用されます。非表示でもホイール、タッチパッド、キーボードでスクロールできます。小窓の種類ごとに保存します。
+无法初始化小窗边框	Unable to initialize the popup frame	無法初始化小窗邊框	小窓の枠を初期化できません
+小窗显示超时	Popup display timed out	小窗顯示逾時	小窓の表示がタイムアウトしました
