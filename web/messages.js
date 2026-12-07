@@ -7460,6 +7460,36 @@ window.PAPERBRIDGE_MESSAGES={
     "zht": "下載執行緒：{0}",
     "ja": "ダウンロードのスレッド数：{0}"
   },
+  "筛选模型状态": {
+    "en": "Filter model status",
+    "zht": "篩選模型狀態",
+    "ja": "モデルの状態で絞り込む"
+  },
+  "下载线程：{0} / {1}": {
+    "en": "Download threads: {0} / {1}",
+    "zht": "下載執行緒：{0} / {1}",
+    "ja": "ダウンロードのスレッド数：{0} / {1}"
+  },
+  "下载线程上限：{0}": {
+    "en": "Download thread limit: {0}",
+    "zht": "下載執行緒上限：{0}",
+    "ja": "ダウンロードのスレッド上限：{0}"
+  },
+  "依赖下载": {
+    "en": "Dependencies",
+    "zht": "相依套件下載",
+    "ja": "依存パッケージ"
+  },
+  "实际下载线程：{0}，本次任务上限：{1}。": {
+    "en": "Actual download threads: {0}. Limit for this task: {1}.",
+    "zht": "實際下載執行緒：{0}，本次工作上限：{1}。",
+    "ja": "実際のダウンロードスレッド数：{0}。このタスクの上限：{1}。"
+  },
+  "引擎依赖由 pip 单连接下载；模型文件支持分段时使用设置的线程上限。": {
+    "en": "Engine dependencies use a single pip connection. Model files use the configured thread limit when range downloads are supported.",
+    "zht": "引擎相依套件由 pip 單一連線下載；模型檔案支援分段時使用設定的執行緒上限。",
+    "ja": "エンジンの依存パッケージは pip の単一接続で取得します。モデルファイルが分割取得に対応している場合は、設定したスレッド上限を使用します。"
+  },
   "当前由 pip 使用单连接下载；本次任务的线程上限为 {0}。": {
     "en": "pip is downloading over one connection. The thread limit for this task is {0}.",
     "zht": "目前由 pip 使用單一連線下載；本次工作的執行緒上限為 {0}。",

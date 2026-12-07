@@ -48,6 +48,15 @@ async function choose(p,id,value){const picker=p.locator(id).locator('..');await
    const centers=await manager.locator('.manager-engine-actions button').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return r.top+r.height/2}));assert.ok(Math.abs(centers[0]-centers[1])<1,'Both actions align on the same row');
    await manager.locator('tr[data-id=cpu] input').check();await manager.locator('tr[data-id=bf16] input').check();await manager.click('[data-act=install]');
    await manager.waitForFunction(()=>calls.some(c=>c.cmd==='model_tool'&&c.args.action==='paddleocr_model_install'));
+   await manager.waitForFunction(()=>document.querySelector('tr[data-id=bf16] .model-status.installed'));
+   await choose(manager,'.manager-status-filter','installed');
+   assert.deepEqual(await manager.locator('tbody tr[data-id]').evaluateAll(rows=>rows.map(row=>row.dataset.id)),['cpu','bf16']);
+   assert.equal(await manager.locator('.manager-filters .active').textContent(),await manager.evaluate(()=>PaperBridgeI18n.t('已安装')+' 2'));
+   await manager.locator('.manager-filters button').nth(2).click();assert.equal(await manager.locator('.manager-status-filter').inputValue(),'available');
+   assert.equal(await manager.locator('tbody .model-status.installed').count(),0);
+   await manager.locator('.manager-search').fill('q8_0');assert.deepEqual(await manager.locator('tbody tr[data-id]').evaluateAll(rows=>rows.map(row=>row.dataset.id)),['gguf-q8_0']);
+   await choose(manager,'.manager-status-filter','installed');assert.equal(await manager.locator('.manager-empty').count(),1,'Status and search filters combine');
+   await manager.locator('.manager-search').fill('');await choose(manager,'.manager-status-filter','all');assert.equal(await manager.locator('tbody tr[data-id]').count(),23);
    assert.deepEqual(await manager.evaluate(()=>calls.filter(c=>c.cmd==='model_tool').map(c=>c.args.action)),['paddleocr_cpu_install','paddleocr_model_install']);
    await manager.locator('[data-tool=paddleocr_check]').click();await manager.waitForFunction(()=>calls.some(c=>c.cmd==='model_tool'&&c.args.action==='paddleocr_check')&&!document.querySelector('[data-tool=paddleocr_check]').disabled);
    await manager.locator('[data-tool=paddleocr_path]').click();await manager.waitForFunction(()=>calls.some(c=>c.cmd==='model_tool'&&c.args.action==='paddleocr_path')&&!document.querySelector('[data-tool=paddleocr_path]').disabled);await manager.locator('#toastDock .toast-close').evaluateAll(bs=>bs.forEach(b=>b.click()));
@@ -63,9 +72,10 @@ async function choose(p,id,value){const picker=p.locator(id).locator('..');await
    await choose(manager,'[data-paddle=model]','gguf-q4_k_m');await manager.waitForFunction(()=>cfg.paddleocr_vl_model_id==='gguf-q4_k_m'&&cfg.paddleocr_vl_device==='Vulkan0');
    assert.equal(await manager.locator('[data-tool=paddleocr_check]').isVisible(),true);assert.equal(await manager.locator('[data-tool=paddleocr_path]').count(),0,'GGUF engines do not offer a misleading Python executable selector');
    assert.equal(await manager.locator('[data-paddle=device] option[value=Vulkan0]').textContent(),'GPU · NVIDIA Test GPU (8192 MiB, 4096 MiB free)','Both backends share the GPU caption template');
-   for(const progress of [{threads:1,transport:'pip',file:'torch.whl'},{threads:4,transport:'range',file:'model.gguf'},{threads:1,transport:'stream',file:'model.gguf'},{file:'legacy.whl'}]){
-    await manager.evaluate(progress=>emit('install-job-state',{active:true,id:'download-test',label:'paddleocr_cuda_install',target:'PaddleOCR-VL · GPU',configured_threads:8,status:'running',progress:{phase:'download',downloaded:1048576,total:2097152,...progress}}),progress);
-    assert.equal(await manager.locator('.manager-download-threads').textContent(),await manager.evaluate(n=>PaperBridgeI18n.t('下载线程：{0}').replace('{0}',n),progress.threads||1));assert.match(await manager.locator('.manager-download-threads').getAttribute('title'),/8/);assert.match(await manager.locator('.manager-message').textContent(),/1\.0 MB \/ 2\.0 MB/);
+   for(const progress of [{threads:1,transport:'pip',file:'torch.whl'},{threads:1,transport:'pip',file:'torch.whl',paused:true},{threads:8,transport:'range',file:'model.gguf'},{threads:4,transport:'range',file:'model.gguf'},{threads:1,transport:'stream',file:'model.gguf'},{file:'legacy.whl'}]){
+    await manager.evaluate(progress=>emit('install-job-state',{active:true,id:'download-test',label:'paddleocr_cuda_install',target:'PaddleOCR-VL · GPU',configured_threads:8,status:progress.paused?'paused':'running',progress:{phase:'download',downloaded:1048576,total:2097152,...progress}}),progress);
+    assert.equal(await manager.locator('.manager-download-threads').textContent(),await manager.evaluate(p=>(p.threads?PaperBridgeI18n.t('下载线程：{0} / {1}').replace('{0}',p.threads).replace('{1}',8):PaperBridgeI18n.t('下载线程上限：{0}').replace('{0}',8))+(p.transport==='pip'?' · '+PaperBridgeI18n.t('依赖下载'):''),progress));assert.match(await manager.locator('.manager-download-threads').getAttribute('title'),/8/);
+    if(progress.paused)assert.equal(await manager.locator('[data-transfer=pause]').textContent(),await manager.evaluate(()=>PaperBridgeI18n.t('继续')));else assert.match(await manager.locator('.manager-message').textContent(),/1\.0 MB \/ 2\.0 MB/);
     await manager.locator('[data-category=translation]').click();assert.equal(await manager.locator('.manager-download-threads').isVisible(),true,'Shared progress stays visible across engine pages');await manager.locator('[data-category=ocr]').click();
    }
    await manager.evaluate(()=>emit('install-job-state',{active:true,id:'download-test',configured_threads:8,status:'running',progress:{phase:'verify',message:'正在校验'}}));assert.equal(await manager.locator('.manager-download-threads').isVisible(),false,'Non-download stages do not retain a stale thread count');
