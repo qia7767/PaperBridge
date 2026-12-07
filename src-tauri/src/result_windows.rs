@@ -470,6 +470,30 @@ pub async fn result_window_action(window: WebviewWindow, action: String) -> Resu
     if !valid_id(window.label()) {
         return Err("无效窗口".into());
     }
+    if let Some(edge) = action.strip_prefix("resize:") {
+        let direction = match edge {
+            "n" => "North",
+            "s" => "South",
+            "w" => "West",
+            "e" => "East",
+            "nw" => "NorthWest",
+            "ne" => "NorthEast",
+            "sw" => "SouthWest",
+            "se" => "SouthEast",
+            _ => return Err("无效边框".into()),
+        };
+        if !window.is_maximized().map_err(|e| e.to_string())? {
+            let webview: &tauri::Webview = window.as_ref();
+            webview
+                .window()
+                .start_resize_dragging(
+                    serde_json::from_value(serde_json::json!(direction))
+                        .map_err(|_| "无法识别调整方向")?,
+                )
+                .map_err(|e| e.to_string())?;
+        }
+        return Ok(false);
+    }
     match action.as_str() {
         "minimize" => {
             window.minimize().map_err(|e| e.to_string())?;

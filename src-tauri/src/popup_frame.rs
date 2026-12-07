@@ -1,5 +1,5 @@
-//! The web page owns the visible popup outline. DWM still owns the shadow and
-//! Tao keeps its native resize hit testing; neither needs a painted DWM border.
+//! The page owns the popup outline; DWM provides only the shadow.
+//! Transparent page-edge handles start native resizing without an overlapping HWND.
 use tauri::WebviewWindow;
 
 #[cfg(windows)]
@@ -81,8 +81,8 @@ fn install(raw: isize) -> Result<(), String> {
         UI::{
             Shell::SetWindowSubclass,
             WindowsAndMessaging::{
-                SetWindowPos, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
-                SWP_NOZORDER,
+                FindWindowExW, SetWindowPos, ShowWindow, SWP_FRAMECHANGED, SWP_NOACTIVATE,
+                SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SW_HIDE,
             },
         },
     };
@@ -92,6 +92,18 @@ fn install(raw: isize) -> Result<(), String> {
             return Err("无法初始化小窗边框".into());
         }
         apply_native(raw);
+        // Tauri's unpainted sibling HWND still clips WebView pixels along its
+        // resize region (all sides without shadows, the top with shadows).
+        // Keep the HWND alive for Tauri's resize/shadow handlers, but hide it.
+        // Page-edge handles invoke the same native resize operation instead.
+        if let Ok(overlay) = FindWindowExW(
+            Some(hwnd),
+            None,
+            windows::core::w!("TAURI_DRAG_RESIZE_BORDERS"),
+            windows::core::w!("TAURI_DRAG_RESIZE_WINDOW"),
+        ) {
+            let _ = ShowWindow(overlay, SW_HIDE);
+        }
         SetWindowPos(
             hwnd,
             None,
@@ -239,6 +251,74 @@ mod tests {
             return LRESULT(0);
         }
         DefSubclassProc(hwnd, message, wparam, lparam)
+    }
+    #[test]
+    fn resize_overlay_stays_hidden_without_removing_native_resize_style() {
+        use windows::Win32::UI::WindowsAndMessaging::{
+            DefWindowProcW, RegisterClassW, ShowWindow, UnregisterClassW, SW_SHOWNOACTIVATE,
+            WNDCLASSW, WS_CHILD, WS_VISIBLE,
+        };
+        unsafe extern "system" fn default_proc(
+            hwnd: windows::Win32::Foundation::HWND,
+            message: u32,
+            wparam: windows::Win32::Foundation::WPARAM,
+            lparam: windows::Win32::Foundation::LPARAM,
+        ) -> windows::Win32::Foundation::LRESULT {
+            DefWindowProcW(hwnd, message, wparam, lparam)
+        }
+        unsafe {
+            let class = w!("TAURI_DRAG_RESIZE_BORDERS");
+            assert_ne!(
+                RegisterClassW(&WNDCLASSW {
+                    lpfnWndProc: Some(default_proc),
+                    lpszClassName: class,
+                    ..Default::default()
+                }),
+                0
+            );
+            let parent = CreateWindowExW(
+                WINDOW_EX_STYLE::default(),
+                w!("STATIC"),
+                w!("Resize overlay test"),
+                WS_POPUP | WS_THICKFRAME,
+                0,
+                0,
+                300,
+                180,
+                None,
+                None,
+                None,
+                None,
+            )
+            .unwrap();
+            let child = CreateWindowExW(
+                WINDOW_EX_STYLE::default(),
+                class,
+                w!("TAURI_DRAG_RESIZE_WINDOW"),
+                WS_CHILD | WS_VISIBLE,
+                0,
+                0,
+                300,
+                180,
+                Some(parent),
+                None,
+                None,
+                None,
+            )
+            .unwrap();
+            for _ in 0..2 {
+                let _ = ShowWindow(child, SW_SHOWNOACTIVATE);
+                assert_ne!(GetWindowLongPtrW(child, GWL_STYLE) as u32 & WS_VISIBLE.0, 0);
+                install(parent.0 as isize).unwrap();
+                assert_eq!(GetWindowLongPtrW(child, GWL_STYLE) as u32 & WS_VISIBLE.0, 0);
+                assert_ne!(
+                    GetWindowLongPtrW(parent, GWL_STYLE) as u32 & WS_THICKFRAME.0,
+                    0
+                );
+            }
+            DestroyWindow(parent).unwrap();
+            UnregisterClassW(class, None).unwrap();
+        }
     }
     #[test]
     fn all_four_insets_stay_removed_after_shadow_and_dpi_changes() {

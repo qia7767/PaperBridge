@@ -19,8 +19,23 @@ const base=pathToFileURL(path.resolve(__dirname,'../web')+path.sep).href;
    const p=await browser.newPage({viewport:{width:1200,height:850}});await prepare(p,language);await p.goto(base+'index.html');await p.click('#settings');await p.click('#tab-windows');await p.locator('#popup-style-scrollbars').check();
    const width=p.locator('[data-style-field=scrollbar_width]');await width.fill('12');await width.dispatchEvent('input');
    assert.equal(await p.evaluate(()=>PaperBridgeToolbarSettings.values().result_styles.translation.scrollbar_width),12);assert.equal(await p.evaluate(()=>PaperBridgeToolbarSettings.values().result_styles.dynamic.scrollbar_width),8);
+   for(const kind of ['translation','ocr_only','dynamic']){
+    await p.evaluate(kind=>PaperBridgeToolbarSettings.setView({kind}),kind);await p.locator('#popup-style-scrollbars').check();
+    for(const immersive of [false,true]){
+     await p.locator('#popup-style-immersive').setChecked(immersive);
+     const sample=p.locator('.style-preview-source .style-preview-text');
+     const metrics=await sample.evaluate(e=>({height:e.clientHeight,content:e.scrollHeight,width:getComputedStyle(e,'::-webkit-scrollbar').width}));
+     assert.ok(metrics.content>metrics.height,kind+' preview must have actual overflow');assert.equal(metrics.width,kind==='translation'?'12px':'8px');
+     await sample.hover();await p.mouse.wheel(0,80);await p.waitForFunction(()=>document.querySelector('.style-preview-source .style-preview-text').scrollTop>0);
+     await sample.evaluate(e=>e.scrollTop=0);const box=await sample.boundingBox();const x=box.x+box.width-3;
+     await p.mouse.move(x,box.y+6);await p.mouse.down();await p.mouse.move(x,box.y+box.height-5,{steps:6});await p.mouse.up();
+     assert.ok(await sample.evaluate(e=>e.scrollTop>0),'Preview scrollbar thumb is draggable');
+    }
+    await p.locator('#popup-style-scrollbars').uncheck();assert.equal(await p.locator('.style-preview-scroll-sample').first().isVisible(),false);
+   }
+   await p.evaluate(()=>PaperBridgeToolbarSettings.setView({kind:'translation'}));await p.locator('#popup-style-scrollbars').check();
    await p.locator('#popup-style-export').click();const data=await p.evaluate(()=>calls.find(c=>c.cmd==='popup_style_action'&&c.args.action==='export').args.value.style);assert.equal(data.scrollbar_width,12);assert.equal(data.immersive_scrollbars,true);await p.close();
   }
-  console.log('PASS: scrollbar toggle in normal/immersive modes for 3 popup types; wheel scrolling when hidden; custom color/alpha/width/radius; independent settings and preset export in four languages.');
+  console.log('PASS: scrollbar toggle in normal/immersive modes for 3 popup types; real preview overflow, wheel scrolling and draggable thumbs; shared color/alpha/width/radius; independent settings and preset export in four languages.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

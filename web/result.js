@@ -78,6 +78,8 @@ async function windowAction(action){try{const maximized=await invoke('result_win
 $('window-minimize').addEventListener('click',()=>windowAction('minimize'));$('window-maximize').addEventListener('click',()=>windowAction('maximize'));$('window-close').addEventListener('click',()=>invoke('result_close').catch(e=>status(String(e),true)));
 window.PaperBridgeDrag($('window-drag-handle'),()=> 'move');window.PaperBridgeDrag(document.body,e=>e.altKey?'move':null);
 const titlebar=document.querySelector('.result-toolbar');window.PaperBridgeDrag(titlebar,e=>e.target.closest('button,select,input,label,.language-picker,.interval-control')?null:'move');titlebar.addEventListener('dblclick',e=>{if(!e.target.closest('button,select,input,label,.language-picker,.interval-control'))windowAction('maximize')});
+// Invisible, paint-free edges replace Tauri's WebView-clipping resize overlay.
+for(const edge of ['n','s','w','e','nw','ne','sw','se']){const handle=document.createElement('div');handle.className='popup-resize-edge';handle.dataset.edge=edge;handle.setAttribute('aria-hidden','true');handle.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();windowAction('resize:'+edge)};document.querySelector('.result-main').append(handle)}
 
 $('clear-source').onclick=()=>{revision++;jobRevision++;queued=false;queuedForce=false;editedResult=false;setOCRWaiting(false);input.value='';output.value='';if(payload){payload.pending=false}status('');input.focus()};
 function replaceResult(value){

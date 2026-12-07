@@ -41,3 +41,17 @@ body[data-result-mode=ocr_only] #direction-lock{display:none}.result-caption .la
 @media(prefers-reduced-motion:reduce){.result-toast.fade-out{transition:none}}
 
 html[data-result-loading] .result-main{opacity:0;pointer-events:none}
+
+/* Native resize gestures without a sibling HWND masking the page's rounded outline. */
+.popup-resize-edge{position:fixed;z-index:100;touch-action:none;user-select:none;background:transparent}
+.popup-resize-edge:is([data-edge=n],[data-edge=s]){left:8px;right:8px;height:4px;cursor:ns-resize}
+.popup-resize-edge:is([data-edge=w],[data-edge=e]){top:8px;bottom:8px;width:4px;cursor:ew-resize}
+.popup-resize-edge[data-edge=n]{top:0}.popup-resize-edge[data-edge=s]{bottom:0}
+.popup-resize-edge[data-edge=w]{left:0}.popup-resize-edge[data-edge=e]{right:0}
+.popup-resize-edge:is([data-edge=nw],[data-edge=ne],[data-edge=sw],[data-edge=se]){width:8px;height:8px}
+.popup-resize-edge:is([data-edge=nw],[data-edge=ne]){top:0}
+.popup-resize-edge:is([data-edge=sw],[data-edge=se]){bottom:0}
+.popup-resize-edge:is([data-edge=nw],[data-edge=sw]){left:0}
+.popup-resize-edge:is([data-edge=ne],[data-edge=se]){right:0}
+.popup-resize-edge:is([data-edge=nw],[data-edge=se]){cursor:nwse-resize}
+.popup-resize-edge:is([data-edge=ne],[data-edge=sw]){cursor:nesw-resize}

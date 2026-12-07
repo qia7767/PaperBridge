@@ -8,6 +8,8 @@
   const group=root.querySelector('[data-preview-actions="'+side+'"]');
   for(const [icon,label]of actions){const b=document.createElement('button');b.type='button';b.className='vector-button';b.tabIndex=-1;b.setAttribute('aria-disabled','true');b.setAttribute('aria-label',tr(label));b.title=tr(label);b.innerHTML=PaperBridgeIcons[icon];group.append(b)}
  }
+ // Use real overflowing content so the selected scrollbar can be inspected and dragged.
+ for(const text of root.querySelectorAll('.style-preview-text')){const sample=document.createElement('span');sample.className='style-preview-scroll-sample';sample.textContent=Array(6).fill(text.textContent).join('\n');text.append(sample)}
  PaperBridgeNumberControl.attach(root.querySelector('#toolbar-preview-width'));
  const kind=root.querySelector('#toolbar-kind');
  for(const [value,label]of [['translation','翻译小窗'],['ocr_only','截图识字小窗'],['dynamic','实时翻译小窗']])kind.append(new Option(tr(label),value));languagePicker(kind,{flags:false});
