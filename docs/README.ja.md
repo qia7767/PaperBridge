@@ -41,6 +41,6 @@ PaddleOCR-VL-1.8 の Safetensors/GGUF 管理、モデルの常駐・自動解放
 
 [ビルドと検証](../BUILD.md)、[用語集と翻訳メモリ](../TERMINOLOGY.md)、[プライバシー](PRIVACY.md)、[リリース準備](RELEASING.md)も参照してください。
 
-メンテナー：[qia7767](https://github.com/qia7767/)。本アプリは [ClicknTranslate](https://github.com/jabrailkhalil/clickntranslate) を参考にし、一部を改変しています。ソースコードは [GPL-3.0](../LICENSE) で提供します。依存コンポーネントとモデルには、それぞれのライセンスが適用されます。[サードパーティーの情報](THIRD_PARTY_NOTICES.md)をご確認ください。
+メンテナー：[qia7767](https://github.com/qia7767/)。一部機能の設計は [ClicknTranslate](https://github.com/jabrailkhalil/clickntranslate) を参考にしています。ソースコードは [GPL-3.0](../LICENSE) で提供します。依存コンポーネントとモデルには、それぞれのライセンスが適用されます。[サードパーティーの情報](THIRD_PARTY_NOTICES.md)をご確認ください。
 
 3 種類の小窓で Ctrl+Enter を共通に使います。別のグローバルショートカットは初期設定で Ctrl+Alt+Enter です。最後に操作した小窓、またはすべてのリアルタイム翻訳小窓を対象にできます。同じ小窓で範囲を選び直すほか、複数の範囲を個別に監視できます。対応する設定を有効にすると、種類ごとに最後に閉じた小窓の位置と設定を復元します。プレビュー幅は設定画面の表示だけに適用します。

@@ -41,6 +41,6 @@
 
 詳見[構建與驗證](../BUILD.md)、[詞庫與翻譯記憶](../TERMINOLOGY.md)、[隱私說明](PRIVACY.md)及[發布準備](RELEASING.md)。
 
-維護者：[qia7767](https://github.com/qia7767/)。本專案參考並改造 [ClicknTranslate](https://github.com/jabrailkhalil/clickntranslate)，原始碼採 [GPL-3.0](../LICENSE)。第三方元件及模型另依各自授權，詳見[第三方說明](THIRD_PARTY_NOTICES.md)。
+維護者：[qia7767](https://github.com/qia7767/)。部分功能設計參考了 [ClicknTranslate](https://github.com/jabrailkhalil/clickntranslate)。原始碼採 [GPL-3.0](../LICENSE)。第三方元件及模型另依各自授權，詳見[第三方說明](THIRD_PARTY_NOTICES.md)。
 
 三類小視窗統一使用 Ctrl+Enter。全域立即擷取翻譯預設 Ctrl+Alt+Enter，可選擇最後操作或全部即時小視窗。即時翻譯可沿用原視窗重新框選，也可保留多個獨立區域。啟用相應設定後，各類小視窗還原最後關閉視窗的位置與選項；預覽寬度僅影響設定預覽。
