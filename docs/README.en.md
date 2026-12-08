@@ -41,6 +41,6 @@ Local engines work offline after installation. Online services receive the text 
 
 See [Build and checks](../BUILD.md), [Termbases and translation memory](../TERMINOLOGY.md), [Privacy](PRIVACY.md) and [Release preparation](RELEASING.md).
 
-Maintainer: [qia7767](https://github.com/qia7767/). PaperBridge references and adapts [ClicknTranslate](https://github.com/jabrailkhalil/clickntranslate). Source code is provided under [GPL-3.0](../LICENSE). Dependencies and model weights retain their own licenses; see [notices](THIRD_PARTY_NOTICES.md).
+Maintainer: [qia7767](https://github.com/qia7767/). Some PaperBridge features were inspired by [ClicknTranslate](https://github.com/jabrailkhalil/clickntranslate). Source code is provided under [GPL-3.0](../LICENSE). Dependencies and model weights retain their own licenses; see [notices](THIRD_PARTY_NOTICES.md).
 
 Ctrl+Enter runs the current task in the focused popup. The separate global live-capture shortcut defaults to Ctrl+Alt+Enter and can target the last-used live popup or all live popups. Live translation can reuse a popup for a newly selected region or keep multiple independent regions. Each popup type restores the position and options of its last closed window when the corresponding settings are enabled. Preview width affects only the settings preview.

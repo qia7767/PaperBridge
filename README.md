@@ -78,6 +78,6 @@
 
 ## License / 致谢
 
-本项目参考并改造了 [ClicknTranslate](https://github.com/jabrailkhalil/clickntranslate)，保留其 GPL-3.0 许可证与署名。PaperBridge 源码按 [GPL-3.0](LICENSE) 提供。外部模型和运行时组件各自适用原有许可证，不能将整个模型包视为 GPL 或 MIT。参见 [NOTICE](NOTICE.md) 与 [第三方说明](docs/THIRD_PARTY_NOTICES.md)。
+部分功能设计参考了 [ClicknTranslate](https://github.com/jabrailkhalil/clickntranslate)。PaperBridge 源码按 [GPL-3.0](LICENSE) 提供。外部模型和运行时组件各自适用原有许可证，不能将整个模型包视为 GPL 或 MIT。参见 [NOTICE](NOTICE.md) 与 [第三方说明](docs/THIRD_PARTY_NOTICES.md)。
 
 维护者：[qia7767](https://github.com/qia7767/)。
