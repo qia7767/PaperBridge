@@ -308,6 +308,11 @@ pub fn snapshot() -> Value {
     result["hymt_active"] = active_selection("hymt").unwrap_or(Value::Null);
     result["hymt3_active"] = active_selection("hymt3").unwrap_or(Value::Null);
     result["paddleocr_active"] = active_selection("paddleocr").unwrap_or(Value::Null);
+    if let Ok(config) = crate::config::read() {
+        for engine in ["hymt", "hymt3"] {
+            result[format!("{engine}_installation")] = crate::hymt_models::installation_for(&config, engine);
+        }
+    }
     result
 }
 pub fn set_selection(key: &str, ticket: u64, config: &Value) -> Result<(), String> {

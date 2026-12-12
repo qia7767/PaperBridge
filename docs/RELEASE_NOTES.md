@@ -1,3 +1,41 @@
+# PaperBridge 0.3.2 · 2026-12-13
+
+## 简体中文
+
+修复全新安装时的三个问题：
+
+- **API 设置：**未创建任何 API 预设时，模型管理的 API 页面正常显示，可新建、保存和启用预设。
+- **模型状态：**未安装本地翻译模型时，主页面显示“未安装模型”，隐藏默认型号和运行设备；模型已安装但缺少推理引擎时，显示“未安装引擎”。加载中的实际模型与设备继续同步显示。
+- **空白词库：**首次启动不再自动创建核物理词库，词库文件夹保持为空；已有词库、翻译记忆和手动修订继续保留。
+
+Standard 包含 RapidOCR 与 PDF/DOCX 运行时；Core 不含该运行时。两者均不带个人配置、词库数据或大型模型权重。此包为本地正式构建，尚未上传 GitHub。
+
+## English
+
+- Restore the API settings editor when no presets exist, including creating, saving and activating the first preset.
+- Show “Model not installed” instead of a default model/device on a clean installation; distinguish a missing inference engine and retain actual active-model status.
+- Start with an empty termbase folder. Existing termbases, confirmed translation memories and manual edits are preserved.
+
+Standard includes the RapidOCR and PDF/DOCX runtime; Core does not. Neither package contains personal settings, termbase data or large model weights. This local release has not been uploaded to GitHub.
+
+## 繁體中文
+
+- 修正沒有 API 預設時頁面空白的問題，可正常新增、儲存與啟用第一個預設。
+- 尚未安裝模型時不再顯示預設型號和裝置，並區分缺少推理引擎的情況，保留實際載入模型的狀態。
+- 首次啟動的詞庫資料夾保持空白，不再自動加入核物理詞庫；既有詞庫、翻譯記憶與人工修訂保留。
+
+Standard 內含 RapidOCR 與 PDF/DOCX 執行環境；Core 不含。兩者均不包含個人設定、詞庫資料或大型模型權重。本地正式構建尚未上傳 GitHub。
+
+## 日本語
+
+- API プリセットがない場合に設定画面が空白になる問題を修正し、最初のプリセットの作成・保存・有効化に対応しました。
+- モデル未導入時は既定のモデル名とデバイスを表示せず、推論エンジン不足も区別します。実際に読み込まれているモデルの状態は維持します。
+- 初回起動時の用語集フォルダーを空にし、核物理の用語集を自動追加しないようにしました。既存の用語集・翻訳メモリー・手動修正は保持します。
+
+Standard は RapidOCR・PDF/DOCX ランタイムを含み、Core は含みません。個人設定、用語集データ、大容量モデルの重みはどちらにも含まれません。このローカル正式ビルドは GitHub に未アップロードです。
+
+---
+
 # PaperBridge 0.3.1 · 2026-12-12
 
 ## 简体中文

@@ -1,6 +1,7 @@
 (function(){
  const root=document.getElementById('model-manager');if(!root)return;
  const invoke=window.__TAURI__.core.invoke,names=Object.fromEntries((window.PAPERBRIDGE_LANGUAGES||[]).map(l=>[l.code,l.name]));
+ const tr=text=>window.PaperBridgeI18n?.t(text)||text;
  Object.assign(names,{zt:'中文（繁体）',pb:'葡萄牙语（巴西）',eo:'世界语',sv:'瑞典语',tl:'菲律宾语'});
  const services={openai:'OpenAI','openai-compatible':'自定义 API',gemini:'Gemini',anthropic:'Claude',deepl:'DeepL API',libretranslate:'LibreTranslate',lingva:'Lingva'};
  const urls={openai:'https://api.openai.com/v1',gemini:'https://generativelanguage.googleapis.com/v1beta',anthropic:'https://api.anthropic.com/v1',deepl:'https://api-free.deepl.com/v2',libretranslate:'https://translate.disroot.org',lingva:'https://lingva.vercel.app','openai-compatible':''};

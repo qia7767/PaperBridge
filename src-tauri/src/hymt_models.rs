@@ -383,6 +383,12 @@ pub fn devices_for(engine: &str) -> Vec<Value> {
 pub fn inventory() -> Result<Value, String> {
     inventory_for("hymt")
 }
+pub fn installation_for(config: &Value, engine: &str) -> Value {
+    let selected = profile(config, engine);
+    let id = selected["hymt_model_id"].as_str().unwrap_or(default_model(engine));
+    let gpu = selected["hymt_device"].as_str().unwrap_or("cpu") != "cpu";
+    json!({"model_id":id,"model_installed":installed(id),"engine_installed":engine_installed_for(engine,gpu)})
+}
 pub fn inventory_for(engine: &str) -> Result<Value, String> {
     if !is_local(engine) {
         return Err("翻译引擎无效".into());

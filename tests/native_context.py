@@ -16,13 +16,15 @@ def run(value,ok=True):
 def g(action,value=None):return run({'action':'glossary_action','operation':action,'value':value})
 cache=run({'action':'config_cache_fixture'});assert cache['physical_reads']==0,cache;assert cache['external_change_detected'],cache;print('Settings cache:',json.dumps(cache))
 run({'action':'prepare_terms_folder'});info=g('directory_info');default=Path(info['path']);assert default.is_relative_to(data);assert info['is_default'];assert not info['path'].startswith('\\\\?\\')
-initial=g('state');original=next(t for t in initial['terms'] if t['group']=='核物理');g('save_term',{**original,'target':'手动保留的译法'})
+initial=g('state');assert initial['terms']==[];assert initial['groups']==[];assert list(default.iterdir())==[]
+owned=default/'保留词库.csv';owned.write_text('source,target,source_language,target_language\nfission,裂变,en,zh\nneutron,中子,en,zh',encoding='utf8')
+original=next(t for t in g('state')['terms'] if t['source']=='fission');g('save_term',{**original,'target':'手动保留的译法'})
 custom=base/'自选 词库';custom.mkdir();file=custom/'测试库.csv';file.write_text('source,target,source_language,target_language\nalpha,阿尔法,en,zh\nbeta,贝塔,en,zh',encoding='utf8')
-selected=run({'action':'set_terms_directory','path':str(custom)});assert not selected['is_default'];assert Path(selected['path'])==custom;assert (default/'核物理.json').is_file();state=g('state');assert any(t['target']=='手动保留的译法' for t in state['terms']);assert len([t for t in state['terms'] if t['group']=='测试库'])==2
+selected=run({'action':'set_terms_directory','path':str(custom)});assert not selected['is_default'];assert Path(selected['path'])==custom;assert owned.is_file();state=g('state');assert any(t['target']=='手动保留的译法' for t in state['terms']);assert len([t for t in state['terms'] if t['group']=='测试库'])==2
 assert Path(g('directory_info')['path'])==custom
 file.write_text('alpha,阿尔法新版,en,zh',encoding='utf8');assert any(t['target']=='阿尔法新版' for t in g('state')['terms'])
 invalid=base/'not-a-folder';invalid.write_text('x',encoding='utf8');run({'action':'set_terms_directory','path':str(invalid)},ok=False);assert Path(g('directory_info')['path'])==custom
-assert run({'action':'set_terms_directory'})['is_default'];assert len(g('state')['terms'])>=230;assert file.is_file()
+assert run({'action':'set_terms_directory'})['is_default'];assert len(g('state')['terms'])>=2;assert file.is_file()
 
 # Pagination and language intersections happen before IPC results are produced.
 rows=[{'original':f'neutron {i}','translated':f'中子 {i}','source_language':'de' if i%3==0 else 'en','target_language':'ja' if i%5==0 else 'zh'} for i in range(712)]

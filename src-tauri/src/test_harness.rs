@@ -481,12 +481,12 @@ pub fn handle(args: &[String]) -> bool {
                         json!({"hymt_model_id":"7b-q8_0","hymt_device":"cpu","hymt_preload":true}),
                     )?;
                     let before = model_lifecycle::snapshot();
-                    let effective = inference::effective_hymt_config(&config::read()?);
+                    let effective = inference::effective_hymt_config_for(&config::read()?, "hymt");
                     config::save(json!({"hymt_device":"Vulkan0","hymt_cpu_threads":8}))?;
                     let after = model_lifecycle::snapshot();
                     model_lifecycle::cancel("hymt");
                     Ok(
-                        json!({"before":before,"after":after,"effective":hymt_models::fingerprint(&effective),"released":inference::effective_hymt_config(&config::read()?),"models_started":false}),
+                        json!({"before":before,"after":after,"effective":hymt_models::fingerprint(&effective),"released":inference::effective_hymt_config_for(&config::read()?, "hymt"),"models_started":false}),
                     )
                 }
                 "download_thread_settings_fixture" => {

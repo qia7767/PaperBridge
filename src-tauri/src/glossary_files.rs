@@ -395,113 +395,101 @@ pub fn sync() -> Result<(), String> {
     }
     Ok(())
 }
+fn initialize_folder(store: &mut Store, dir: &Path) -> Result<bool, String> {
+    if store.folder_initialized {
+        return Ok(false);
+    }
+    fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    let mut banks: BTreeMap<String, Vec<Term>> = BTreeMap::new();
+    for t in &store.terms {
+        if !t.group.is_empty() {
+            banks.entry(t.group.clone()).or_default().push(t.clone());
+        }
+    }
+    let local_ids: HashSet<String> = store.terms.iter().map(|t| t.id.clone()).collect();
+    for (name, terms) in banks {
+        if store
+            .folder_sources
+            .values()
+            .any(|source| source.group == name)
+        {
+            continue;
+        }
+        if [
+            "*",
+            "__none__",
+            "__default__",
+            "通用词库",
+            "全部词库",
+            "不使用词库",
+        ]
+        .contains(&name.as_str())
+        {
+            continue;
+        }
+        let safe = name
+            .chars()
+            .map(|c| {
+                if c.is_control() || "/\\:*?\"<>|".contains(c) {
+                    '_'
+                } else {
+                    c
+                }
+            })
+            .collect::<String>();
+        let safe = safe.trim_end_matches([' ', '.']);
+        let suffix = format!("{:x}", Sha256::digest(name.as_bytes()));
+        let device = [
+            "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6",
+            "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7",
+            "LPT8", "LPT9",
+        ]
+        .contains(&safe.to_ascii_uppercase().as_str());
+        let filename = if safe == name && !safe.is_empty() && !device {
+            format!("{safe}.json")
+        } else {
+            format!("library-{safe}-{}.json", &suffix[..8])
+        };
+        let file = dir.join(filename);
+        if !file.exists() {
+            crate::config::atomic(&file, &json!({"name":name,"terms":&terms}))?;
+            // Exported local banks become normal folder-managed files.
+            // Later UI edits change the signature and remain protected.
+            if terms.iter().all(|t| local_ids.contains(&t.id)) {
+                let metadata = fs::metadata(&file).map_err(|e| e.to_string())?;
+                let stamp = format!(
+                    "{}:{}",
+                    metadata.len(),
+                    metadata
+                        .modified()
+                        .ok()
+                        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+                        .map(|d| d.as_nanos())
+                        .unwrap_or(0)
+                );
+                store.folder_sources.insert(
+                    file.file_name().unwrap().to_string_lossy().into_owned(),
+                    Source {
+                        stamp,
+                        group: name,
+                        owned: terms.iter().map(|t| (t.id.clone(), signature(t))).collect(),
+                        created_group: true,
+                        error: String::new(),
+                    },
+                );
+            }
+        }
+    }
+    store.folder_initialized = true;
+    Ok(true)
+}
 pub fn initialize() -> Result<(), String> {
     sync()?;
     {
         let _guard = WRITE.lock().map_err(|_| "词库状态锁定")?;
         let mut store = (*read()?).clone();
         let dir = directory_for(&store)?;
-        if !store.folder_initialized {
-            let mut terms = store
-                .terms
-                .iter()
-                .filter(|t| t.group == "核物理")
-                .cloned()
-                .collect::<Vec<_>>();
-            if terms.is_empty()
-                && !store
-                    .installed_libraries
-                    .iter()
-                    .any(|x| x == "nuclear-physics-v1")
-            {
-                let mut seed = Store::default();
-                install_nuclear(&mut seed)?;
-                terms = seed.terms;
-            }
-            let mut banks: BTreeMap<String, Vec<Term>> = BTreeMap::new();
-            for t in &store.terms {
-                if !t.group.is_empty() {
-                    banks.entry(t.group.clone()).or_default().push(t.clone());
-                }
-            }
-            if !terms.is_empty() {
-                banks.entry("核物理".into()).or_insert(terms);
-            }
-            let local_ids: HashSet<String> = store.terms.iter().map(|t| t.id.clone()).collect();
-            for (name, terms) in banks {
-                if store
-                    .folder_sources
-                    .values()
-                    .any(|source| source.group == name)
-                {
-                    continue;
-                }
-                if [
-                    "*",
-                    "__none__",
-                    "__default__",
-                    "通用词库",
-                    "全部词库",
-                    "不使用词库",
-                ]
-                .contains(&name.as_str())
-                {
-                    continue;
-                }
-                let safe = name
-                    .chars()
-                    .map(|c| {
-                        if c.is_control() || "/\\:*?\"<>|".contains(c) {
-                            '_'
-                        } else {
-                            c
-                        }
-                    })
-                    .collect::<String>();
-                let safe = safe.trim_end_matches([' ', '.']);
-                let suffix = format!("{:x}", Sha256::digest(name.as_bytes()));
-                let device = [
-                    "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6",
-                    "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7",
-                    "LPT8", "LPT9",
-                ]
-                .contains(&safe.to_ascii_uppercase().as_str());
-                let filename = if safe == name && !safe.is_empty() && !device {
-                    format!("{safe}.json")
-                } else {
-                    format!("library-{safe}-{}.json", &suffix[..8])
-                };
-                let file = dir.join(filename);
-                if !file.exists() {
-                    crate::config::atomic(&file, &json!({"name":name,"terms":&terms}))?;
-                    // Exported local banks become normal folder-managed files.
-                    // Later UI edits change the signature and remain protected.
-                    if terms.iter().all(|t| local_ids.contains(&t.id)) {
-                        let metadata = fs::metadata(&file).map_err(|e| e.to_string())?;
-                        let stamp = format!(
-                            "{}:{}",
-                            metadata.len(),
-                            metadata
-                                .modified()
-                                .ok()
-                                .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
-                                .map(|d| d.as_nanos())
-                                .unwrap_or(0)
-                        );
-                        store.folder_sources.insert(
-                            file.file_name().unwrap().to_string_lossy().into_owned(),
-                            Source {
-                                stamp,
-                                group: name,
-                                owned: terms.iter().map(|t| (t.id.clone(), signature(t))).collect(),
-                                created_group: true,
-                                error: String::new(),
-                            },
-                        );
-                    }
-                }
-            }
-            store.folder_initialized = true;
+        if initialize_folder(&mut store, &dir)? {
             persist(store)?;
         }
     }
@@ -527,6 +515,31 @@ pub fn watch() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn first_use_creates_an_empty_folder_and_preserves_existing_terms() {
+        let root = std::env::temp_dir().join(format!(
+            "paperbridge-termbase-init-{}-{}", std::process::id(),
+            std::time::SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()
+        ));
+        let empty = root.join("empty");
+        let mut fresh = Store::default();
+        assert!(initialize_folder(&mut fresh, &empty).unwrap());
+        assert!(fresh.terms.is_empty());
+        assert!(fresh.groups.is_empty());
+        assert!(fresh.installed_libraries.is_empty());
+        assert_eq!(fs::read_dir(&empty).unwrap().count(), 0);
+        assert!(!initialize_folder(&mut fresh, &empty).unwrap());
+
+        let existing = root.join("existing");
+        let mut legacy = Store::default();
+        legacy.terms = parse(Path::new("Personal.csv"), "source,target,source_language,target_language\nfission,用户译法,en,zh").unwrap().1;
+        assert!(initialize_folder(&mut legacy, &existing).unwrap());
+        let saved = existing.join("Personal.json");
+        assert!(fs::read_to_string(&saved).unwrap().contains("用户译法"));
+        assert_eq!(legacy.terms[0].target, "用户译法");
+        assert_eq!(fs::read_dir(&existing).unwrap().count(), 1);
+        assert!(!initialize_folder(&mut legacy, &existing).unwrap());
+    }
     #[test]
     fn folder_updates_are_atomic_and_manual_edits_survive_removal() {
         let mut s = Store::default();

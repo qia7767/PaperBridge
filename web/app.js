@@ -10,7 +10,23 @@ let mainHymtDevice='cpu',mainModelPhase='unloaded',mainStatusConfig=null,mainSta
 function showMessage(text,error=false){clearTimeout(mainToastTimer);message.textContent=text;message.style.color=error?'var(--pb-danger,#b91c1c)':'var(--pb-text-secondary,#475569)';message.hidden=true;if(error||/已复制|已保存/.test(text))window.notifyUser?.(text,{level:error?'error':'success'})}
 function fillLanguages(select,value){select.replaceChildren(...languages.map(({code,name})=>{const o=document.createElement('option');o.value=code;o.textContent=name;return o}));select.value=value}
 fillLanguages(source,'en');const auto=document.createElement('option');auto.value='auto';auto.textContent='自动检测';source.prepend(auto);fillLanguages(target,'zh');for(const [id,value] of [['ocr-source','en'],['ocr-target','zh'],['selection-source','en'],['selection-target','zh']])fillLanguages($(id),value);
-function updateEngineStatus(engine){const local=['hymt','hymt3','argos'].includes(engine),supportsAuto=engine.startsWith('preset:')||['google','lingva','libretranslate','openai','openai-compatible','gemini','anthropic','deepl'].includes(engine);auto.disabled=!supportsAuto;if(!supportsAuto&&source.value==='auto')source.value='en';$('status-kind').textContent=local?'本地翻译':'在线翻译';$('status-engine').textContent=engineNames[engine]||window.PaperBridgeEngines?.name(engine)||engine;$('status-network').textContent=local?(['hymt','hymt3'].includes(engine)&&mainHymtDevice!=='cpu'?'GPU':'CPU'):'联网服务';const dot=document.querySelector('.status-dot');dot.dataset.state=local?mainModelPhase:'online';dot.title=local?({unloaded:'未加载',loading:'正在加载',loaded:'已加载',running:'翻译中'}[mainModelPhase]||'未加载'):'在线翻译';dot.setAttribute('aria-label',dot.title);}
+function updateEngineStatus(engine){
+ const local=['hymt','hymt3','argos'].includes(engine),hymt=['hymt','hymt3'].includes(engine),supportsAuto=engine.startsWith('preset:')||['google','lingva','libretranslate','openai','openai-compatible','gemini','anthropic','deepl'].includes(engine);
+ const tr=text=>window.PaperBridgeI18n?.t(text)||text;
+ auto.disabled=!supportsAuto;if(!supportsAuto&&source.value==='auto')source.value='en';
+ $('status-kind').textContent=local?'本地翻译':'在线翻译';
+ $('status-engine').textContent=engineNames[engine]||window.PaperBridgeEngines?.name(engine)||engine;
+ const network=$('status-network');network.hidden=false;network.textContent=local?(hymt&&mainHymtDevice!=='cpu'?'GPU':'CPU'):'联网服务';
+ let caption=local?({unloaded:'未加载',loading:'正在加载',loaded:'已加载',running:'翻译中'}[mainModelPhase]||'未加载'):'在线翻译';
+ if(hymt&&mainModelPhase==='unloaded'){
+  const selected=engine==='hymt3'?mainStatusConfig?.hymt3_model_id:mainStatusConfig?.hymt_model_id,installed=mainStatusStates[engine+'_installation'];
+  if(!installed||installed.model_id!==selected){caption='正在读取…';$('status-engine').textContent=tr(caption);network.hidden=true;}
+  else if(!installed.model_installed){caption='未安装模型';$('status-engine').textContent=tr(caption);network.hidden=true;}
+  else if(!installed.engine_installed){caption='未安装引擎';network.textContent=tr(caption);}
+ }
+ if(network.hidden)network.textContent='';network.previousElementSibling.hidden=network.hidden;
+ const dot=document.querySelector('.status-dot');dot.dataset.state=local?mainModelPhase:'online';dot.title=tr(caption);dot.setAttribute('aria-label',dot.title);
+}
 function renderMainModelStatus(c,states){
  mainStatusConfig=c;mainStatusStates=states||{};const engine=c.translator_engine,key=engine==='hymt3'?'hymt3':'hymt',active=states?.[key+'_active'];
  let selected=key==='hymt3'?{hymt_model_id:c.hymt3_model_id,hymt_device:c.hymt3_device}:c;if(active)selected={...selected,...active};

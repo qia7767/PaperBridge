@@ -1514,3 +1514,11 @@ PaddleOCR-VL {0} 引擎可用	PaddleOCR-VL {0} is ready	PaddleOCR-VL {0} 引擎�
 小窗显示超时	Popup display timed out	小窗顯示逾時	小窓の表示がタイムアウトしました
 主窗口句子对照高亮	Highlight matching sentences in the main window	主視窗句子對照醒目顯示	メインウィンドウの文の対応箇所を強調表示
 仅用于主窗口。小窗的句子高亮在各自的样式预设中设置。	Only affects the main window. Configure popup sentence highlighting in each popup style preset.	僅用於主視窗。小視窗的句子醒目顯示可在各自的樣式預設中設定。	メインウィンドウにのみ適用します。小窓の文の強調表示は、それぞれのスタイルプリセットで設定します。
+未安装模型	Model not installed	尚未安裝模型	モデル未インストール
+未安装引擎	Engine not installed	尚未安裝引擎	エンジン未インストール
+筛选模型状态	Filter model status	篩選模型狀態	モデルの状態で絞り込む
+下载线程：{0} / {1}	Download threads: {0} / {1}	下載執行緒：{0} / {1}	ダウンロードのスレッド数：{0} / {1}
+下载线程上限：{0}	Download thread limit: {0}	下載執行緒上限：{0}	ダウンロードのスレッド上限：{0}
+依赖下载	Dependencies	相依套件下載	依存パッケージ
+实际下载线程：{0}，本次任务上限：{1}。	Actual download threads: {0}. Limit for this task: {1}.	實際下載執行緒：{0}，本次工作上限：{1}。	実際のダウンロードスレッド数：{0}。このタスクの上限：{1}。
+引擎依赖由 pip 单连接下载；模型文件支持分段时使用设置的线程上限。	Engine dependencies use a single pip connection. Model files use the configured thread limit when range downloads are supported.	引擎相依套件由 pip 單一連線下載；模型檔案支援分段時使用設定的執行緒上限。	エンジンの依存パッケージは pip の単一接続で取得します。モデルファイルが分割取得に対応している場合は、設定したスレッド上限を使用します。
