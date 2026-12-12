@@ -1,7 +1,7 @@
 {
   "name": "paperbridge-checks",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.3.1",
   "scripts": {
     "test:ui": "node tests/performance.cjs && node tests/localization.cjs",
     "test:toolbar": "node tests/toolbar-details.cjs",

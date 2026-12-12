@@ -17,9 +17,9 @@
 - Font, text, background and border styling; an application color picker and screen eyedropper; undo and redo for settings edits.
 - Paged terminology and history, resumable downloads and model checksums.
 
-## What is new in 0.3.0
+## What is new in 0.3.1
 
-PaddleOCR-VL-1.8 Safetensors/GGUF management, configurable model residency, complete page-drawn popup borders and shadows, and per-preset sentence highlighting. Font selection, preview scrollbars, detached settings and offscreen-window recovery are improved. See [release notes](RELEASE_NOTES.md).
+Dropdowns stay visible in short windows. Detached settings improve dragging, double-click maximize/restore and scrollbar placement. The tray now opens Settings directly; model lists gain status filters, download progress distinguishes active threads from the configured limit, and GPU lists recover from transient detection failures. See [release notes](RELEASE_NOTES.md).
 
 ## Getting started
 

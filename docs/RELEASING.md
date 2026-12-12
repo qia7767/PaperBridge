@@ -1,6 +1,6 @@
 # 公开仓库与发布包
 
-公开仓库为 https://github.com/qia7767/PaperBridge 。当前正式版为 `v0.3.0`（2026-12-07），应用版本为 `0.3.0`。旧版标签保留供回退。
+公开仓库为 https://github.com/qia7767/PaperBridge 。当前正式版为 `v0.3.1`（2026-12-12），应用版本为 `0.3.1`。旧版标签保留供回退。
 
 ## 分开保存
 
@@ -19,7 +19,7 @@ https://docs.github.com/en/repositories/working-with-files/managing-large-files/
 先按 [BUILD.md](../BUILD.md) 验证并构建**未启用 test-harness** 的正式 EXE。
 
 ```powershell
-python scripts/package_release.py --version 0.3.0 --binary path/to/paperbridge-ui.exe --native-notices path/to/native-notices --dependency-sources path/to/PaperBridge-0.3.0-rust-dependency-sources.zip --candidate --out ../releases/rc1
+python scripts/package_release.py --version 0.3.1 --binary path/to/paperbridge-ui.exe --native-notices path/to/native-notices --dependency-sources path/to/PaperBridge-0.3.1-rust-dependency-sources.zip --candidate --out ../releases/rc1
 ```
 
 脚本生成允许列表内的干净源码目录、源码 ZIP、Core ZIP、模型清单、逐文件清单与 SHA256SUMS。它拒绝源码符号链接、超大文件、常见密钥与个人配置文件，不会从当前安装目录整体复制。Core ZIP 明确不包含本地 OCR／文档运行时，不应称为全离线版。
@@ -28,7 +28,7 @@ python scripts/package_release.py --version 0.3.0 --binary path/to/paperbridge-u
 
 ```powershell
 cargo tree --locked --target x86_64-pc-windows-msvc --edges normal,build --prefix none --format '{p}' --manifest-path src-tauri/Cargo.toml > ../windows-dependencies.txt
-python scripts/native_inventory.py --target-tree ../windows-dependencies.txt --supplemental-notices path/to/upstream-notices --out ../native-notices --sources-out ../PaperBridge-0.3.0-rust-dependency-sources.zip
+python scripts/native_inventory.py --target-tree ../windows-dependencies.txt --supplemental-notices path/to/upstream-notices --out ../native-notices --sources-out ../PaperBridge-0.3.1-rust-dependency-sources.zip
 ```
 
 `--supplemental-notices` 按 `crate名-版本/` 保存 crate 包遗漏的上游许可及 `PROVENANCE.json`。上游 Git 修订以 crate 的 `.cargo_vcs_info.json` 为准。`--candidate` 要求原生许可清单无缺项、提供精确依赖源码 ZIP，并检查公开 EXE 未开启开发接口；它不等于数字签名或实机兼容性认证。
@@ -44,7 +44,7 @@ python scripts/runtime_inventory.py --toc engine/build/PaperBridge-runtime/PYZ-0
 使用构建运行时的同一 Python 执行此脚本。补齐报告中的未决许可证、原始版权与对应源码材料；确认没有多余的开发组件或个人数据。随后：
 
 ```powershell
-python scripts/package_release.py --version 0.3.0 --binary path/to/paperbridge-ui.exe --runtime engine/dist/PaperBridge-runtime --runtime-notices ../runtime-notices --out ../releases/standard-review
+python scripts/package_release.py --version 0.3.1 --binary path/to/paperbridge-ui.exe --runtime engine/dist/PaperBridge-runtime --runtime-notices ../runtime-notices --out ../releases/standard-review
 ```
 
 不使用 `--candidate` 时包名带有 `DRAFT`。完整候选包还需传入 `--runtime-sources`、原生依赖许可与源码；运行时 `release-review.json` 必须记录源码、模型来源、原生库及离线测试核验结果。详见 [RUNTIME_BUILD.md](RUNTIME_BUILD.md)。不要直接打包个人安装目录：它可能含记录、已安装模型及下载缓存。
