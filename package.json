@@ -19,6 +19,7 @@
     "test:providers": "node tests/providers-window.cjs",
     "test:api": "node tests/api-presets.cjs",
     "test:model-status": "node tests/main-model-status.cjs",
+    "test:model-selectors": "node tests/empty-model-selectors.cjs",
     "test:fonts": "node tests/font-picker.cjs",
     "test:dropdowns": "node tests/dropdown-layers.cjs",
     "test:tray": "node tests/tray-settings.cjs"

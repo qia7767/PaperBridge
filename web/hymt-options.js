@@ -16,15 +16,15 @@
    if(summary.textContent!==text)summary.textContent=text;
    summary.dataset.state=state;summary.hidden=Boolean(host.closest('#settings-providers,#model-manager'));
   }
-  function lock(value){for(const element of [model,device,threads])element.disabled=value;}
+  function lock(value){for(const element of [model,device,threads])element.disabled=value;model.disabled=value||![...model.options].some(o=>!o.disabled);}
   function update(value){if(!value?.models||(value.engine&&value.engine!==family))return;options=value;ready=true;gpuInstall.hidden=value.gpu_installed!==false;
-   model.replaceChildren(...value.models.map(m=>{const o=new Option(m.name,m.id);o.disabled=!m.installed||m.available===false;o.dataset.installed=String(Boolean(m.installed));return o}));model.value=value.selected_model;model.dataset.installed=model.selectedOptions[0]?.dataset.installed||'false';
+   window.PaperBridgeLocalModelOptions.modelOptions(model,value.models,value.selected_model);
    window.PaperBridgeLocalModelOptions.deviceOptions(device,value.devices||[{id:'cpu',name:'CPU'}],value.selected_device);
    model.title=model.selectedOptions[0]?.textContent||'';device.title=device.selectedOptions[0]?.textContent||'';threads.value=value.cpu_threads??0;lock(busy);renderState();
   }
   async function refresh(){const token=++request,version=revision,selectedFamily=family;try{const value=await invoke('hymt_options',{engine:selectedFamily});if(token===request&&version===revision&&selectedFamily===family)update(value);}catch(error){if(token===request&&selectedFamily===family)message.textContent=String(error);}}
   function select(next,value){const changed=family!==localEngine(next);family=localEngine(next);host.dataset.hymtEngine=family;const label=family==='hymt3'?'HY-MT3 模型':'HY-MT1.5 模型';host.querySelector('[data-hymt=model-label]').textContent=label;model.setAttribute('aria-label',label);if(changed){request++;ready=false;message.textContent='';summary.hidden=true;lock(true);}if(value)update(value);else if(changed||!ready)refresh();}
-  async function save(){if(!ready||busy)return;busy=true;message.textContent='';lock(true);const selectedFamily=family,wasActive=Boolean(active)&&summary.dataset.state!=='running',values={[family+'_model_id']:model.value,[family+'_device']:device.value,[family+'_cpu_threads']:Number(threads.value)};try{
+  async function save(){if(!ready||busy)return;busy=true;message.textContent='';lock(true);const selectedFamily=family,wasActive=Boolean(active)&&summary.dataset.state!=='running',values={...(model.value?{[family+'_model_id']:model.value}:{}),[family+'_device']:device.value,[family+'_cpu_threads']:Number(threads.value)};try{
    await invoke('save_settings',{values});refreshAll();window.dispatchEvent(new Event('hymt-selection-changed'));window.notifyUser?.('待用配置已保存',{level:'info',key:'hymt-selection-'+selectedFamily,detail:wasActive?'当前模型保持不变；释放后再手动加载所选模型':'未自动加载；首次翻译时会按需运行，也可手动加载'});window.refreshModelControls?.();
   }catch(error){if(selectedFamily===family)message.textContent=String(error);}finally{busy=false;refresh();}}
   for(const element of [model,device,threads]){element.disabled=true;element.addEventListener('change',()=>track(save()));}

@@ -14,22 +14,27 @@
   select.replaceChildren(...values.map(d=>new Option(deviceLabel(d),d.id)));
   if(current&&![...select.options].some(o=>o.value===current)){const option=new Option(current,current);option.disabled=true;select.append(option);}select.value=current||'cpu';select.title=select.selectedOptions[0]?.textContent||'';
  }
+ function modelOptions(select,models,current,caption=m=>m.name){
+  select.replaceChildren(...models.map(m=>{const option=new Option(caption(m),m.id);option.title=m.name;option.disabled=!m.installed||m.available===false;option.dataset.installed=String(Boolean(m.installed));return option;}));
+  select.value=models.some(m=>m.id===current&&m.installed&&m.available!==false)?current:'';
+  select.dataset.installed=select.selectedOptions[0]?.dataset.installed||'false';select.title=select.selectedOptions[0]?.title||'';
+ }
  function track(task){pending.add(task);task.finally(()=>pending.delete(task));return task;}
  function refreshStates(){if(!stateRead){stateRead=invoke('model_states').then(states=>{latestStates=states||{};for(const form of instances)form.state(latestStates);}).catch(()=>{}).finally(()=>{stateRead=null;});}return stateRead;}
  function mount(host,info,spec){
   if(host._localModelOptions){if(info)host._localModelOptions.update(info);return host._localModelOptions;}
   const {model,device,threads,message,summary}=fields(host,spec.label,spec.alias);
   let data=null,busy=false,request=0,needsRefresh=false;
-  const lock=value=>{for(const field of [model,device,threads])field.disabled=value;};
-  function devices(current){const list=spec.devices?spec.devices(model.value,current,data):{values:data.devices||[{id:'cpu',name:'CPU'}],selected:current};
+  const lock=value=>{for(const field of [model,device,threads])field.disabled=value;model.disabled=value||![...model.options].some(o=>!o.disabled);};
+  function devices(current){const list=spec.devices?spec.devices(model.value||data.selected_model,current,data):{values:data.devices||[{id:'cpu',name:'CPU'}],selected:current};
    deviceOptions(device,list.values,list.selected);}
   function state(states=latestStates){const key=states[spec.stateKey]||(data?.active?'loaded':'unloaded');const text={unloaded:'未加载',loading:'正在加载',loaded:'已加载',running:spec.runningLabel||'识别中'}[key]||'未加载';summary.textContent=window.PaperBridgeI18n?.t(text)||text;summary.dataset.state=key;summary.hidden=Boolean(host.closest('#settings-providers,#model-manager'));}
   function update(value){if(!value?.models)return;data=value;
-   model.replaceChildren(...value.models.map(m=>{const option=new Option(spec.caption?spec.caption(m):m.name,m.id);option.title=m.name;option.disabled=!m.installed||m.available===false;option.dataset.installed=String(Boolean(m.installed));return option}));model.value=value.selected_model;model.dataset.installed=model.selectedOptions[0]?.dataset.installed||'false';devices(value.selected_device);threads.value=value.cpu_threads??0;
+   modelOptions(model,value.models,value.selected_model,spec.caption);devices(value.selected_device);threads.value=value.cpu_threads??0;
    model.title=model.selectedOptions[0]?.title||'';device.title=device.selectedOptions[0]?.textContent||'';lock(busy);state();}
   async function refresh(){if(busy){needsRefresh=true;return;}const token=++request;try{const value=await spec.read();if(token===request)update(value);}catch(error){if(token===request)message.textContent=String(error);}}
   async function save(event){if(!data||busy)return;busy=true;message.textContent='';if(event.target===model)devices(device.value);lock(true);const token=++request;
-   try{await invoke('save_settings',{values:{[spec.fields.model]:model.value,[spec.fields.device]:device.value,[spec.fields.threads]:Number(threads.value)}});const value=await spec.read();if(token===request){update(value);spec.saved?.(value);}window.notifyUser?.('待用配置已保存',{level:'info',key:spec.stateKey+'-selection'});}
+   try{await invoke('save_settings',{values:{...(model.value?{[spec.fields.model]:model.value}:{}),[spec.fields.device]:device.value,[spec.fields.threads]:Number(threads.value)}});const value=await spec.read();if(token===request){update(value);spec.saved?.(value);}window.notifyUser?.('待用配置已保存',{level:'info',key:spec.stateKey+'-selection'});}
    catch(error){if(token===request)message.textContent=String(error);}
    finally{busy=false;lock(!data);if(needsRefresh){needsRefresh=false;refresh();}}}
   for(const field of [model,device,threads])field.addEventListener('change',event=>track(save(event)));
@@ -48,7 +53,7 @@
  function refreshProfiles(keys){if(!keys||keys.some(k=>/^hymt/.test(k)))window.PaperBridgeHymtOptions?.refresh();for(const form of instances)if(!keys||form.fields.some(k=>keys.includes(k)))form.refresh();}
  function refreshVisible(){window.PaperBridgeHymtOptions?.refreshVisible();for(const form of instances)if(form.visible())form.refresh();}
  window.addEventListener('paperbridge-settings-opened',refreshVisible);window.addEventListener('focus',refreshVisible);document.getElementById('tab-providers')?.addEventListener('click',refreshVisible);
- window.PaperBridgeLocalModelOptions={fields,deviceLabel,deviceOptions,mount,registerSettingsRenderer:(id,renderer)=>renderers.set(id,renderer),syncSettings,refreshProfiles,settled:()=>Promise.all([...pending])};
+ window.PaperBridgeLocalModelOptions={fields,deviceLabel,deviceOptions,modelOptions,mount,registerSettingsRenderer:(id,renderer)=>renderers.set(id,renderer),syncSettings,refreshProfiles,settled:()=>Promise.all([...pending])};
  window.__TAURI__.event?.listen('model-state-changed',refreshStates);
  window.addEventListener('model-states-updated',event=>{latestStates=event.detail||{};for(const form of instances)form.state(latestStates);});
  window.addEventListener('paperbridge-language-changed',refreshStates);

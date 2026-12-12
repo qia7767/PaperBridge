@@ -37,6 +37,8 @@ language flags, normal versus forced translation and the optional OCR selector.
 
 `npm run test:model-status` distinguishes missing model files, missing engines, installed but unloaded models, active model profiles and online services in both HY-MT families and all four languages. No weights are downloaded or loaded.
 
+`npm run test:model-selectors` covers blank model selections on clean installs and after model removal, selection of installed alternatives, and device/thread changes that preserve saved model IDs. It exercises HY-MT1.5, HY-MT3 and PaddleOCR in embedded/detached settings and model managers in all four languages, without installing or loading models.
+
 `npm run test:popup` covers progressive right-tool wrapping, fixed window controls, measured minimum widths, per-type native shadow requests, dismissible timed notices with hover pause, OCR/translation placeholders and synchronized reuse controls. No desktop actions or actual capture/inference are performed.
 
 `npm run test:style-save` verifies the three style-save decisions, custom edits without confirmation, cancellation, save failure recovery, detached settings scope, four-language descriptions and themed tooltips inside modal dialogs. Popup regression checks also cover focus-only Ctrl+wheel text zoom.
