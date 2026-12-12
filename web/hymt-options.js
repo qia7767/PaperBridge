@@ -17,7 +17,7 @@
    summary.dataset.state=state;summary.hidden=Boolean(host.closest('#settings-providers,#model-manager'));
   }
   function lock(value){for(const element of [model,device,threads])element.disabled=value;model.disabled=value||![...model.options].some(o=>!o.disabled);}
-  function update(value){if(!value?.models||(value.engine&&value.engine!==family))return;options=value;ready=true;gpuInstall.hidden=value.gpu_installed!==false;
+  function update(value){if(!value?.models||(value.engine&&value.engine!==family))return;options=value;ready=true;gpuInstall.hidden=Boolean(host.closest('#model-manager'))||value.gpu_installed!==false;
    window.PaperBridgeLocalModelOptions.modelOptions(model,value.models,value.selected_model);
    window.PaperBridgeLocalModelOptions.deviceOptions(device,value.devices||[{id:'cpu',name:'CPU'}],value.selected_device);
    model.title=model.selectedOptions[0]?.textContent||'';device.title=device.selectedOptions[0]?.textContent||'';threads.value=value.cpu_threads??0;lock(busy);renderState();
