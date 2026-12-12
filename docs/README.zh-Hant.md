@@ -84,6 +84,10 @@ Local translation powered primarily by **HY-MT**.
 
 ![即時翻譯：上方是辨識區域，下方小視窗顯示原文與譯文](images/live-translation.png)
 
+也可用於遊戲對白：框選對白區域，將譯文顯示在獨立的沉浸小視窗中。
+
+![遊戲對白即時翻譯：選取下方對白區域，右上角的沉浸小視窗顯示譯文](images/live-translation-game.png)
+
 ### 本機模型與引擎管理
 
 HY-MT1.5 與 HY-MT3 分開管理，可選擇 CPU／GPU 與執行緒數。模型清單支援搜尋、安裝狀態篩選、暫停、續傳與 SHA-256 校驗；瀏覽不會載入大型模型。

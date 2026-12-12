@@ -82,6 +82,10 @@ Select a region and run OCR and translation on demand, or at a chosen interval. 
 
 ![Live translation with the selected screen region above the source and translation popup](images/live-translation.png)
 
+For game dialogue, select the dialogue region and read the translation in a separate immersive popup.
+
+![Live game-dialogue translation with the dialogue region selected below and an immersive translation popup in the upper-right corner](images/live-translation-game.png)
+
 ### Install local models as needed
 
 HY-MT1.5 and HY-MT3 have separate model management, with CPU/GPU selection and CPU threads. Lists support search, installation-status filters, pause/resume and SHA-256 verification. Browsing does not load large models.
