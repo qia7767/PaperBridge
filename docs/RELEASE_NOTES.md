@@ -8,6 +8,7 @@
 - **模型状态：**未安装本地翻译模型时，主页面显示“未安装模型”，隐藏默认型号和运行设备；模型已安装但缺少推理引擎时，显示“未安装引擎”。加载中的实际模型与设备继续同步显示。
 - **模型选择：**HY-MT1.5、HY-MT3 与 PaddleOCR 的选择框不再显示未安装的默认型号。没有可用模型时留空；调整设备和线程不会把空白显示写成无效模型配置。设置页和模型管理的独立窗口同步处理。
 - **引擎安装入口：**HY-MT1.5、HY-MT3 模型管理页移除上方重复的“安装 GPU 引擎”按钮，统一在组件列表勾选后安装。
+- **重复安装反馈：**已有下载或安装任务时，安装按钮呈现忙碌样式，点击会在右下角提示等待或取消当前任务。提交前同步全局任务状态，其他窗口的任务或状态同步延迟不会导致静默返回，也不会重复启动下载。
 - **空白词库：**首次启动不再自动创建核物理词库，词库文件夹保持为空；已有词库、翻译记忆和手动修订继续保留。
 
 Standard 包含 RapidOCR 与 PDF/DOCX 运行时；Core 不含该运行时。两者均不带个人配置、词库数据或大型模型权重。此包为本地正式构建，尚未上传 GitHub。
@@ -18,6 +19,7 @@ Standard 包含 RapidOCR 与 PDF/DOCX 运行时；Core 不含该运行时。两�
 - Show “Model not installed” instead of a default model/device on a clean installation; distinguish a missing inference engine and retain actual active-model status.
 - Keep HY-MT1.5, HY-MT3 and PaddleOCR selectors blank when their saved model is not installed. Device/thread edits preserve the saved model ID. Embedded and detached editors share the same behavior.
 - Remove the duplicate GPU-engine installation shortcut above both HY-MT model lists; installation remains available through checked component rows.
+- Busy installation buttons explain the active task in a notification. A shared-state preflight and backend-lock feedback prevent silent clicks and duplicate installation dispatches, including across model-manager windows.
 - Start with an empty termbase folder. Existing termbases, confirmed translation memories and manual edits are preserved.
 
 Standard includes the RapidOCR and PDF/DOCX runtime; Core does not. Neither package contains personal settings, termbase data or large model weights. This local release has not been uploaded to GitHub.
@@ -28,6 +30,7 @@ Standard includes the RapidOCR and PDF/DOCX runtime; Core does not. Neither pack
 - 尚未安裝模型時不再顯示預設型號和裝置，並區分缺少推理引擎的情況，保留實際載入模型的狀態。
 - HY-MT1.5、HY-MT3 與 PaddleOCR 的模型尚未安裝時選擇框留空，修改裝置或執行緒不會覆寫已儲存的模型設定；內嵌與獨立編輯器行為一致。
 - HY-MT1.5、HY-MT3 模型管理頁移除上方重複的 GPU 引擎安裝按鈕，統一勾選元件清單後安裝。
+- 已有下載或安裝工作時，安裝按鈕顯示忙碌樣式，點擊以右下角通知說明；提交前同步全域工作狀態，避免跨視窗或狀態延遲造成無聲返回及重複下載。
 - 首次啟動的詞庫資料夾保持空白，不再自動加入核物理詞庫；既有詞庫、翻譯記憶與人工修訂保留。
 
 Standard 內含 RapidOCR 與 PDF/DOCX 執行環境；Core 不含。兩者均不包含個人設定、詞庫資料或大型模型權重。本地正式構建尚未上傳 GitHub。
@@ -38,6 +41,7 @@ Standard 內含 RapidOCR 與 PDF/DOCX 執行環境；Core 不含。兩者均不�
 - モデル未導入時は既定のモデル名とデバイスを表示せず、推論エンジン不足も区別します。実際に読み込まれているモデルの状態は維持します。
 - HY-MT1.5・HY-MT3・PaddleOCR の選択済みモデルが未導入の場合、選択欄を空白にします。デバイスやスレッド数の編集で保存済みのモデル ID を上書きしません。埋め込み・独立設定画面に共通で適用します。
 - 両 HY-MT モデル管理画面の上部にある重複した GPU エンジンのインストールボタンを除き、コンポーネント一覧で選択してインストールする操作に統一しました。
+- インストールが進行中の場合はボタンの見た目を変え、クリック時に通知を表示します。送信前に共有状態を確認し、別ウィンドウの処理や状態反映の遅れによる無反応と重複実行を防ぎます。
 - 初回起動時の用語集フォルダーを空にし、核物理の用語集を自動追加しないようにしました。既存の用語集・翻訳メモリー・手動修正は保持します。
 
 Standard は RapidOCR・PDF/DOCX ランタイムを含み、Core は含みません。個人設定、用語集データ、大容量モデルの重みはどちらにも含まれません。このローカル正式ビルドは GitHub に未アップロードです。

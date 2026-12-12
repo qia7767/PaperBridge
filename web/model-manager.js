@@ -12,6 +12,8 @@
  const statusHeading=q('thead th:last-child');statusHeading.innerHTML='<div class="manager-status-filter-row"><span>状态</span><select class="manager-status-filter" aria-label="筛选模型状态"><option value="all">全部</option><option value="installed">已安装</option><option value="available">未安装</option></select></div>';
  const statusFilter=q('.manager-status-filter');statusFilter.title='筛选模型状态';languagePicker(statusFilter,{flags:false,popupWidth:144,align:'end'});const statusButton=statusFilter.parentElement.querySelector('.language-trigger');statusButton.insertAdjacentHTML('beforeend',window.PaperBridgeIcons.filter);statusFilter.onchange=()=>{filter=statusFilter.value;renderTable()};
  const transfers=document.createElement('div');transfers.className='manager-transfer-controls';transfers.hidden=true;transfers.innerHTML='<button data-transfer="pause" class="plain-action" title="暂停后台安装，保留已下载内容">暂停</button><button data-transfer="cancel" class="plain-action danger-text" title="取消本次安装，保留已下载内容供下次续传">取消安装</button>';q('.manager-progress-block').after(transfers);
+ function installBusyNotice(){window.notifyUser?.(tr('已有下载或安装任务正在进行'),{level:'info',key:'model-install-busy',detail:tr('请等待当前任务完成，或取消当前任务后再安装其他项目。')});}
+ function renderInstallButton(){const blocked=Boolean(job.active||busy||installQueueRunning),available=rows.some(r=>!r.readonly&&!r.pending&&r.available!==false),button=q('[data-act=install]');button.disabled=!blocked&&!available;button.setAttribute('aria-disabled',String(blocked||!available));}
  function renderJob(){
   const taskName=q('.manager-task-name'),target=job.target||job.progress?.file||({'hymt_gpu_install':'GPU 推理引擎','hymt_cpu_install':'CPU 推理引擎','tesseract_install':'Tesseract 引擎','easyocr_install':'EasyOCR CPU 引擎'}[job.label])||'';
   taskName.textContent=target;taskName.hidden=!target;taskName.title=job.progress?.file||target;
@@ -22,7 +24,7 @@
   transfers.hidden=!job.active;
   const pause=transfers.querySelector('[data-transfer=pause]'),cancel=transfers.querySelector('[data-transfer=cancel]'),paused=['paused','pausing'].includes(job.status);
   pause.textContent=paused?'继续':'暂停';pause.dataset.action=paused?'resume':'pause';pause.disabled=job.pausable===false||['pausing','cancelling','resuming'].includes(job.status);cancel.disabled=job.cancellable===false||job.status==='cancelling';for(const [b,waiting] of [[pause,['pausing','resuming'].includes(job.status)],[cancel,job.status==='cancelling']]){if(waiting)b.setAttribute('aria-busy','true');else b.removeAttribute('aria-busy');}
-  qa('[data-tool]').forEach(b=>b.disabled=Boolean(job.active||busy));q('[data-act=install]').disabled=Boolean(job.active||busy)||!rows.some(r=>!r.readonly&&!r.pending&&r.available!==false);q('[data-act=remove]').disabled=Boolean(job.active||busy)||!rows.some(r=>r.installed&&!r.readonly&&!r.pending&&r.removable!==false);
+  qa('[data-tool]').forEach(b=>b.disabled=Boolean(job.active||busy));renderInstallButton();q('[data-act=remove]').disabled=Boolean(job.active||busy)||!rows.some(r=>r.installed&&!r.readonly&&!r.pending&&r.removable!==false);
   if(job.active){const p=job.progress||{},bar=q('.manager-progress');bar.hidden=false;if(Number(p.total)>0){bar.max=p.total;bar.value=Math.min(p.downloaded||0,p.total)}else bar.removeAttribute('value');const progressMessage=['hymt_gpu_install','hymt3_gpu_install'].includes(job.label)&&p.message==='正在启用 CPU 推理引擎'?'正在启用 GPU 推理引擎':p.message;message(job.status==='pausing'?'正在暂停…':job.status==='cancelling'?'正在取消安装…':job.status==='paused'?'已暂停，下载进度已保留':(p.phase==='download'&&Number.isFinite(Number(p.downloaded))?(p.file?p.file+' · ':'')+(Number(p.total)>0?format('正在下载 {0} MB / {1} MB',(Number(p.downloaded)/1048576).toFixed(1),(Number(p.total)/1048576).toFixed(1)):format('正在下载 {0} MB',(Number(p.downloaded)/1048576).toFixed(1))):progressMessage||format('正在下载 {0} MB',((p.downloaded||0)/1048576).toFixed(1))));}
  }
  async function syncJob(){const revision=jobRevision;try{const state=await invoke('install_job_state');if(revision===jobRevision&&state&&typeof state.active==='boolean'){job=state;renderJob();}}catch{}}
@@ -73,7 +75,7 @@
   q('[data-act=select-all]').checked=false;
   q('[data-act=install]').textContent='安装所选项';q('[data-act=remove]').textContent='删除所选文件';
   q('[data-act=install]').hidden=q('[data-act=remove]').hidden=engine==='rapidocr'&&category==='ocr';
-  q('[data-act=install]').disabled=(busy||job.active)||!rows.some(r=>!r.readonly&&!r.pending&&r.available!==false);q('[data-act=remove]').disabled=(busy||job.active)||!rows.some(r=>r.installed&&!r.readonly&&!r.pending&&r.removable!==false);q('[data-act=select-all]').disabled=busy||!visible.some(r=>!r.readonly&&!r.pending&&r.available!==false);
+  renderInstallButton();q('[data-act=remove]').disabled=(busy||job.active)||!rows.some(r=>r.installed&&!r.readonly&&!r.pending&&r.removable!==false);q('[data-act=select-all]').disabled=busy||!visible.some(r=>!r.readonly&&!r.pending&&r.available!==false);
   if(pendingScroll!==null){q('.manager-table-wrap').scrollTop=pendingScroll;pendingScroll=null;}
  }
  function render(){
@@ -143,14 +145,16 @@
    if(version!==requestVersion)return;loaded=true;render();if(job.active)renderJob();else message('');return true;
   }catch(e){if(version!==requestVersion)return;message(String(e),true);notify('读取模型状态失败',true,String(e));return false;}
  }
- async function task(work){const api=category==='api';if(api?apiBusy:(busy||job.active))return;const clicked=api&&root.contains(document.activeElement)?document.activeElement:null;clicked?.setAttribute('aria-busy','true');let failure='',complete='操作完成',cancelled=false;if(api)apiBusy=true;else busy=true;if(api)qa('.manager-api button').forEach(b=>b.disabled=true);else{render();q('.manager-progress').hidden=false;q('.manager-progress').removeAttribute('value')}if(!job.active)message('正在处理…');try{const result=await work();if(result?.message)complete=result.message}catch(e){failure=String(e);cancelled=failure.startsWith('安装已取消');if(cancelled)window.notifyUser?.('已取消安装，下载进度已保留');else notify('模型操作失败',true,failure)}finally{clicked?.removeAttribute('aria-busy');if(api)apiBusy=false;else busy=false;q('.manager-progress').hidden=!job.active;const refreshed=await activate(true);if(job.active)renderJob();else if(refreshed!==false)message(failure||complete,Boolean(failure&&!cancelled))}}
+ async function task(work,api=category==='api'){if(api?apiBusy:(busy||job.active)){if(!api)installBusyNotice();return;}const clicked=api&&root.contains(document.activeElement)?document.activeElement:null;clicked?.setAttribute('aria-busy','true');let failure='',complete='操作完成',cancelled=false,rejectedBusy=false;if(api)apiBusy=true;else busy=true;if(api)qa('.manager-api button').forEach(b=>b.disabled=true);else{render();q('.manager-progress').hidden=false;q('.manager-progress').removeAttribute('value')}if(!job.active)message('正在处理…');try{const result=await work();if(result?.message)complete=result.message}catch(e){failure=String(e);cancelled=failure.startsWith('安装已取消');rejectedBusy=['另一个模型任务正在运行','另一个安装任务正在运行'].includes(failure);if(cancelled)window.notifyUser?.('已取消安装，下载进度已保留');else if(rejectedBusy)installBusyNotice();else notify('模型操作失败',true,failure)}finally{clicked?.removeAttribute('aria-busy');if(api)apiBusy=false;else busy=false;q('.manager-progress').hidden=!job.active;const refreshed=await activate(true);if(job.active)renderJob();else if(refreshed!==false)message(failure||complete,Boolean(failure&&!cancelled&&!rejectedBusy))}}
  async function selectedAction(removing){
+  if(busy||job.active||installQueueRunning){installBusyNotice();return;}
   const selected=qa('tbody tr').filter(tr=>tr.querySelector('input:checked')).map(tr=>rows.find(r=>r.id===tr.dataset.id)).filter(r=>r&&!r.readonly&&r.available!==false&&(!removing||r.installed&&r.removable!==false));
   if(!selected.length){message('请先选择项目');return}
   if(removing&&!await window.PaperBridgeConfirm.ask(engine==='windows'?'移除所选 Windows OCR 组件？不会移除语言基础组件或键盘。':'从磁盘删除所选模型文件？需要时可重新下载。'))return;
   if(category==='ocr'&&engine==='windows'&&!removing&&!await window.PaperBridgeConfirm.ask('安装所选 Windows OCR 组件？Windows 会要求管理员确认，并按需安装同语言的基础组件。'))return;
   const chosenCategory=category,chosenEngine=engine;
   if(!removing&&chosenEngine==='easyocr'&&!inventory.easyocr&&selected.some(r=>r.kind!=='engine')&&!selected.some(r=>r.kind==='engine')){message('请先选择并安装 EasyOCR 引擎',true);return;}
+  await syncJob();if(busy||job.active||installQueueRunning){installBusyNotice();return;}
   installQueueRunning=!removing;try{await task(async()=>{
    if(chosenCategory==='ocr'&&chosenEngine==='windows'){message('等待 Windows 管理员确认…');const result=await invoke('model_tool',{action:removing?'windows_remove':'windows_install',language:selected.map(r=>r.id).join(',')});const text=result.restart_required?'Windows OCR 操作完成，需要重启系统':removing?'所选 Windows OCR 组件已移除':'所选 Windows OCR 组件已安装';notify(text);return{message:text};}
    for(const r of selected){
@@ -160,7 +164,7 @@
     await invoke('model_tool',{action:r.installAction,language:r.id});
    }
    notify(removing?'所选模型文件已删除':'所选项目已安装');
-  });}finally{installQueueRunning=false;}
+  },false);}finally{installQueueRunning=false;renderInstallButton();}
  }
  qa('[data-category]').forEach(b=>b.onclick=()=>{category=b.dataset.category;engine=category==='translation'?'hymt':'rapidocr';filter='all';q('.manager-search').value='';activate()});
  q('.manager-search').oninput=renderTable;q('[data-act=select-all]').onchange=e=>qa('tbody input:not(:disabled)').forEach(c=>c.checked=e.target.checked);

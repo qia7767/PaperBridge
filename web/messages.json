@@ -7618,5 +7618,15 @@
     "en": "Engine dependencies use a single pip connection. Model files use the configured thread limit when range downloads are supported.",
     "zht": "引擎相依套件由 pip 單一連線下載；模型檔案支援分段時使用設定的執行緒上限。",
     "ja": "エンジンの依存パッケージは pip の単一接続で取得します。モデルファイルが分割取得に対応している場合は、設定したスレッド上限を使用します。"
+  },
+  "已有下载或安装任务正在进行": {
+    "en": "A download or installation is already in progress",
+    "zht": "已有下載或安裝工作正在進行",
+    "ja": "ダウンロードまたはインストールが進行中です"
+  },
+  "请等待当前任务完成，或取消当前任务后再安装其他项目。": {
+    "en": "Wait for the current task to finish, or cancel it before installing other items.",
+    "zht": "請等待目前工作完成，或取消目前工作後再安裝其他項目。",
+    "ja": "現在の処理が完了するまで待つか、キャンセルしてから別の項目をインストールしてください。"
   }
 }

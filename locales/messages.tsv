@@ -1522,3 +1522,5 @@ PaddleOCR-VL {0} 引擎可用	PaddleOCR-VL {0} is ready	PaddleOCR-VL {0} 引擎�
 依赖下载	Dependencies	相依套件下載	依存パッケージ
 实际下载线程：{0}，本次任务上限：{1}。	Actual download threads: {0}. Limit for this task: {1}.	實際下載執行緒：{0}，本次工作上限：{1}。	実際のダウンロードスレッド数：{0}。このタスクの上限：{1}。
 引擎依赖由 pip 单连接下载；模型文件支持分段时使用设置的线程上限。	Engine dependencies use a single pip connection. Model files use the configured thread limit when range downloads are supported.	引擎相依套件由 pip 單一連線下載；模型檔案支援分段時使用設定的執行緒上限。	エンジンの依存パッケージは pip の単一接続で取得します。モデルファイルが分割取得に対応している場合は、設定したスレッド上限を使用します。
+已有下载或安装任务正在进行	A download or installation is already in progress	已有下載或安裝工作正在進行	ダウンロードまたはインストールが進行中です
+请等待当前任务完成，或取消当前任务后再安装其他项目。	Wait for the current task to finish, or cancel it before installing other items.	請等待目前工作完成，或取消目前工作後再安裝其他項目。	現在の処理が完了するまで待つか、キャンセルしてから別の項目をインストールしてください。
