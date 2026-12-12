@@ -3,8 +3,6 @@
 </p>
 <h1 align="center">研译 · PaperBridge</h1>
 
----
-
 <p align="center"><strong>Research beyond language barriers.</strong><br>让研究跨越语言。</p>
 <p align="center">
   <a href="https://github.com/qia7767/PaperBridge/releases/latest"><img src="https://img.shields.io/github/v/release/qia7767/PaperBridge?label=release&amp;color=2563eb" alt="Latest stable release"></a>
