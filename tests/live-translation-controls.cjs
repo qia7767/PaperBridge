@@ -28,6 +28,13 @@ async function painted(page,id){
    },{theme});
    await p.goto(base);await p.waitForSelector('body[data-result-mode=dynamic]');
    await p.waitForFunction(()=>document.querySelector('#dynamic-pause').closest('.toolbar-flow'));
+   for(const width of [420,714,950]){
+    await p.setViewportSize({width,height:480});
+    const sourceCopy=await p.locator('#copy-source').boundingBox(),targetCopy=await p.locator('#copy-result').boundingBox(),sourceCard=await p.locator('#source-card').boundingBox(),targetCard=await p.locator('.translated-card').boundingBox();
+    const sourceInset=sourceCard.x+sourceCard.width-sourceCopy.x-sourceCopy.width,targetInset=targetCard.x+targetCard.width-targetCopy.x-targetCopy.width;
+    assert.ok(Math.abs(sourceInset-targetInset)<1,'Live source Copy must align with the trailing edge like target Copy at '+width+'px');
+    assert.ok(sourceCopy.x>=sourceCard.x&&sourceInset>=0,'Live source Copy stays inside its panel');
+   }
    assert.equal(await p.locator('#dynamic-pause').getAttribute('aria-pressed'),'false');await painted(p,'#dynamic-pause');await painted(p,'#dynamic-region');
    await p.click('#dynamic-pause');await p.waitForFunction(()=>document.querySelector('#dynamic-pause').getAttribute('aria-pressed')==='true');
    assert.equal(await p.locator('#dynamic-pause svg path').getAttribute('d'),'M8 5v14M16 5v14');await painted(p,'#dynamic-pause');
